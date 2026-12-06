@@ -1,6 +1,6 @@
 # Azul OS
 
-<img src="branding/logo/azul-logo.svg" width="72" alt="Logo do Azul OS"/>
+<img src="branding/logo/azul-logo-icon.svg" width="96" alt="Logo do Azul OS"/>
 
 Distribuição Linux baseada em **Debian 13 (trixie)**, com desktop **XFCE** customizado,
 em português do Brasil, gerada como ISO live + instalável (Calamares).
@@ -14,14 +14,14 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 
 | Elemento | Decisão |
 |---|---|
-| Logo | Bandeira de três faixas horizontais: azul `#0A77FB`, branco `#FFFFFF`, amarelo `#FECE01` (proporção 3:2) |
-| Posição da marca | **Somente no canto superior esquerdo** da barra, como botão do menu "Azul". Papel de parede, splash de boot e Plymouth não têm logo no centro |
+| Logo | A bandeira de três faixas (azul `#0A77FB`, branco, amarelo `#FECE01`) dentro de uma bolha brilhante, estilo ícone de 2010 |
+| Posição da marca | **Somente no canto superior esquerdo** da barra, como botão do menu "Azul OS". Papel de parede, splash de boot e Plymouth não têm logo no centro |
 | Barra superior | Prateada, com menu global do aplicativo ativo (`xfce4-appmenu-plugin`), bandeja e relógio |
 | Janelas | Tema próprio **Azul-Classico**: barra de título em degradê prateado e botões redondos à esquerda (vermelho = fechar, amarelo = minimizar, azul = maximizar) |
 | Controles (GTK3) | Botões em relevo, seleção azul brilhante, barras de rolagem em cápsula, barra lateral azulada |
 | Dock | Painel inferior de vidro com ícones de 56 px, apps fixados e lixeira |
-| Ícones | elementary-xfce (com volume); Papirus como substituto |
-| Papel de parede | "Aurora": núcleo de luz azul com arcos brancos e um fio amarelo. "Ondas" continua disponível |
+| Ícones | Faenza (estilo 2010, GPL); elementary-xfce e Papirus como substitutos |
+| Papel de parede | "Brisa" (arte original): céu azul com feixes de luz e faixas luminosas brancas, cianas e amarelas. "Aurora" e "Ondas" continuam disponíveis |
 
 Todos os gráficos são desenhados do zero por `branding/tools/gerar-tema.py` e pelos SVGs em
 `branding/` — nenhum arquivo de outro sistema é usado.

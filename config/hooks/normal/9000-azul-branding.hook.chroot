@@ -47,12 +47,16 @@ if [ ! -f /usr/share/xfce4/panel/plugins/appmenu.desktop ]; then
 	sed -i -e '/<value type="int" value="12"\/>/d' -e '/name="plugin-12"/d' \
 		"$SKEL/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
 fi
-if [ ! -d /usr/share/icons/elementary-xfce ]; then
-	echo "Azul OS: sem elementary-xfce — usando Papirus"
-	sed -i 's/value="elementary-xfce"/value="Papirus"/' "$SKEL/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
-	sed -i 's/=elementary-xfce$/=Papirus/' "$SKEL/gtk-3.0/settings.ini"
-	sed -i 's/^icon-theme-name=.*/icon-theme-name=Papirus/' /usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_azul.conf
-	sed -i 's/^IconTheme=.*/IconTheme=Papirus/' /usr/share/themes/Azul-Classico/index.theme
+# Ícones: Faenza (2010) → elementary-xfce → Papirus, conforme o que foi instalado
+ICONES=Faenza
+[ -d /usr/share/icons/Faenza ] || ICONES=elementary-xfce
+[ -d "/usr/share/icons/$ICONES" ] || ICONES=Papirus
+if [ "$ICONES" != Faenza ]; then
+	echo "Azul OS: sem Faenza — usando $ICONES"
+	sed -i "s/value=\"Faenza\"/value=\"$ICONES\"/" "$SKEL/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+	sed -i "s/=Faenza\$/=$ICONES/" "$SKEL/gtk-3.0/settings.ini"
+	sed -i "s/^icon-theme-name=.*/icon-theme-name=$ICONES/" /usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_azul.conf
+	sed -i "s/^IconTheme=.*/IconTheme=$ICONES/" /usr/share/themes/Azul-Classico/index.theme
 fi
 if [ -d /usr/share/icons/DMZ-White ]; then
 	update-alternatives --set x-cursor-theme /usr/share/icons/DMZ-White/cursor.theme 2>/dev/null || true
@@ -63,13 +67,13 @@ else
 fi
 
 # ---------- Papel de parede padrão via alternatives do desktop-base ----------
-WP=/usr/share/azul/wallpapers/azul-aurora.png
+WP=/usr/share/azul/wallpapers/azul-brisa.png
 if [ -f "$WP" ]; then
 	update-alternatives --install /usr/share/images/desktop-base/desktop-background \
 		desktop-background "$WP" 90 || true
 	update-alternatives --set desktop-background "$WP" || true
 	if [ -d /usr/share/backgrounds/xfce ]; then
-		ln -sf "$WP" /usr/share/backgrounds/xfce/azul-aurora.png
+		ln -sf "$WP" /usr/share/backgrounds/xfce/azul-brisa.png
 		ln -sf /usr/share/azul/wallpapers/azul-ondas.png /usr/share/backgrounds/xfce/azul-ondas.png
 	fi
 fi

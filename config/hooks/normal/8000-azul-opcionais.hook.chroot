@@ -13,7 +13,8 @@ instalar() {
 }
 
 apt-get update || true
-instalar elementary-xfce-icon-theme                     # ícones com volume/brilho
+instalar faenza-icon-theme gnome-icon-theme             # ícones de 2010 (Faenza, GPL)
+instalar elementary-xfce-icon-theme                     # substituto, se o Faenza faltar
 instalar xfce4-appmenu-plugin appmenu-gtk3-module       # menu global na barra superior
 instalar appmenu-gtk2-module
 instalar dmz-cursor-theme                               # cursor clássico (DMZ-White)

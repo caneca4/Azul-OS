@@ -17,7 +17,7 @@
       <property name="length" type="double" value="100"/>
       <property name="position-locked" type="bool" value="true"/>
       <property name="size" type="uint" value="28"/>
-      <property name="icon-size" type="uint" value="18"/>
+      <property name="icon-size" type="uint" value="22"/>
       <property name="background-style" type="uint" value="2"/>
       <property name="background-image" type="string" value="/usr/share/azul/painel/barra-superior.png"/>
       <property name="plugin-ids" type="array">
@@ -59,7 +59,7 @@
     <!-- Canto superior esquerdo: logo do Azul OS = menu de aplicativos -->
     <property name="plugin-1" type="string" value="whiskermenu">
       <property name="button-icon" type="string" value="azul-logo"/>
-      <property name="button-title" type="string" value="Azul"/>
+      <property name="button-title" type="string" value="Azul OS"/>
       <property name="show-button-title" type="bool" value="true"/>
       <property name="show-button-icon" type="bool" value="true"/>
       <property name="menu-width" type="int" value="540"/>
