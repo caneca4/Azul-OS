@@ -10,7 +10,7 @@ jobs:
       - run: |
           sed -i 's/Components: main/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources
           apt-get update -qq
-          for p in plank xfce4-appmenu-plugin appmenu-gtk3-module appmenu-gtk2-module appmenu-registrar vala-panel-appmenu-common elementary-xfce-icon-theme dmz-cursor-theme gtk2-engines-murrine gtk2-engines-pixbuf murrine-themes greybird-gtk-theme numix-gtk-theme blackbird-gtk-theme bluebird-gtk-theme xfce4-docklike-plugin compton picom xfce4-appmenu-plugin fonts-ubuntu fonts-dejavu-core ; do
+          for p in faenza-icon-theme gnome-icon-theme tango-icon-theme oxygen-icon-theme elementary-icon-theme mate-icon-theme ; do
             v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate/{print $2}')
             echo "PKG $p => ${v:-AUSENTE}"
           done
