@@ -7,12 +7,31 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:trixie
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          sed -i 's/Components: main/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+          export DEBIAN_FRONTEND=noninteractive
           apt-get update -qq
-          for p in faenza-icon-theme gnome-icon-theme tango-icon-theme oxygen-icon-theme elementary-icon-theme mate-icon-theme ; do
-            v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate/{print $2}')
-            echo "PKG $p => ${v:-AUSENTE}"
-          done
-          apt-cache show plank 2>/dev/null | grep -E '^(Version|Depends)' | head -3
-          apt-cache show xfce4-appmenu-plugin 2>/dev/null | grep -E '^(Version|Depends|Description)' | head -4
+          apt-get install -y -qq --no-install-recommends xvfb xfdesktop4 xfconf xfwm4 dbus-x11 x11-xserver-utils x11-utils imagemagick desktop-base librsvg2-common xdg-user-dirs >/dev/null
+          echo "== versão"; dpkg -l xfdesktop4 | tail -1
+          echo "== strings default backdrop"; strings $(command -v xfdesktop) /usr/lib/x86_64-linux-gnu/libxfdesktop* 2>/dev/null | grep -iE 'backgrounds|desktop-base|\.svg|\.png|last-image|monitor%s|workspace%d' | sort -u | head -30
+          ls -la /usr/share/images/desktop-base/ | head; ls /usr/share/backgrounds/xfce/ 2>/dev/null
+          mkdir -p /usr/share/azul/wallpapers && cp branding/wallpaper/*.png /usr/share/azul/wallpapers/
+          useradd -m teste; cp -a config/includes.chroot/etc/skel/. /home/teste/; chown -R teste /home/teste
+          cp config/includes.chroot/usr/bin/azul-primeiro-login /usr/local/bin/
+          cat > /tmp/s.sh <<'S'
+          export DISPLAY=:5
+          Xvfb :5 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2
+          eval $(dbus-launch --sh-syntax)
+          xrandr --listmonitors
+          xfwm4 >/dev/null 2>&1 & sleep 1
+          xfdesktop >/tmp/xfd.log 2>&1 & 
+          sleep 1
+          echo "== props depois de 1s"; xfconf-query -c xfce4-desktop -l
+          /usr/local/bin/azul-primeiro-login; echo "script exit=$?"
+          echo "== props depois do script"; xfconf-query -c xfce4-desktop -lv
+          sleep 3
+          import -window root /tmp/shot.png
+          echo "== pixels (esperado azul ~ #2E78C8 / #1A5FB0)"; for p in 10,100 640,400 1200,700; do convert /tmp/shot.png -format "$p %[pixel:p{$p}]\n" info:; done
+          echo "== log xfdesktop"; cat /tmp/xfd.log
+          S
+          su teste -c 'sh /tmp/s.sh'
