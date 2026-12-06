@@ -65,7 +65,7 @@ class Sobre(Gtk.Window):
         self.set_default_size(460, 0)
         self.set_resizable(False)
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_name("help-about")
+        self.set_icon_name("computer")
 
         rel = os_release()
         caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)

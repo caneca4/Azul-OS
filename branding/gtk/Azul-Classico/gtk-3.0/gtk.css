@@ -21,6 +21,13 @@
 @define-color theme_selected_bg_color @azul;
 @define-color theme_selected_fg_color #FFFFFF;
 
+/* ---------- Sem animações: mudanças de estado instantâneas ---------- */
+* {
+  transition: none;
+  animation: none;
+  -gtk-icon-transform: none;
+}
+
 /* ---------- Janela ---------- */
 window, .background { background-color: @fundo; color: @texto; }
 

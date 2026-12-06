@@ -54,6 +54,13 @@ if [ ! -d /usr/share/icons/elementary-xfce ]; then
 	sed -i 's/^icon-theme-name=.*/icon-theme-name=Papirus/' /usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_azul.conf
 	sed -i 's/^IconTheme=.*/IconTheme=Papirus/' /usr/share/themes/Azul-Classico/index.theme
 fi
+if [ -d /usr/share/icons/DMZ-White ]; then
+	update-alternatives --set x-cursor-theme /usr/share/icons/DMZ-White/cursor.theme 2>/dev/null || true
+else
+	echo "Azul OS: sem DMZ-White — usando o cursor Adwaita"
+	sed -i 's/value="DMZ-White"/value="Adwaita"/' "$SKEL/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+	sed -i 's/=DMZ-White$/=Adwaita/' "$SKEL/gtk-3.0/settings.ini"
+fi
 
 # ---------- Papel de parede padrão via alternatives do desktop-base ----------
 WP=/usr/share/azul/wallpapers/azul-aurora.png
