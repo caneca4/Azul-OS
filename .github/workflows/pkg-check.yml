@@ -11,7 +11,7 @@ jobs:
       - run: |
           export DEBIAN_FRONTEND=noninteractive
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends xvfb xfdesktop4 xfconf xfwm4 dbus-x11 x11-xserver-utils x11-utils imagemagick desktop-base librsvg2-common xdg-user-dirs >/dev/null
+          apt-get install -y -qq --no-install-recommends xvfb procps xfdesktop4 xfconf xfwm4 dbus-x11 x11-xserver-utils x11-utils imagemagick desktop-base librsvg2-common xdg-user-dirs >/dev/null
           echo "== versão"; dpkg -l xfdesktop4 | tail -1
           echo "== strings default backdrop"; strings $(command -v xfdesktop) /usr/lib/x86_64-linux-gnu/libxfdesktop* 2>/dev/null | grep -iE 'backgrounds|desktop-base|\.svg|\.png|last-image|monitor%s|workspace%d' | sort -u | head -30
           ls -la /usr/share/images/desktop-base/ | head; ls /usr/share/backgrounds/xfce/ 2>/dev/null
@@ -31,7 +31,7 @@ jobs:
           echo "== props depois do script"; xfconf-query -c xfce4-desktop -lv
           sleep 3
           import -window root /tmp/shot.png
-          echo "== pixels (esperado azul ~ #2E78C8 / #1A5FB0)"; for p in 10,100 640,400 1200,700; do convert /tmp/shot.png -format "$p %[pixel:p{$p}]\n" info:; done
+          echo "== pixels (esperado azul do Brisa)"; for p in 10,100 640,400 1200,700; do convert /tmp/shot.png -format "$p %[pixel:p{$p}]\n" info:; done
           echo "== log xfdesktop"; cat /tmp/xfd.log
           S
           su teste -c 'sh /tmp/s.sh'

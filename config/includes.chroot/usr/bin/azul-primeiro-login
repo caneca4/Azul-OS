@@ -3,24 +3,34 @@
 MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/azul/primeiro-login-ok"
 [ -f "$MARCA" ] && exit 0
 
-WALLPAPER=/usr/share/azul/wallpapers/azul-aurora.png
+WALLPAPER=/usr/share/azul/wallpapers/azul-brisa.png
 
-# Aguarda o xfdesktop registrar os monitores
-sleep 4
-
-# 1) Papel de parede em todos os monitores/áreas de trabalho
-PROPS=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$')
-if [ -z "$PROPS" ] && command -v xrandr >/dev/null; then
-	for MON in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
-		for WS in 0 1; do
-			PROPS="$PROPS /backdrop/screen0/monitor$MON/workspace$WS/last-image"
-		done
-	done
-fi
-for P in $PROPS; do
-	xfconf-query -c xfce4-desktop -p "$P" -n -t string -s "$WALLPAPER"
-	xfconf-query -c xfce4-desktop -p "${P%/last-image}/image-style" -n -t int -s 5
+# Aguarda o xfdesktop subir (até 30 s)
+i=0
+while [ $i -lt 30 ] && ! pgrep -u "$(id -u)" -x xfdesktop >/dev/null 2>&1; do
+	sleep 1; i=$((i + 1))
 done
+sleep 2
+
+# 1) Papel de parede em todos os monitores e áreas de trabalho.
+# O XFCE 4.20 usa /backdrop/screen0/monitor<CONECTOR>/workspace<N>/...; o Debian ainda
+# traz chaves antigas (monitor0, monitor1) que o 4.20 ignora — por isso não basta
+# alterar as chaves que já existem.
+MONITORES=$(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}')
+PROPS=""
+for MON in $MONITORES; do
+	for WS in 0 1 2 3; do
+		PROPS="$PROPS /backdrop/screen0/monitor$MON/workspace$WS/last-image"
+	done
+done
+PROPS="$PROPS $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/workspace[0-9]*/last-image$')"
+for P in $(printf '%s\n' $PROPS | sort -u); do
+	B=${P%/last-image}
+	xfconf-query -c xfce4-desktop -p "$B/last-image" -n -t string -s "$WALLPAPER"
+	xfconf-query -c xfce4-desktop -p "$B/image-style" -n -t int -s 5
+	xfconf-query -c xfce4-desktop -p "$B/color-style" -n -t int -s 0
+done
+xfdesktop --reload >/dev/null 2>&1 &
 
 # 2) Sessão live: atalho "Instalar o Azul OS" na área de trabalho
 if [ -d /run/live ] && [ -f /usr/share/applications/install-debian.desktop ]; then
@@ -32,4 +42,4 @@ if [ -d /run/live ] && [ -f /usr/share/applications/install-debian.desktop ]; th
 		metadata::xfce-exe-checksum "$(sha256sum "$DESK/instalar-azul-os.desktop" | cut -d' ' -f1)" 2>/dev/null
 fi
 
-mkdir -p "$(dirname "$MARCA")" && touch "$MARCA"
+[ -n "$MONITORES" ] && mkdir -p "$(dirname "$MARCA")" && touch "$MARCA"
