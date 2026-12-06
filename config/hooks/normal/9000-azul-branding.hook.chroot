@@ -1,0 +1,96 @@
+#!/bin/sh
+# Identidade do Azul OS aplicada dentro do chroot durante o build.
+set -e
+
+NOME="Azul OS"
+VERSAO="1.0"
+CODINOME="Céu"
+URL="https://github.com/caneca4/Azul-OS"
+
+# ---------- os-release / issue / lsb (com dpkg-divert para sobreviver a upgrades) ----------
+for F in /usr/lib/os-release /etc/issue /etc/issue.net; do
+	dpkg-divert --quiet --local --rename --add "$F" || true
+done
+
+cat > /usr/lib/os-release <<EOR
+PRETTY_NAME="$NOME $VERSAO ($CODINOME)"
+NAME="$NOME"
+VERSION_ID="$VERSAO"
+VERSION="$VERSAO ($CODINOME)"
+VERSION_CODENAME=trixie
+ID=azulos
+ID_LIKE=debian
+LOGO=azul-logo
+HOME_URL="$URL"
+SUPPORT_URL="$URL/issues"
+BUG_REPORT_URL="$URL/issues"
+EOR
+ln -sf ../usr/lib/os-release /etc/os-release
+
+printf '%s %s \\n \\l\n\n' "$NOME" "$VERSAO" > /etc/issue
+printf '%s %s\n' "$NOME" "$VERSAO" > /etc/issue.net
+
+cat > /etc/lsb-release <<EOR
+DISTRIB_ID=AzulOS
+DISTRIB_RELEASE=$VERSAO
+DISTRIB_CODENAME=trixie
+DISTRIB_DESCRIPTION="$NOME $VERSAO ($CODINOME)"
+EOR
+
+# ---------- Ícones (logo) ----------
+gtk-update-icon-cache -f -q /usr/share/icons/hicolor 2>/dev/null || true
+
+# ---------- Papel de parede padrão via alternatives do desktop-base ----------
+WP=/usr/share/azul/wallpapers/azul-ondas.png
+if [ -f "$WP" ]; then
+	update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+		desktop-background "$WP" 90 || true
+	update-alternatives --set desktop-background "$WP" || true
+	if [ -d /usr/share/backgrounds/xfce ]; then
+		ln -sf "$WP" /usr/share/backgrounds/xfce/azul-ondas.png
+	fi
+fi
+
+# ---------- Plymouth ----------
+if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -d /usr/share/plymouth/themes/azul ]; then
+	plymouth-set-default-theme azul || true
+fi
+
+# ---------- Calamares (instalador) ----------
+if [ -d /etc/calamares/branding/debian ]; then
+	rm -rf /etc/calamares/branding/azul
+	cp -a /etc/calamares/branding/debian /etc/calamares/branding/azul
+	B=/etc/calamares/branding/azul/branding.desc
+	sed -i \
+		-e 's/^componentName:.*/componentName:  azul/' \
+		-e "s|^\(\s*productName:\s*\).*|\1\"$NOME\"|" \
+		-e "s|^\(\s*shortProductName:\s*\).*|\1\"$NOME\"|" \
+		-e "s|^\(\s*version:\s*\).*|\1\"$VERSAO\"|" \
+		-e "s|^\(\s*shortVersion:\s*\).*|\1\"$VERSAO\"|" \
+		-e "s|^\(\s*versionedName:\s*\).*|\1\"$NOME $VERSAO\"|" \
+		-e "s|^\(\s*shortVersionedName:\s*\).*|\1\"$NOME $VERSAO\"|" \
+		-e "s|^\(\s*bootloaderEntryName:\s*\).*|\1\"AzulOS\"|" \
+		-e "s|^\(\s*productUrl:\s*\).*|\1\"$URL\"|" \
+		-e "s|^\(\s*supportUrl:\s*\).*|\1\"$URL/issues\"|" \
+		-e "s|^\(\s*knownIssuesUrl:\s*\).*|\1\"$URL/issues\"|" \
+		-e "s|^\(\s*releaseNotesUrl:\s*\).*|\1\"$URL/releases\"|" \
+		"$B"
+	cp /usr/share/azul/logo/azul-logo-icon-256.png /etc/calamares/branding/azul/azul-logo.png
+	sed -i \
+		-e 's|^\(\s*productLogo:\s*\).*|\1"azul-logo.png"|' \
+		-e 's|^\(\s*productIcon:\s*\).*|\1"azul-logo.png"|' \
+		"$B"
+	sed -i 's/^branding:.*/branding: azul/' /etc/calamares/settings.conf
+fi
+if [ -f /usr/share/applications/install-debian.desktop ]; then
+	sed -i \
+		-e 's/^Name=.*/Name=Instalar o Azul OS/' \
+		-e '/^Name\[/d' \
+		-e 's/^Icon=.*/Icon=system-software-install/' \
+		/usr/share/applications/install-debian.desktop
+fi
+
+# ---------- Locale padrão ----------
+sed -i 's/^# *pt_BR.UTF-8 UTF-8/pt_BR.UTF-8 UTF-8/' /etc/locale.gen
+locale-gen
+update-locale LANG=pt_BR.UTF-8

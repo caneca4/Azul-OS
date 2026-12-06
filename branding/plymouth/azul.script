@@ -1,0 +1,45 @@
+# Tema Plymouth do Azul OS
+# Fundo em degradê, marca no canto superior esquerdo e barra de progresso discreta.
+
+Window.SetBackgroundTopColor(0.012, 0.067, 0.188);
+Window.SetBackgroundBottomColor(0.039, 0.310, 0.722);
+
+margem = Window.GetWidth() * 0.03;
+
+cab.image = Image("cabecalho.png");
+escala = Window.GetHeight() / 1080;
+if (escala < 0.6) escala = 0.6;
+cab.image = cab.image.Scale(cab.image.GetWidth() / 2 * escala, cab.image.GetHeight() / 2 * escala);
+cab.sprite = Sprite(cab.image);
+cab.sprite.SetPosition(Window.GetX() + margem, Window.GetY() + margem, 10);
+
+largura = Window.GetWidth() * 0.30;
+altura  = 4;
+bx = Window.GetX() + (Window.GetWidth() - largura) / 2;
+by = Window.GetY() + Window.GetHeight() * 0.85;
+
+trilho.sprite = Sprite(Image("trilho.png").Scale(largura, altura));
+trilho.sprite.SetPosition(bx, by, 1);
+
+barra.original = Image("barra.png");
+barra.sprite = Sprite();
+barra.sprite.SetPosition(bx, by, 2);
+
+fun progresso_cb(duracao, progresso) {
+  w = Math.Int(largura * progresso);
+  if (w < 1) w = 1;
+  barra.sprite.SetImage(barra.original.Scale(w, altura));
+}
+Plymouth.SetBootProgressFunction(progresso_cb);
+
+# Pedido de senha (ex.: disco criptografado)
+fun senha_cb(prompt, bullets) {
+  txt = prompt + "  ";
+  for (i = 0; i < bullets; i++) txt += "•";
+  msg.sprite = Sprite(Image.Text(txt, 1, 1, 1));
+  msg.sprite.SetPosition(bx, by - 40, 3);
+}
+Plymouth.SetDisplayPasswordFunction(senha_cb);
+
+fun normal_cb() { msg.sprite = NULL; }
+Plymouth.SetDisplayNormalFunction(normal_cb);

@@ -1,0 +1,30 @@
+# Saída do live-build
+.build/
+cache/
+chroot/
+binary/
+local/
+*.iso
+*.iso.sha256
+*.contents
+*.files
+*.packages
+*.zsync
+*.hybrid.iso*
+build.log
+chroot.files
+chroot.packages.*
+binary.modified_timestamps
+
+# Gerados pelo `lb config`
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source
+config/bootloaders/
+
+# Copiados de branding/ pelo build.sh
+config/includes.chroot/usr/share/azul/
+config/includes.chroot/usr/share/plymouth/
+config/includes.chroot/usr/share/icons/

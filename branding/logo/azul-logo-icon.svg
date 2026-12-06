@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><clipPath id="c"><rect x="4" y="24" width="120" height="80" rx="6"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect x="4" y="24"     width="120" height="26.667" fill="#0A77FB"/>
+    <rect x="4" y="50.667" width="120" height="26.667" fill="#FFFFFF"/>
+    <rect x="4" y="77.333" width="120" height="26.667" fill="#FECE01"/>
+  </g>
+  <rect x="4.5" y="24.5" width="119" height="79" rx="5.5" fill="none" stroke="#000" stroke-opacity="0.18"/>
+</svg>

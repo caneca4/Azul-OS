@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Lixeira
+Comment=Abrir a lixeira
+Exec=thunar trash:///
+Icon=user-trash-full
+Terminal=false
+StartupNotify=true

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Ajustes executados uma única vez no primeiro login de cada usuário do Azul OS.
+MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/azul/primeiro-login-ok"
+[ -f "$MARCA" ] && exit 0
+
+WALLPAPER=/usr/share/azul/wallpapers/azul-ondas.png
+
+# Aguarda o xfdesktop registrar os monitores
+sleep 4
+
+# 1) Papel de parede em todos os monitores/áreas de trabalho
+PROPS=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$')
+if [ -z "$PROPS" ] && command -v xrandr >/dev/null; then
+	for MON in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
+		for WS in 0 1; do
+			PROPS="$PROPS /backdrop/screen0/monitor$MON/workspace$WS/last-image"
+		done
+	done
+fi
+for P in $PROPS; do
+	xfconf-query -c xfce4-desktop -p "$P" -n -t string -s "$WALLPAPER"
+	xfconf-query -c xfce4-desktop -p "${P%/last-image}/image-style" -n -t int -s 5
+done
+
+# 2) Sessão live: atalho "Instalar o Azul OS" na área de trabalho
+if [ -d /run/live ] && [ -f /usr/share/applications/install-debian.desktop ]; then
+	DESK=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+	mkdir -p "$DESK"
+	cp /usr/share/applications/install-debian.desktop "$DESK/instalar-azul-os.desktop"
+	chmod +x "$DESK/instalar-azul-os.desktop"
+	command -v gio >/dev/null && gio set -t string "$DESK/instalar-azul-os.desktop" \
+		metadata::xfce-exe-checksum "$(sha256sum "$DESK/instalar-azul-os.desktop" | cut -d' ' -f1)" 2>/dev/null
+fi
+
+mkdir -p "$(dirname "$MARCA")" && touch "$MARCA"

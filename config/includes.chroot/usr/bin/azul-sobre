@@ -1,0 +1,139 @@
+#!/usr/bin/python3
+"""Sobre o Azul OS — janela com informações do sistema."""
+import os
+import platform
+import shutil
+
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GdkPixbuf  # noqa: E402
+
+LOGO = "/usr/share/azul/logo/azul-logo-icon.svg"  # versão com contorno
+
+
+def os_release():
+    dados = {}
+    try:
+        with open("/etc/os-release", encoding="utf-8") as f:
+            for linha in f:
+                if "=" in linha:
+                    k, v = linha.rstrip("\n").split("=", 1)
+                    dados[k] = v.strip('"')
+    except OSError:
+        pass
+    return dados
+
+
+def processador():
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for linha in f:
+                if linha.startswith("model name"):
+                    return linha.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
+def memoria():
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for linha in f:
+                if linha.startswith("MemTotal:"):
+                    return f"{int(linha.split()[1]) / 1024 / 1024:.1f} GB"
+    except OSError:
+        pass
+    return "?"
+
+
+def disco():
+    u = shutil.disk_usage("/")
+    return f"{u.free / 1e9:.1f} GB livres de {u.total / 1e9:.1f} GB"
+
+
+def base_debian():
+    try:
+        with open("/etc/debian_version", encoding="utf-8") as f:
+            return "Debian " + f.read().strip()
+    except OSError:
+        return "Debian"
+
+
+class Sobre(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Sobre o Azul OS")
+        self.set_default_size(460, 0)
+        self.set_resizable(False)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_name("help-about")
+
+        rel = os_release()
+        caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        caixa.set_border_width(20)
+        self.add(caixa)
+
+        # Cabeçalho: logo pequena alinhada à esquerda + nome
+        cab = Gtk.Box(spacing=12)
+        if os.path.exists(LOGO):
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_size(LOGO, 56, 56)
+            cab.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+        titulo = Gtk.Label(xalign=0)
+        titulo.set_markup(
+            f"<span size='x-large' weight='bold'>{rel.get('NAME', 'Azul OS')}</span>\n"
+            f"<span foreground='#5a6b80'>Versão {rel.get('VERSION', '')}</span>"
+        )
+        cab.pack_start(titulo, False, False, 0)
+        caixa.pack_start(cab, False, False, 0)
+
+        # faixa fina nas cores da bandeira
+        faixa = Gtk.Box(homogeneous=True)
+        for cor in ("#0A77FB", "#FFFFFF", "#FECE01"):
+            area = Gtk.DrawingArea()
+            area.set_size_request(-1, 4)
+            area.connect("draw", self._pinta, cor)
+            faixa.pack_start(area, True, True, 0)
+        moldura = Gtk.Frame()
+        moldura.add(faixa)
+        caixa.pack_start(moldura, False, False, 0)
+
+        grade = Gtk.Grid(column_spacing=16, row_spacing=8)
+        linhas = [
+            ("Processador", processador()),
+            ("Memória", memoria()),
+            ("Disco", disco()),
+            ("Kernel", platform.release()),
+            ("Base", base_debian()),
+            ("Ambiente", os.environ.get("XDG_CURRENT_DESKTOP", "XFCE")),
+            ("Computador", platform.node()),
+        ]
+        for i, (rotulo, valor) in enumerate(linhas):
+            r = Gtk.Label(xalign=1)
+            r.set_markup(f"<b>{rotulo}</b>")
+            v = Gtk.Label(label=valor, xalign=0, selectable=True)
+            v.set_line_wrap(True)
+            grade.attach(r, 0, i, 1, 1)
+            grade.attach(v, 1, i, 1, 1)
+        caixa.pack_start(grade, False, False, 0)
+
+        botoes = Gtk.Box(spacing=8)
+        detalhes = Gtk.Button(label="Configurações…")
+        detalhes.connect("clicked", lambda *_: os.system("xfce4-settings-manager &"))
+        fechar = Gtk.Button(label="Fechar")
+        fechar.connect("clicked", lambda *_: self.destroy())
+        botoes.pack_end(fechar, False, False, 0)
+        botoes.pack_end(detalhes, False, False, 0)
+        caixa.pack_end(botoes, False, False, 0)
+        self.set_focus(fechar)
+
+    @staticmethod
+    def _pinta(area, cr, cor):
+        r, g, b = (int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        cr.set_source_rgb(r, g, b)
+        cr.paint()
+
+
+if __name__ == "__main__":
+    janela = Sobre()
+    janela.connect("destroy", Gtk.main_quit)
+    janela.show_all()
+    Gtk.main()

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Papel de parede "Ondas" do Azul OS. Sem logo: a marca fica apenas no canto superior esquerdo da barra. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0"    stop-color="#031130"/>
+      <stop offset="0.45" stop-color="#083A8F"/>
+      <stop offset="1"    stop-color="#0A77FB"/>
+    </linearGradient>
+    <radialGradient id="brilho" cx="1500" cy="180" r="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6FB2FF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#6FB2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"   stop-color="#FECE01" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#FECE01" stop-opacity="0.9"/>
+      <stop offset="0.8" stop-color="#FFE680" stop-opacity="0.7"/>
+      <stop offset="1"   stop-color="#FECE01" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="branco" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"   stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1"   stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#ceu)"/>
+  <rect width="1920" height="1080" fill="url(#brilho)"/>
+  <!-- camadas de ondas translúcidas -->
+  <path d="M0,700 C320,610 620,780 960,700 C1300,620 1600,760 1920,660 L1920,1080 L0,1080 Z" fill="#FFFFFF" fill-opacity="0.05"/>
+  <path d="M0,780 C380,700 700,880 1060,790 C1400,705 1680,840 1920,760 L1920,1080 L0,1080 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+  <path d="M0,870 C300,820 760,960 1120,880 C1450,808 1700,900 1920,860 L1920,1080 L0,1080 Z" fill="#031130" fill-opacity="0.25"/>
+  <!-- fios de luz: branco e amarelo, ecoando as faixas da bandeira -->
+  <path d="M-20,742 C380,650 690,830 1010,745 C1330,660 1620,800 1940,700" fill="none" stroke="url(#branco)" stroke-width="10" filter="url(#blur)" opacity="0.6"/>
+  <path d="M-20,742 C380,650 690,830 1010,745 C1330,660 1620,800 1940,700" fill="none" stroke="url(#branco)" stroke-width="2"/>
+  <path d="M-20,800 C420,720 720,900 1080,812 C1420,728 1690,860 1940,780" fill="none" stroke="url(#ouro)" stroke-width="12" filter="url(#blur)" opacity="0.55"/>
+  <path d="M-20,800 C420,720 720,900 1080,812 C1420,728 1690,860 1940,780" fill="none" stroke="url(#ouro)" stroke-width="3"/>
+</svg>

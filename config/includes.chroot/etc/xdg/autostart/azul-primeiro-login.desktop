@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Azul OS - primeiro login
+Exec=/usr/bin/azul-primeiro-login
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

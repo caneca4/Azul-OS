@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sobre o Azul OS
+Name[en]=About Azul OS
+Comment=Informações do sistema e do computador
+Exec=azul-sobre
+Icon=help-about
+Terminal=false
+Categories=System;Settings;
