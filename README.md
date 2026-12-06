@@ -10,15 +10,21 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 > A prévia foi renderizada a partir das configurações deste repositório num display virtual.
 > Na ISO, o dock usa o plugin *docklike* (apps fixados + janelas abertas).
 
-## Identidade visual
+## Identidade visual — "Azul Clássico" (padrão)
 
 | Elemento | Decisão |
 |---|---|
 | Logo | Bandeira de três faixas horizontais: azul `#0A77FB`, branco `#FFFFFF`, amarelo `#FECE01` (proporção 3:2) |
-| Posição da marca | **Somente no canto superior esquerdo** da barra, como botão do menu de aplicativos. O papel de parede, o splash de boot e o Plymouth não têm logo no centro |
-| Papel de parede | "Ondas": degradê azul com fios de luz branco e amarelo (as cores da bandeira) |
-| Tema | Arc (GTK/xfwm4), ícones Papirus, fonte Noto Sans |
-| Layout | Barra superior escura (menu "Azul", locais, bandeja, relógio) + dock inferior centralizado com lixeira |
+| Posição da marca | **Somente no canto superior esquerdo** da barra, como botão do menu "Azul". Papel de parede, splash de boot e Plymouth não têm logo no centro |
+| Barra superior | Prateada, com menu global do aplicativo ativo (`xfce4-appmenu-plugin`), bandeja e relógio |
+| Janelas | Tema próprio **Azul-Classico**: barra de título em degradê prateado e botões redondos à esquerda (vermelho = fechar, amarelo = minimizar, azul = maximizar) |
+| Controles (GTK3) | Botões em relevo, seleção azul brilhante, barras de rolagem em cápsula, barra lateral azulada |
+| Dock | Painel inferior de vidro com ícones de 56 px, apps fixados e lixeira |
+| Ícones | elementary-xfce (com volume); Papirus como substituto |
+| Papel de parede | "Aurora": núcleo de luz azul com arcos brancos e um fio amarelo. "Ondas" continua disponível |
+
+Todos os gráficos são desenhados do zero por `branding/tools/gerar-tema.py` e pelos SVGs em
+`branding/` — nenhum arquivo de outro sistema é usado.
 
 ## Estrutura
 
@@ -26,9 +32,11 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 auto/                     scripts do live-build (config, build, clean)
 branding/                 fontes da identidade (SVG) e PNGs renderizados
   logo/  wallpaper/  boot/  plymouth/
+  gtk/Azul-Classico/       tema GTK3 (CSS)
+  xfwm4/  painel/          tema de janelas e fundos dos painéis (gerados por tools/gerar-tema.py)
 config/
   package-lists/          pacotes da ISO
-  hooks/normal/           hook de branding (os-release, Plymouth, Calamares, locale)
+  hooks/normal/           8000: pacotes opcionais do visual · 9000: branding (os-release, Plymouth, Calamares, locale)
   includes.chroot/        arquivos copiados para o sistema
     etc/skel/.config/     layout do XFCE (painéis, tema, dock)
     usr/bin/azul-sobre    janela "Sobre o Azul OS" (Python/GTK3)

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pacotes do visual "Azul Clássico" instalados de forma tolerante:
+# se algum não existir no repositório, o build continua e o visual usa um substituto.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+instalar() {
+	if apt-get install -y "$@"; then
+		echo "Azul OS: instalado: $*"
+	else
+		echo "Azul OS: AVISO: indisponível, seguindo sem: $*"
+	fi
+}
+
+apt-get update || true
+instalar elementary-xfce-icon-theme                     # ícones com volume/brilho
+instalar xfce4-appmenu-plugin appmenu-gtk3-module       # menu global na barra superior
+instalar appmenu-gtk2-module

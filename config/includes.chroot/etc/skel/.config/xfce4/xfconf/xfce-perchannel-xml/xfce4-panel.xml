@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Layout do Azul OS
-  panel-1: barra superior fina. A marca (bandeira) fica SOMENTE no canto superior esquerdo,
-           como botão do menu de aplicativos.
-  panel-2: dock inferior centralizado com apps fixados (docklike) e lixeira.
+  Layout "Azul Clássico" (padrão do Azul OS)
+  panel-1: barra superior prateada. A marca (bandeira) fica SOMENTE no canto superior
+           esquerdo, como botão do menu "Azul"; ao lado, o menu global do app ativo.
+  panel-2: dock de vidro inferior, ícones grandes, apps fixados (docklike) e lixeira.
+  Obs.: o plugin-12 (menu global) é removido no build se xfce4-appmenu-plugin não existir.
 -->
 <channel name="xfce4-panel" version="1.0">
   <property name="configver" type="int" value="2"/>
@@ -15,20 +16,14 @@
       <property name="position" type="string" value="p=6;x=0;y=0"/>
       <property name="length" type="double" value="100"/>
       <property name="position-locked" type="bool" value="true"/>
-      <property name="size" type="uint" value="32"/>
-      <property name="icon-size" type="uint" value="24"/>
-      <property name="background-style" type="uint" value="1"/>
-      <property name="background-rgba" type="array">
-        <value type="double" value="0.03"/>
-        <value type="double" value="0.09"/>
-        <value type="double" value="0.20"/>
-        <value type="double" value="0.92"/>
-      </property>
+      <property name="size" type="uint" value="28"/>
+      <property name="icon-size" type="uint" value="18"/>
+      <property name="background-style" type="uint" value="2"/>
+      <property name="background-image" type="string" value="/usr/share/azul/painel/barra-superior.png"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="11"/>
         <value type="int" value="1"/>
-        <value type="int" value="2"/>
-        <value type="int" value="3"/>
+        <value type="int" value="12"/>
         <value type="int" value="4"/>
         <value type="int" value="5"/>
         <value type="int" value="6"/>
@@ -43,20 +38,17 @@
       <property name="length" type="double" value="1"/>
       <property name="length-adjust" type="bool" value="true"/>
       <property name="position-locked" type="bool" value="true"/>
-      <property name="size" type="uint" value="60"/>
-      <property name="icon-size" type="uint" value="44"/>
+      <property name="size" type="uint" value="76"/>
+      <property name="icon-size" type="uint" value="56"/>
       <property name="autohide-behavior" type="uint" value="0"/>
-      <property name="background-style" type="uint" value="1"/>
-      <property name="background-rgba" type="array">
-        <value type="double" value="0.03"/>
-        <value type="double" value="0.09"/>
-        <value type="double" value="0.20"/>
-        <value type="double" value="0.45"/>
-      </property>
+      <property name="background-style" type="uint" value="2"/>
+      <property name="background-image" type="string" value="/usr/share/azul/painel/dock-vidro.png"/>
       <property name="plugin-ids" type="array">
+        <value type="int" value="23"/>
         <value type="int" value="20"/>
         <value type="int" value="21"/>
         <value type="int" value="22"/>
+        <value type="int" value="24"/>
       </property>
     </property>
   </property>
@@ -70,8 +62,9 @@
       <property name="button-title" type="string" value="Azul"/>
       <property name="show-button-title" type="bool" value="true"/>
       <property name="show-button-icon" type="bool" value="true"/>
-      <property name="menu-width" type="int" value="520"/>
-      <property name="menu-height" type="int" value="520"/>
+      <property name="menu-width" type="int" value="540"/>
+      <property name="menu-height" type="int" value="540"/>
+      <property name="menu-opacity" type="int" value="98"/>
       <property name="position-categories-alternate" type="bool" value="true"/>
       <property name="favorites" type="array">
         <value type="string" value="thunar.desktop"/>
@@ -83,10 +76,7 @@
         <value type="string" value="azul-sobre.desktop"/>
       </property>
     </property>
-    <property name="plugin-2" type="string" value="separator">
-      <property name="style" type="uint" value="0"/>
-    </property>
-    <property name="plugin-3" type="string" value="places"/>
+    <property name="plugin-12" type="string" value="appmenu"><property name="bold-application-name" type="bool" value="true"/><property name="compact-mode" type="bool" value="false"/></property>
     <property name="plugin-4" type="string" value="separator">
       <property name="expand" type="bool" value="true"/>
       <property name="style" type="uint" value="0"/>
@@ -107,7 +97,10 @@
     <property name="plugin-10" type="string" value="actions">
       <property name="appearance" type="uint" value="0"/>
     </property>
-    <!-- Dock inferior -->
+    <!-- Dock de vidro -->
+    <property name="plugin-23" type="string" value="separator">
+      <property name="style" type="uint" value="0"/>
+    </property>
     <property name="plugin-20" type="string" value="docklike"/>
     <property name="plugin-21" type="string" value="separator">
       <property name="style" type="uint" value="1"/>
@@ -116,6 +109,9 @@
       <property name="items" type="array">
         <value type="string" value="lixeira.desktop"/>
       </property>
+    </property>
+    <property name="plugin-24" type="string" value="separator">
+      <property name="style" type="uint" value="0"/>
     </property>
   </property>
 </channel>

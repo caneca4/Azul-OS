@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Azul Clássico
+Comment=Tema clássico do Azul OS: superfícies prateadas, botões em relevo e seleção azul brilhante
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Azul-Classico
+MetacityTheme=Azul-Classico
+IconTheme=elementary-xfce

@@ -3,7 +3,7 @@
 MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/azul/primeiro-login-ok"
 [ -f "$MARCA" ] && exit 0
 
-WALLPAPER=/usr/share/azul/wallpapers/azul-ondas.png
+WALLPAPER=/usr/share/azul/wallpapers/azul-aurora.png
 
 # Aguarda o xfdesktop registrar os monitores
 sleep 4

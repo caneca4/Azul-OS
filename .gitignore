@@ -28,3 +28,4 @@ config/bootloaders/
 config/includes.chroot/usr/share/azul/
 config/includes.chroot/usr/share/plymouth/
 config/includes.chroot/usr/share/icons/
+config/includes.chroot/usr/share/themes/
