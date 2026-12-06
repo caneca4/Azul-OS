@@ -1,0 +1,18 @@
+name: pkg-check
+on:
+  push:
+    branches: [claude/pkg-check]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - run: |
+          sed -i 's/Components: main/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+          apt-get update -qq
+          for p in plank xfce4-appmenu-plugin appmenu-gtk3-module appmenu-gtk2-module appmenu-registrar vala-panel-appmenu-common elementary-xfce-icon-theme dmz-cursor-theme gtk2-engines-murrine gtk2-engines-pixbuf murrine-themes greybird-gtk-theme numix-gtk-theme blackbird-gtk-theme bluebird-gtk-theme xfce4-docklike-plugin compton picom xfce4-appmenu-plugin fonts-ubuntu fonts-dejavu-core ; do
+            v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate/{print $2}')
+            echo "PKG $p => ${v:-AUSENTE}"
+          done
+          apt-cache show plank 2>/dev/null | grep -E '^(Version|Depends)' | head -3
+          apt-cache show xfce4-appmenu-plugin 2>/dev/null | grep -E '^(Version|Depends|Description)' | head -4
