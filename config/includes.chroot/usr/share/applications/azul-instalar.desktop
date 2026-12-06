@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o Azul OS
+Name[en]=Install Azul OS
+Comment=Instala o Azul OS no disco do computador
+Exec=pkexec calamares
+Icon=azul-os
+Terminal=false
+Categories=System;

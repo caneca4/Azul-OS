@@ -1,0 +1,21 @@
+# Artefatos do live-build
+.build/
+cache/
+chroot/
+binary/
+local/
+out/
+*.iso
+*.hybrid.iso
+*.contents
+*.files
+*.packages
+build.log
+chroot.files
+chroot.packages.*
+binary.modified_timestamps
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#03122b"/>
+      <stop offset="0.55" stop-color="#0a3a8c"/>
+      <stop offset="1" stop-color="#1e7fe0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#5fb8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#5fb8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <rect width="3840" height="2160" fill="url(#glow)"/>
+  <path d="M0 1650 C 700 1450 1300 1850 2000 1650 S 3300 1400 3840 1580 L3840 2160 L0 2160 Z" fill="#0b2f6e" opacity="0.55"/>
+  <path d="M0 1820 C 800 1640 1500 1990 2300 1800 S 3400 1650 3840 1760 L3840 2160 L0 2160 Z" fill="#06204d" opacity="0.7"/>
+  <g transform="translate(1920 960)" fill="none" stroke="#ffffff" stroke-opacity="0.9">
+    <circle r="150" stroke-width="18"/>
+    <path d="M-95 60 L0 -110 L95 60" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-55 15 L55 15" stroke-width="22" stroke-linecap="round"/>
+  </g>
+  <text x="1920" y="1250" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="110" font-weight="300" letter-spacing="24" fill="#ffffff" fill-opacity="0.92">AZUL OS</text>
+</svg>
