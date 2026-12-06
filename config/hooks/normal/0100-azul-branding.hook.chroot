@@ -1,0 +1,41 @@
+#!/bin/sh
+# Azul OS — identidade do sistema (os-release, issue, lsb-release, hostname)
+set -e
+
+AZUL_VERSION="$(cat /usr/share/azul-os/version 2>/dev/null || echo 1.0)"
+AZUL_CODENAME="anil"
+
+# Desvia o arquivo do base-files para que atualizações não sobrescrevam a identidade
+dpkg-divert --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+
+cat > /usr/lib/os-release <<EOF
+PRETTY_NAME="Azul OS ${AZUL_VERSION} (${AZUL_CODENAME})"
+NAME="Azul OS"
+VERSION_ID="${AZUL_VERSION}"
+VERSION="${AZUL_VERSION} (${AZUL_CODENAME})"
+VERSION_CODENAME=trixie
+ID=azul
+ID_LIKE=debian
+LOGO=azul-os
+HOME_URL="https://github.com/caneca4/Stalk"
+SUPPORT_URL="https://github.com/caneca4/Stalk/issues"
+BUG_REPORT_URL="https://github.com/caneca4/Stalk/issues"
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+
+cat > /etc/lsb-release <<EOF
+DISTRIB_ID=AzulOS
+DISTRIB_RELEASE=${AZUL_VERSION}
+DISTRIB_CODENAME=${AZUL_CODENAME}
+DISTRIB_DESCRIPTION="Azul OS ${AZUL_VERSION}"
+EOF
+
+printf 'Azul OS %s \\n \\l\n\n' "${AZUL_VERSION}" > /etc/issue
+printf 'Azul OS %s\n' "${AZUL_VERSION}" > /etc/issue.net
+echo "azul-os" > /etc/hostname
+
+# Logo do sistema (usado por LOGO= no os-release e por ferramentas como fastfetch)
+install -d /usr/share/icons/hicolor/scalable/apps /usr/share/pixmaps
+cp /usr/share/azul-os/azul-logo.svg /usr/share/icons/hicolor/scalable/apps/azul-os.svg
+cp /usr/share/azul-os/azul-logo.svg /usr/share/pixmaps/azul-os.svg
+gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true

@@ -1,0 +1,87 @@
+# ---- Sistema base / live ----
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+locales
+console-setup
+keyboard-configuration
+tzdata
+network-manager
+network-manager-gnome
+bluez
+blueman
+pipewire-audio
+wireplumber
+pavucontrol
+cups
+system-config-printer
+
+# ---- Firmware (hardware comum) ----
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-amd-graphics
+intel-microcode
+amd64-microcode
+
+# ---- Desktop XFCE ----
+xorg
+lightdm
+lightdm-gtk-greeter
+xfce4
+xfce4-goodies
+xfce4-whiskermenu-plugin
+xfce4-power-manager
+arc-theme
+papirus-icon-theme
+fonts-noto
+fonts-noto-color-emoji
+fonts-firacode
+plymouth
+plymouth-themes
+librsvg2-common
+desktop-base
+
+# ---- Aplicativos ----
+firefox-esr
+firefox-esr-l10n-pt-br
+thunderbird
+thunderbird-l10n-pt-br
+libreoffice
+libreoffice-l10n-pt-br
+libreoffice-gtk3
+vlc
+ristretto
+evince
+file-roller
+gnome-disk-utility
+gparted
+synaptic
+flatpak
+
+# ---- Desenvolvimento / utilidades ----
+git
+curl
+wget
+vim
+nano
+htop
+fastfetch
+build-essential
+python3
+python3-pip
+python3-venv
+
+# ---- Idioma pt-BR ----
+task-brazilian-portuguese
+task-brazilian-portuguese-desktop
+hunspell-pt-br
+
+# ---- Instalador gráfico ----
+calamares
+calamares-settings-debian

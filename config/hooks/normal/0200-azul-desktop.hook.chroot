@@ -1,0 +1,44 @@
+#!/bin/sh
+# Azul OS — aparência do desktop (wallpaper, greeter, Plymouth, Calamares)
+set -e
+
+WALL=/usr/share/azul-os/wallpapers/azul-default.svg
+
+# Wallpaper padrão via alternatives do desktop-base (usado pelo xfdesktop no Debian)
+if [ -d /usr/share/images/desktop-base ]; then
+	update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+		desktop-background "$WALL" 100
+	update-alternatives --set desktop-background "$WALL"
+fi
+
+# Garante que wallpapers padrão do XFCE apontem para o do Azul OS
+if [ -d /usr/share/backgrounds/xfce ]; then
+	for f in /usr/share/backgrounds/xfce/*; do
+		[ -e "$f" ] || continue
+		ln -sf "$WALL" "$f"
+	done
+fi
+
+# Plymouth: tema neutro (spinner) com a logo do sistema
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+	plymouth-set-default-theme spinner || true
+fi
+
+# Calamares: renomeia a marca do instalador para Azul OS
+BRANDING=/etc/calamares/branding/debian/branding.desc
+if [ -f "$BRANDING" ]; then
+	sed -i \
+		-e 's/^\(\s*productName:\s*\).*/\1"Azul OS"/' \
+		-e 's/^\(\s*shortProductName:\s*\).*/\1"Azul OS"/' \
+		-e 's/^\(\s*versionedName:\s*\).*/\1"Azul OS 1.0"/' \
+		-e 's/^\(\s*shortVersionedName:\s*\).*/\1"Azul OS 1.0"/' \
+		-e 's/^\(\s*bootloaderEntryName:\s*\).*/\1"AzulOS"/' \
+		-e 's|^\(\s*productUrl:\s*\).*|\1"https://github.com/caneca4/Stalk"|' \
+		-e 's|^\(\s*supportUrl:\s*\).*|\1"https://github.com/caneca4/Stalk/issues"|' \
+		"$BRANDING"
+fi
+
+# GRUB do sistema instalado
+if [ -f /etc/default/grub ]; then
+	sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Azul OS"/' /etc/default/grub
+fi
