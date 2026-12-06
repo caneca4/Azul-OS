@@ -39,7 +39,7 @@ cp -a /usr/share/live/build/bootloaders config/bootloaders
 find config/bootloaders -name 'splash.svg.in' -exec cp branding/boot/splash.svg {} \;
 find config/bootloaders -name 'splash.png' -exec cp branding/boot/splash.png {} \;
 # troca o título "Debian" do menu, quando existir
-grep -rl 'Debian GNU/Linux' config/bootloaders 2>/dev/null | xargs -r sed -i 's/Debian GNU\/Linux/Azul OS/g'
+grep -rl 'Debian GNU/Linux' config/bootloaders 2>/dev/null | xargs -r sed -i 's/Debian GNU\/Linux/Azul OS/g' || true
 
 echo ">> Construindo (pode levar 30-60 min)"
 lb build
