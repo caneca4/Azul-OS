@@ -24,19 +24,23 @@ for t in "Azul OS|Bem-vindo ao Azul OS" "Notícias|Notícias do dia" "Canoa|Ygar
   printf '<!doctype html><meta charset=utf-8><title>%s</title><body style="font:14px Noto Sans;padding:30px"><h1>%s</h1><p>Página de teste do Ygara.</p><p><a href="#">um link</a></p>' "$N" "$C" > $f
 done
 chown -R u /home/u
+mkdir -p resultados
 Xvfb :3 -screen 0 1280x800x24 & sleep 2
 export DISPLAY=:3
 su u -c "DISPLAY=:3 HOME=/home/u xfwm4 --compositor=off >/dev/null 2>&1 &"
 su u -c "DISPLAY=:3 HOME=/home/u xfconf-query -c xfwm4 -p /general/theme -n -t string -s Azul-Classico" || true
 sleep 2
-su u -c "cd /home/u; DISPLAY=:3 HOME=/home/u LANG=pt_BR.UTF-8 setsid ygara file:///home/u/AzulOS.html file:///home/u/Notcias.html file:///home/u/Canoa.html >/tmp/ff.log 2>&1 &"
+su u -c "cd /home/u; DISPLAY=:3 HOME=/home/u LANG=pt_BR.UTF-8 setsid ygara >/tmp/ff.log 2>&1 &"
 sleep 30
+import -window root resultados/0-inicio.png
 W=$(xdotool search --class Ygara | tail -1)
 set +x; echo "== janela"; xdotool getwindowname $W; xprop -id $W WM_CLASS; set -x
 xdotool windowmove $W 20 10 windowsize $W 1240 760; sleep 3
 xdotool windowactivate --sync $W 2>/dev/null || xdotool windowfocus $W
 sleep 1
 mkdir -p resultados
+for P in AzulOS Notcias Canoa; do xdotool key --window $W ctrl+t; sleep 1; xdotool type --delay 30 "file:///home/u/$P.html"; xdotool key Return; sleep 2; done
+xdotool key --window $W ctrl+2; sleep 1
 # navega da 1ª para a 2ª página na mesma aba: o botão voltar fica ativo (azul)
 xdotool key --window $W ctrl+l; sleep 1; xdotool type --delay 40 "file:///home/u/Notcias.html"; xdotool key Return; sleep 3
 xdotool mousemove 300 300; sleep 1
