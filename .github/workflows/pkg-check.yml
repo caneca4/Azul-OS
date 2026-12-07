@@ -2,22 +2,62 @@ name: pkg-check
 on:
   push:
     branches: [claude/pkg-check]
+permissions:
+  contents: write
+  actions: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    container: debian:trixie
     steps:
-      - shell: bash {0}
+      - uses: actions/checkout@v4
+      - name: Baixar e extrair ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          apt-get update -qq
-                    echo "== tamanho drawing"; apt-get install -s drawing | grep -c ^Inst
-          echo "== tamanho kolourpaint"; apt-get install -s kolourpaint | grep -c ^Inst
-          mkdir d && cd d
-          for p in drawing galculator xfce4-terminal calamares-settings-debian thunar xfdesktop4 xfce4-settings; do apt-get download $p >/dev/null 2>&1; done
-          for f in *.deb; do dpkg -x $f x; done
-                    echo "== install-debian"; cat x/usr/bin/calamares-install-debian; ls x/usr/bin x/usr/sbin
-          echo "== polkit"; find x -path '*polkit*' -type f | xargs -r cat
-          echo "== thunar uca"; cat x/etc/xdg/Thunar/uca.xml 2>/dev/null | head -40
-          echo "== atalhos"; grep -n -i term x/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
-          echo "== icones drawing"; find x/usr/share/icons -name '*drawing*' | head
-          echo "== live-config"; apt-get download live-config live-config-systemd >/dev/null 2>&1; dpkg -x live-config_*.deb lc; ls lc/usr/lib/live/config/ lc/lib/live/config/ 2>/dev/null; grep -n -i "group\|sudo\|noroot" lc/usr/lib/live/config/*user-setup lc/usr/lib/live/config/*sudo lc/usr/lib/live/config/*policykit lc/bin/live-config lc/usr/bin/live-config 2>/dev/null | head -60; ls lc/usr/share/live-config lc/etc 2>/dev/null
+          gh run download 47917118205 -R ${{ github.repository }} -n azul-os-iso -D iso
+          sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xvfb imagemagick xdotool >/dev/null
+          sudo mkdir -p /mnt/iso && sudo mount -o loop iso/*.iso /mnt/iso
+          sudo unsquashfs -q -d /srv/raiz /mnt/iso/live/filesystem.squashfs >/dev/null
+          echo "== boot"; grep -rh "noroot" /mnt/iso/boot/grub/*.cfg /mnt/iso/isolinux/*.cfg 2>/dev/null | head -3
+      - name: Verificações
+        shell: bash {0}
+        run: |
+          R=/srv/raiz
+          echo "== terminal"; ls -l $R/usr/bin/xfce4-terminal; grep -l NoDisplay=true $R/usr/share/applications/xfce4-terminal*.desktop $R/usr/share/applications/xfce4-appfinder.desktop
+          echo "== atalhos"; grep -c -i "terminal\|appfinder" $R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
+          echo "== instalador"; grep -E "^(Name|Exec|Icon)=" $R/usr/share/applications/calamares-install-debian.desktop
+          echo "== polkit"; ls -l $R/etc/polkit-1/rules.d/ $R/usr/share/polkit-1/actions/org.azulos.policy
+          echo "== users.conf"; grep -n "sudo\|Autologin" $R/etc/calamares/modules/users.conf
+          echo "== sudoers"; ls $R/etc/sudoers.d/
+          echo "== apps"; ls $R/usr/share/applications | grep -i "galculator\|drawing\|synaptic\|calculadora"
+          echo "== xorg"; cat $R/etc/X11/xorg.conf.d/10-azul-sem-console.conf
+          echo "== kiosk"; cat $R/etc/xdg/xfce4/kiosk/kioskrc
+          echo "== rubberband css"; grep -c rubberband $R/usr/share/themes/Azul-Classico/gtk-3.0/gtk.css
+      - name: Sessão XFCE e prints
+        run: |
+          R=/srv/raiz
+          for d in proc sys dev dev/pts run; do sudo mount --bind /$d $R/$d; done
+          sudo mkdir -p $R/tmp/.X11-unix
+          Xvfb :5 -screen 0 1366x768x24 -nolisten tcp &
+          sleep 3
+          sudo mount --bind /tmp/.X11-unix $R/tmp/.X11-unix
+          sudo chroot $R useradd -m -s /bin/bash -G audio,video,netdev,plugdev azul
+          sudo chroot $R passwd -d azul
+          sudo chroot $R sh -c 'mkdir -p /run/user/1000 && chown azul /run/user/1000'
+          echo "== sudo como azul"; sudo chroot $R su - azul -c 'sudo -n true' 2>&1 || echo "sudo bloqueado (ok)"
+          echo "== terminal como azul"; sudo chroot $R su - azul -c 'DISPLAY=:5 xfce4-terminal --version' 2>&1 || echo "terminal bloqueado (ok)"
+          sudo chroot $R su - azul -c 'export DISPLAY=:5 XDG_RUNTIME_DIR=/run/user/1000 LANG=pt_BR.UTF-8; dbus-run-session startxfce4 > /tmp/sessao.log 2>&1' &
+          sleep 60
+          mkdir -p resultados
+          export DISPLAY=:5
+          xdotool search --name "Boas-vindas" windowclose 2>/dev/null || true
+          sleep 2
+          xdotool mousemove 500 250 mousedown 1 mousemove 600 350 sleep 0.3 mousemove 800 480 sleep 1
+          import -window root resultados/selecao.png
+          xdotool mouseup 1
+          sudo chroot $R su - azul -c 'export DISPLAY=:5 XDG_RUNTIME_DIR=/run/user/1000; dbus-run-session sh -c "galculator & drawing & sleep 25"' >/dev/null 2>&1 &
+          sleep 20
+          import -window root resultados/apps.png
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add resultados
+          git commit -qm "tmp: prints" && git push -q origin HEAD:claude/pkg-check
