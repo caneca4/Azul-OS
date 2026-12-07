@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas
+Comment=Conheça o Azul OS
+Exec=azul-boas-vindas
+Icon=computer
+Terminal=false
+Categories=System;

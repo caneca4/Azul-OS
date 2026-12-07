@@ -1,0 +1,390 @@
+#!/usr/bin/python3
+"""Boas-vindas Azul OS — apresentação do sistema no primeiro login."""
+import os
+import shutil
+import sys
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+
+CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "azul")
+ARQ_CONFIG = os.path.join(CONFIG, "boas-vindas.conf")
+LOGO = "/usr/share/azul/logo/azul-logo-icon.svg"
+PAPEL = "/usr/share/azul/wallpapers/azul-brisa.png"
+INSTALADORES = ("calamares-install-debian.desktop", "install-debian.desktop")
+
+AZUL = (0x0A / 255, 0x77 / 255, 0xFB / 255)
+AMARELO = (0xFE / 255, 0xCE / 255, 0x01 / 255)
+
+# Cada página: título, texto (Pango markup) e a área destacada na miniatura do desktop.
+PAGINAS = [
+    ("Bem-vindo ao Azul OS",
+     "Obrigado por experimentar o Azul OS!\n\n"
+     "Nas próximas páginas você conhece o <b>dock</b>, o <b>menu Azul OS</b>, o "
+     "<b>menu global</b> e os principais <b>atalhos de teclado</b>.\n\n"
+     "Use os botões <b>Anterior</b> e <b>Próximo</b> ou as setas do teclado.",
+     None),
+    ("O dock",
+     "Na parte de baixo da tela fica o <b>dock</b>, com os aplicativos mais usados.\n\n"
+     "• Um clique abre o aplicativo.\n"
+     "• Aplicativos abertos ganham um <b>ponto de luz</b> embaixo do ícone.\n"
+     "• Para fixar um aplicativo aberto, clique com o botão direito e escolha <b>Manter no Dock</b>; para tirar, use <b>Remover do Dock</b>.\n"
+     "• O botão do meio abre uma nova janela do aplicativo.\n"
+     "• A <b>lixeira</b> fica no fim do dock.",
+     "dock"),
+    ("O menu Azul OS",
+     "No <b>canto superior esquerdo</b> está o botão <b>Azul OS</b>: ele abre o menu com "
+     "todos os aplicativos, organizados por categoria.\n\n"
+     "• Comece a digitar para <b>pesquisar</b> um aplicativo.\n"
+     "• Com o botão direito, adicione aplicativos aos <b>Favoritos</b>.\n"
+     "• Também abre com o atalho <b>Alt+F1</b>.",
+     "menu"),
+    ("O menu global",
+     "Os menus do aplicativo em uso (<b>Arquivo</b>, <b>Editar</b>, <b>Exibir</b>…) aparecem "
+     "na <b>barra superior</b>, ao lado do botão Azul OS, e não dentro da janela.\n\n"
+     "O nome do aplicativo ativo aparece em <b>negrito</b>. Ao trocar de janela, a barra "
+     "mostra os menus da nova janela.\n\n"
+     "Os botões das janelas ficam à <b>esquerda</b>: vermelho fecha, amarelo minimiza e azul "
+     "maximiza.",
+     "global"),
+    ("Atalhos de teclado",
+     None,  # página montada com uma tabela
+     None),
+    ("Tudo pronto!",
+     "Agora é com você.\n\n"
+     "• Para trocar o <b>papel de parede</b>, os ícones ou o cursor, use a <b>Central Azul</b>.\n"
+     "• Para ver as informações do computador, abra <b>Sobre o Azul OS</b>.\n\n"
+     "Você pode abrir esta apresentação de novo pelo menu: <i>Sistema → Boas-vindas Azul OS</i>.",
+     None),
+]
+
+ATALHOS = [
+    ("Alt+F1", "Abrir o menu Azul OS"),
+    ("Alt+F2", "Executar um comando"),
+    ("Alt+Tab", "Alternar entre as janelas"),
+    ("Alt+F4", "Fechar a janela"),
+    ("Ctrl+Alt+D", "Mostrar a área de trabalho"),
+    ("Ctrl+Alt+T", "Abrir o Terminal"),
+    ("Ctrl+Alt+L", "Bloquear a tela"),
+    ("Print Screen", "Capturar a tela"),
+    ("Ctrl+Alt+Del", "Sair, reiniciar ou desligar"),
+]
+
+
+# ---------------------------------------------------------------- preferências
+def ler_config():
+    kf = GLib.KeyFile()
+    try:
+        kf.load_from_file(ARQ_CONFIG, GLib.KeyFileFlags.NONE)
+        mostrar = kf.get_boolean("geral", "mostrar_ao_iniciar")
+        exibido = kf.get_boolean("geral", "ja_exibido")
+    except GLib.Error:
+        mostrar, exibido = False, False
+    return mostrar, exibido
+
+
+def salvar_config(mostrar):
+    os.makedirs(CONFIG, exist_ok=True)
+    kf = GLib.KeyFile()
+    kf.set_boolean("geral", "mostrar_ao_iniciar", mostrar)
+    kf.set_boolean("geral", "ja_exibido", True)
+    kf.save_to_file(ARQ_CONFIG)
+
+
+def sessao_live():
+    return os.path.isdir("/run/live")
+
+
+def instalador():
+    for nome in INSTALADORES:
+        try:
+            info = Gio.DesktopAppInfo.new(nome)
+        except TypeError:
+            info = None
+        if info:
+            return info
+    return None
+
+
+# ---------------------------------------------------------------- miniatura do desktop
+class Miniatura(Gtk.DrawingArea):
+    """Desenho simplificado do desktop do Azul OS com uma área em destaque."""
+
+    L, A = 320, 200
+
+    def __init__(self):
+        super().__init__()
+        self.set_size_request(self.L, self.A)
+        self.destaque = None
+        self.fundo = None
+        if os.path.exists(PAPEL):
+            try:
+                self.fundo = GdkPixbuf.Pixbuf.new_from_file_at_scale(PAPEL, self.L, self.A, False)
+            except GLib.Error:
+                self.fundo = None
+        self.connect("draw", self._desenhar)
+
+    def definir(self, destaque):
+        self.destaque = destaque
+        self.queue_draw()
+
+    @staticmethod
+    def _retangulo(cr, x, y, w, h, r):
+        cr.new_sub_path()
+        cr.arc(x + w - r, y + r, r, -1.5708, 0)
+        cr.arc(x + w - r, y + h - r, r, 0, 1.5708)
+        cr.arc(x + r, y + h - r, r, 1.5708, 3.1416)
+        cr.arc(x + r, y + r, r, 3.1416, 4.7124)
+        cr.close_path()
+
+    def _desenhar(self, _w, cr):
+        L, A = self.L, self.A
+        # moldura do "monitor"
+        self._retangulo(cr, 0, 0, L, A, 6)
+        cr.clip()
+        if self.fundo:
+            Gdk.cairo_set_source_pixbuf(cr, self.fundo, 0, 0)
+            cr.paint()
+        else:
+            cr.set_source_rgb(0.10, 0.37, 0.69)
+            cr.paint()
+        # barra superior prateada
+        cr.rectangle(0, 0, L, 12)
+        cr.set_source_rgb(0.94, 0.94, 0.94)
+        cr.fill()
+        cr.rectangle(0, 12, L, 1)
+        cr.set_source_rgb(0.55, 0.55, 0.55)
+        cr.fill()
+        # bolinha do menu e "textos" da barra
+        cr.arc(8, 6, 3.6, 0, 6.2832)
+        cr.set_source_rgb(*AZUL)
+        cr.fill()
+        cr.set_source_rgb(0.25, 0.25, 0.25)
+        for x, w in ((14, 18), (40, 16), (60, 14), (78, 16)):
+            cr.rectangle(x, 4.5, w, 3)
+            cr.fill()
+        cr.rectangle(L - 34, 4.5, 28, 3)
+        cr.fill()
+        # janela
+        self._retangulo(cr, 70, 40, 150, 95, 3)
+        cr.set_source_rgb(0.93, 0.93, 0.93)
+        cr.fill()
+        cr.rectangle(70, 40, 150, 11)
+        cr.set_source_rgb(0.84, 0.84, 0.84)
+        cr.fill()
+        for i, cor in enumerate(((0.94, 0.28, 0.24), AMARELO, AZUL)):
+            cr.arc(77 + i * 8, 45.5, 2.6, 0, 6.2832)
+            cr.set_source_rgb(*cor)
+            cr.fill()
+        # dock: prateleira + ícones
+        self._retangulo(cr, 85, A - 14, 150, 18, 3)
+        cr.set_source_rgba(1, 1, 1, 0.55)
+        cr.fill()
+        cores = [(0.55, 0.6, 0.65), (0.2, 0.5, 0.9), (0.2, 0.55, 0.85), (0.3, 0.7, 0.3),
+                 (0.9, 0.5, 0.2), (0.95, 0.6, 0.1), (0.6, 0.6, 0.6), (0.4, 0.4, 0.45)]
+        for i, cor in enumerate(cores):
+            self._retangulo(cr, 92 + i * 17.5, A - 24, 13, 13, 2.5)
+            cr.set_source_rgb(*cor)
+            cr.fill()
+        # destaque
+        areas = {
+            "dock": (80, A - 29, 160, 29),
+            "menu": (1, 0, 36, 13),
+            "global": (36, 0, 62, 13),
+        }
+        if self.destaque in areas:
+            x, y, w, h = areas[self.destaque]
+            cr.set_source_rgba(0, 0, 0, 0.35)
+            cr.rectangle(0, 0, L, A)
+            self._retangulo(cr, x, y, w, h, 3)
+            cr.set_fill_rule(1)  # EVEN_ODD: escurece tudo menos a área
+            cr.fill()
+            cr.set_fill_rule(0)
+            self._retangulo(cr, x, y, w, h, 3)
+            cr.set_line_width(2.5)
+            cr.set_source_rgb(*AMARELO)
+            cr.stroke()
+
+
+# ---------------------------------------------------------------- janela
+class BoasVindas(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Boas-vindas Azul OS")
+        self.set_icon_name("help-browser")
+        self.set_default_size(720, 470)
+        self.set_resizable(False)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.mostrar, _ = ler_config()
+
+        raiz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(raiz)
+
+        # cabeçalho
+        cab = Gtk.Box(spacing=12)
+        cab.set_border_width(16)
+        if os.path.exists(LOGO):
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_size(LOGO, 48, 48)
+            cab.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+        self.lbl_titulo = Gtk.Label(xalign=0)
+        cab.pack_start(self.lbl_titulo, True, True, 0)
+        self.lbl_pagina = Gtk.Label(xalign=1)
+        cab.pack_end(self.lbl_pagina, False, False, 0)
+        raiz.pack_start(cab, False, False, 0)
+        raiz.pack_start(Gtk.Separator(), False, False, 0)
+
+        # páginas
+        self.pilha = Gtk.Stack()
+        self.pilha.set_transition_type(Gtk.StackTransitionType.NONE)
+        self.pilha.set_border_width(20)
+        self.miniaturas = []
+        for i, (titulo, texto, destaque) in enumerate(PAGINAS):
+            self.pilha.add_named(self._pagina(texto, destaque, i), str(i))
+        raiz.pack_start(self.pilha, True, True, 0)
+        raiz.pack_start(Gtk.Separator(), False, False, 0)
+
+        # rodapé
+        rodape = Gtk.Box(spacing=8)
+        rodape.set_border_width(12)
+        self.chk = Gtk.CheckButton.new_with_mnemonic("_Mostrar ao iniciar")
+        self.chk.set_active(self.mostrar)
+        rodape.pack_start(self.chk, False, False, 0)
+
+        self.info_instalador = instalador() if sessao_live() else None
+        if self.info_instalador:
+            inst = Gtk.Button.new_with_mnemonic("_Instalar o Azul OS")
+            inst.set_image(Gtk.Image.new_from_icon_name("system-software-install", Gtk.IconSize.BUTTON))
+            inst.set_always_show_image(True)
+            inst.connect("clicked", self._instalar)
+            rodape.pack_start(inst, False, False, 12)
+
+        self.btn_prox = Gtk.Button.new_with_mnemonic("_Próximo")
+        self.btn_prox.get_style_context().add_class("suggested-action")
+        self.btn_prox.connect("clicked", lambda *_: self.ir(self.atual + 1))
+        self.btn_ant = Gtk.Button.new_with_mnemonic("_Anterior")
+        self.btn_ant.connect("clicked", lambda *_: self.ir(self.atual - 1))
+        rodape.pack_end(self.btn_prox, False, False, 0)
+        rodape.pack_end(self.btn_ant, False, False, 0)
+        raiz.pack_start(rodape, False, False, 0)
+
+        self.connect("key-press-event", self._tecla)
+        self.connect("delete-event", self._ao_fechar)
+        self.atual = 0
+        self.show_all()
+        self.ir(0)
+        self.btn_prox.grab_focus()
+
+    def _pagina(self, texto, destaque, indice):
+        caixa = Gtk.Box(spacing=24)
+        if indice == 4:
+            caixa.pack_start(self._tabela_atalhos(), True, True, 0)
+            return caixa
+        if destaque is not None or indice == 0:
+            mini = Miniatura()
+            mini.definir(destaque)
+            moldura = Gtk.Frame()
+            moldura.set_valign(Gtk.Align.START)
+            moldura.add(mini)
+            caixa.pack_start(moldura, False, False, 0)
+        lbl = Gtk.Label(xalign=0, yalign=0)
+        lbl.set_markup(texto)
+        lbl.set_line_wrap(True)
+        lbl.set_max_width_chars(40)
+        caixa.pack_start(lbl, True, True, 0)
+        if indice == len(PAGINAS) - 1:
+            vert = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            caixa.remove(lbl)
+            vert.pack_start(lbl, False, False, 0)
+            botoes = Gtk.Box(spacing=8)
+            for rotulo, cmd in (("Abrir a _Central Azul", "azul-central"),
+                                ("Sobre o _Azul OS", "azul-sobre")):
+                if shutil.which(cmd):
+                    b = Gtk.Button.new_with_mnemonic(rotulo)
+                    b.connect("clicked", lambda _b, c=cmd: self._executar(c))
+                    botoes.pack_start(b, False, False, 0)
+            vert.pack_start(botoes, False, False, 8)
+            caixa.pack_start(vert, True, True, 0)
+        return caixa
+
+    @staticmethod
+    def _tabela_atalhos():
+        grade = Gtk.Grid(column_spacing=24, row_spacing=10)
+        grade.set_halign(Gtk.Align.CENTER)
+        for i, (tecla, acao) in enumerate(ATALHOS):
+            t = Gtk.Label(xalign=1)
+            t.set_markup(f"<b>{GLib.markup_escape_text(tecla)}</b>")
+            a = Gtk.Label(label=acao, xalign=0)
+            grade.attach(t, i // 5 * 2, i % 5, 1, 1)
+            grade.attach(a, i // 5 * 2 + 1, i % 5, 1, 1)
+        return grade
+
+    def ir(self, indice):
+        if indice >= len(PAGINAS):
+            self._ao_fechar()
+            self.destroy()
+            return
+        self.atual = max(0, indice)
+        self.pilha.set_visible_child_name(str(self.atual))
+        titulo = PAGINAS[self.atual][0]
+        self.lbl_titulo.set_markup(f"<span size='x-large' weight='bold'>{titulo}</span>")
+        self.lbl_pagina.set_text(f"{self.atual + 1} de {len(PAGINAS)}")
+        self.btn_ant.set_sensitive(self.atual > 0)
+        ultima = self.atual == len(PAGINAS) - 1
+        self.btn_prox.set_label("_Concluir" if ultima else "_Próximo")
+
+    def _tecla(self, _w, ev):
+        nome = Gdk.keyval_name(ev.keyval)
+        if nome in ("Right", "Page_Down"):
+            self.ir(min(self.atual + 1, len(PAGINAS) - 1))
+            return True
+        if nome in ("Left", "Page_Up"):
+            self.ir(self.atual - 1)
+            return True
+        if nome == "Escape":
+            self._ao_fechar()
+            self.destroy()
+            return True
+        return False
+
+    def _instalar(self, _b):
+        try:
+            self.info_instalador.launch([], None)
+        except GLib.Error as erro:
+            d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.ERROR,
+                                  buttons=Gtk.ButtonsType.CLOSE, text="Não foi possível abrir o instalador")
+            d.format_secondary_text(erro.message)
+            d.run()
+            d.destroy()
+
+    @staticmethod
+    def _executar(cmd):
+        try:
+            Gio.Subprocess.new([cmd], Gio.SubprocessFlags.NONE)
+        except GLib.Error:
+            pass
+
+    def _ao_fechar(self, *_):
+        try:
+            salvar_config(self.chk.get_active())
+        except (GLib.Error, OSError):
+            pass
+        return False
+
+
+def main():
+    if "--autostart" in sys.argv:
+        mostrar, exibido = ler_config()
+        if exibido and not mostrar:
+            return 0
+    GLib.set_prgname("azul-boas-vindas")
+    GLib.set_application_name("Boas-vindas Azul OS")
+    Gtk.Settings.get_default().set_property("gtk-enable-animations", False)
+    janela = BoasVindas()
+    janela.connect("destroy", Gtk.main_quit)
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
