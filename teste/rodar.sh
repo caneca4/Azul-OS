@@ -10,6 +10,10 @@ printf "\n" >> /etc/firefox-esr/firefox-esr.js; cat teste/prefs.js >> /etc/firef
 YGARA_ARTE=/w/teste/arte python3 teste/ygara-marca || exit 1
 install -d /usr/lib/firefox-esr/browser/defaults/profile/chrome
 cp teste/arte/userChrome.css /usr/lib/firefox-esr/browser/defaults/profile/chrome/
+mkdir -p /usr/share/azul/ygara; cp teste/arte/userChrome.css /usr/share/azul/ygara/
+cp teste/arte/autoconfig.js /usr/lib/firefox-esr/defaults/pref/autoconfig.js
+cp teste/arte/ygara.cfg /usr/lib/firefox-esr/ygara.cfg
+ls -l /usr/lib/firefox-esr/defaults/pref/
 install -d /usr/share/firefox-esr/distribution; cp teste/arte/policies.json /usr/share/firefox-esr/distribution/
 cp teste/ygara /usr/bin/ygara; chmod +x /usr/bin/ygara
 mkdir -p /usr/share/themes/Azul-Classico; cp -a teste/tema/. /usr/share/themes/Azul-Classico/
@@ -33,6 +37,7 @@ xdotool windowmove $W 20 10 windowsize $W 1240 760; sleep 3
 xdotool windowactivate --sync $W 2>/dev/null || xdotool windowfocus $W
 sleep 1
 mkdir -p resultados
+xdotool mousemove $((X + 380)) $((Y + 10)); sleep 1
 import -window root resultados/1-abas.png
 # barra de endereço com foco
 xdotool key --window $W ctrl+l; sleep 1; xdotool type --delay 80 "azul"; sleep 2
@@ -46,7 +51,7 @@ for Y in 70 75 80 85 65 90; do
   if [ $(convert /tmp/m.png -crop 300x300+$((X + WIDTH - 330))+$((Y + 20)) -format "%[fx:mean]" info:) != "" ]; then break; fi
 done
 import -window root resultados/3-menu.png
-xdotool mousemove_relative --sync 0 120; sleep 1
+xdotool mousemove $((X + WIDTH - 150)) $((Y + 175)); sleep 1
 import -window root resultados/4-menu-hover.png
 xdotool key Escape; sleep 1
 # menu de contexto na página

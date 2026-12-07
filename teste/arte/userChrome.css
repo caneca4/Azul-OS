@@ -3,8 +3,22 @@
    Só muda a aparência do Firefox ESR: abas, barras, botões e menus ficam no lugar.
    Cores do Azul OS: azul #0A77FB · branco · amarelo #FECE01 · prata.
    Sem arte de terceiros: tudo é degradê, borda e sombra em CSS.
+   Carregado para todos os perfis por /usr/lib/firefox-esr/ygara.cfg (autoconfig) e
+   também copiado como userChrome.css no perfil padrão.
    ========================================================================== */
-@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+/* Páginas de erro e de bloqueio: sem a ilustração da Mozilla */
+@-moz-document url-prefix("about:neterror"), url-prefix("about:certerror"), url-prefix("about:blocked") {
+  .title, #errorPageContainer, body {
+    background-image: none !important;
+  }
+  img, .illustration, .error-illustration, #errorShortDesc ~ img {
+    display: none !important;
+  }
+}
+
+/* Daqui em diante, só as telas internas do navegador (não afeta os sites) */
+@-moz-document url-prefix("chrome://") {
 
 :root {
   --ygara-azul: #0A77FB;
@@ -292,3 +306,5 @@ toolbarseparator, .panel-subview-footer-button, .panel-footer {
 #appMenu-zoom-controls .subviewbutton:not(#appMenu-zoom-reset-button):hover {
   border-radius: 50% !important;
 }
+
+} /* fim de @-moz-document chrome:// */
