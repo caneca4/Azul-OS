@@ -19,7 +19,7 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 | Barra superior | Prateada, com menu global do aplicativo ativo (`xfce4-appmenu-plugin`), bandeja e relógio |
 | Janelas | Tema próprio **Azul-Classico**: barra de título em degradê prateado e botões "semáforo" à esquerda (vermelho = fechar, amarelo = minimizar, verde = maximizar) |
 | Controles (GTK3) | Botões em relevo, seleção azul brilhante, barras de rolagem em cápsula, barra lateral azulada |
-| Dock | **Azul Dock** (`azul-dock`, próprio): prateleira de vidro em perspectiva 3D com reflexo dos ícones, divisor tracejado, luz azul sob os apps abertos, rótulo ao passar o mouse e lixeira no fim. Sem zoom, pulos ou deslizes |
+| Dock | **Dock** (`azul-dock`, próprio): prateleira de vidro em perspectiva 3D com reflexo dos ícones, divisor tracejado, luz azul sob os apps abertos, rótulo ao passar o mouse e lixeira no fim. Sem zoom, pulos ou deslizes |
 | Ícones | Tema próprio **Azul-2010**: ícones esqueuomórficos (vidro, metal, papel) desenhados do zero por `branding/tools/gerar-icones.py`; o que não tiver ícone próprio herda do Faenza |
 | Papel de parede | "Brisa" (arte original): céu azul com feixes de luz e faixas luminosas brancas, cianas e amarelas. "Aurora" e "Ondas" continuam disponíveis |
 
@@ -35,8 +35,8 @@ logo aparece só no canto superior esquerdo da barra.
 
 | App | Comando | O que faz |
 |---|---|---|
-| **Calculadora Azul** | `azul-calculadora` | Modos básico e científico (graus/radianos), histórico das contas salvo em `~/.config/azul/`, cálculo seguro sem `eval`, atalhos de teclado (Enter, Esc, Backspace, Ctrl+B/T/H, F1). Substitui o Galculator |
-| **Sobre o Azul OS** | `azul-sobre` | Informações do sistema e do computador |
+| **Calculadora** | `azul-calculadora` | Modos básico e científico (graus/radianos), histórico das contas salvo em `~/.config/azul/`, cálculo seguro sem `eval`, atalhos de teclado (Enter, Esc, Backspace, Ctrl+B/T/H, F1). Substitui o Galculator |
+| **Sobre** | `azul-sobre` | Informações do sistema e do computador |
 
 ## Estrutura
 
@@ -52,7 +52,7 @@ config/
   hooks/normal/           8000: pacotes opcionais do visual · 9000: branding (os-release, Plymouth, Calamares, locale)
   includes.chroot/        arquivos copiados para o sistema
     etc/skel/.config/     layout do XFCE (painéis, tema, dock)
-    usr/bin/azul-sobre    janela "Sobre o Azul OS" (Python/GTK3)
+    usr/bin/azul-sobre    janela "Sobre" (Python/GTK3)
     usr/bin/azul-primeiro-login   ajustes no 1º login (papel de parede, atalho do instalador)
 build.sh                  copia o branding e gera a ISO
 .github/workflows/        build automático da ISO no GitHub Actions
@@ -87,7 +87,7 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 
 - Usuário: `azul` (sem senha, sudo liberado pelo live-config)
 - Idioma `pt_BR.UTF-8`, teclado ABNT2, fuso `America/Sao_Paulo`
-- Atalho **Instalar o Azul OS** na área de trabalho
+- Atalho **Instalar** na área de trabalho
 
 ## Personalizar
 

@@ -73,19 +73,34 @@ def arquivos():
 # ------------------------------------------------------------------ Navegador (globo)
 @icone("firefox-esr", "firefox", "web-browser", "internet-web-browser", "azul-navegador")
 def navegador():
-    d = (rad("mar", 54, 46, 70, (0, "#8FD3FF", None), (0.55, "#2A8BE8", None), (1, "#0B3E8E", None))
-         + lin("terra", (0, "#9BE07A", None), (1, "#3E9A2E", None))
-         + rad("borda", 64, 64, 52, (0.82, "#000", 0), (1, "#001A40", 0.45))
-         + BRILHO + lin("anel", (0, "#FFE680", None), (1, "#E0A800", None)))
+    """Globo reto e simétrico: oceano em degradê, continentes, grade de meridianos e paralelos."""
+    d = (rad("mar", 50, 42, 76, (0, "#9EDBFF", None), (0.5, "#2C8EEA", None), (1, "#0A3A88", None))
+         + lin("terra", (0, "#A6E383", None), (1, "#3C962C", None))
+         + rad("borda", 64, 64, 52, (0.80, "#000", 0), (1, "#001A40", 0.5))
+         + BRILHO
+         + '<clipPath id="globo"><circle cx="64" cy="64" r="52"/></clipPath>')
+    grade = ('<g fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="1.6">'
+             '<ellipse cx="64" cy="64" rx="18" ry="52"/>'
+             '<ellipse cx="64" cy="64" rx="38" ry="52"/>'
+             '<path d="M64,12 V116"/>'
+             '<path d="M12,64 H116"/>'
+             '<path d="M19,38 H109"/><path d="M19,90 H109"/>'
+             '</g>')
+    terra = ('<g fill="url(#terra)" stroke="#2A6E1E" stroke-opacity=".5" stroke-width="1">'
+             # Américas (esquerda)
+             '<path d="M30,30 q12,-8 26,-4 q4,6 -2,10 q-8,0 -10,8 q6,4 4,10 q-6,2 -10,-2 q-6,-4 -12,-2 q-4,-10 4,-20 Z"/>'
+             '<path d="M44,66 q10,-2 14,6 q2,10 -4,18 q-4,10 -8,16 q-4,-2 -4,-12 q-2,-10 -6,-16 q0,-10 8,-12 Z"/>'
+             # Europa/África (direita)
+             '<path d="M74,26 q12,-4 22,4 q-2,6 -10,6 q-6,4 -2,8 q-8,2 -12,-4 q-4,-8 2,-14 Z"/>'
+             '<path d="M72,50 q14,-4 24,4 q4,10 -2,18 q-6,8 -8,18 q-4,6 -8,-2 q-2,-10 -6,-16 q-6,-6 -4,-14 q0,-6 4,-8 Z"/>'
+             '<path d="M100,84 q6,-2 8,4 q-2,6 -8,6 q-4,-4 0,-10 Z"/>'
+             '</g>')
     c = ('<g filter="url(#sombra)">'
          '<circle cx="64" cy="64" r="52" fill="url(#mar)"/>'
-         '<path d="M30,40 q10,-12 26,-10 q6,6 0,12 q-10,2 -8,10 q8,6 2,14 q-10,4 -16,-4 q-6,-8 -10,-6 q-2,-8 6,-16 Z" fill="url(#terra)" opacity=".95"/>'
-         '<path d="M70,30 q14,-2 26,10 q-4,6 -12,4 q-6,8 2,14 q12,0 14,10 q-2,14 -14,22 q-6,-10 -2,-18 q-8,-6 -14,-2 q-6,-8 0,-16 q-6,-6 0,-14 Z" fill="url(#terra)" opacity=".95"/>'
-         '<path d="M44,86 q8,-4 14,2 q2,8 -6,12 q-8,0 -8,-14 Z" fill="url(#terra)" opacity=".9"/>'
+         f'<g clip-path="url(#globo)">{terra}{grade}</g>'
          '<circle cx="64" cy="64" r="52" fill="url(#borda)"/>'
-         '<ellipse cx="64" cy="40" rx="40" ry="26" fill="url(#brilho)" opacity=".7"/>'
-         '<circle cx="64" cy="64" r="51.5" fill="none" stroke="#0A2F6E" stroke-opacity=".6" stroke-width="1.5"/>'
-         '<ellipse cx="64" cy="66" rx="62" ry="17" fill="none" stroke="url(#anel)" stroke-width="5" transform="rotate(-20 64 64)" stroke-dasharray="120 30 999"/>'
+         '<ellipse cx="64" cy="38" rx="38" ry="24" fill="url(#brilho)" opacity=".75"/>'
+         '<circle cx="64" cy="64" r="51.5" fill="none" stroke="#0A2F6E" stroke-opacity=".7" stroke-width="1.5"/>'
          '</g>')
     return svg(c, d)
 

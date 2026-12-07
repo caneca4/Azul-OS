@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Boas-vindas Azul OS
+Name=Boas-vindas
 Exec=sh -c "sleep 6; exec azul-boas-vindas --autostart"
 OnlyShowIn=XFCE;
 NoDisplay=true

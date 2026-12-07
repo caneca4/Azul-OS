@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Calculadora Azul
+Name=Calculadora
 GenericName=Calculadora
 Comment=Calculadora básica e científica, com histórico das contas
 Exec=azul-calculadora

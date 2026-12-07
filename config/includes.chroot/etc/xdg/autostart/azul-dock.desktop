@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Azul Dock
+Name=Dock
 Comment=Dock com prateleira de vidro do Azul OS
 Exec=azul-dock
 OnlyShowIn=XFCE;

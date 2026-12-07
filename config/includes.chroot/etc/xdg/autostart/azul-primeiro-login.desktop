@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Azul OS - primeiro login
+Name=Primeiro login
 Exec=/usr/bin/azul-primeiro-login
 OnlyShowIn=XFCE;
 NoDisplay=true

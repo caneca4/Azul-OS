@@ -106,7 +106,7 @@ class Item:
 
 class Dock(Gtk.Window):
     def __init__(self):
-        super().__init__(type=Gtk.WindowType.TOPLEVEL, title="Azul Dock")
+        super().__init__(type=Gtk.WindowType.TOPLEVEL, title="Dock")
         self.set_type_hint(Gdk.WindowTypeHint.DOCK)
         self.set_decorated(False)
         self.set_skip_taskbar_hint(True)

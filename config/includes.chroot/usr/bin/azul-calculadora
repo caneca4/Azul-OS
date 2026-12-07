@@ -147,7 +147,7 @@ TECLAS_CIENTIFICAS = [
 
 class Calculadora(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Calculadora Azul")
+        super().__init__(title="Calculadora")
         self.set_icon_name("accessories-calculator")
         self.set_resizable(False)
         self.avaliador = Avaliador()
@@ -351,7 +351,7 @@ class Calculadora(Gtk.Window):
 
     def definir_modo(self, cientifico):
         self.grade_cientifica.set_visible(cientifico)
-        self.set_title("Calculadora Azul — Científica" if cientifico else "Calculadora Azul")
+        self.set_title("Calculadora — Científica" if cientifico else "Calculadora")
         self._atualizar()
         self.resize(1, 1)
 
@@ -453,7 +453,7 @@ class Calculadora(Gtk.Window):
 
 if __name__ == "__main__":
     GLib.set_prgname("azul-calculadora")
-    GLib.set_application_name("Calculadora Azul")
+    GLib.set_application_name("Calculadora")
     Gtk.Settings.get_default().set_property("gtk-enable-animations", False)
     janela = Calculadora()
     janela.connect("destroy", Gtk.main_quit)

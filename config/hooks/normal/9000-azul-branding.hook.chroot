@@ -104,9 +104,9 @@ fi
 for D in /usr/share/applications/calamares-install-debian.desktop /usr/share/applications/install-debian.desktop; do
 	[ -f "$D" ] || continue
 	sed -i \
-		-e 's/^Name=.*/Name=Instalar o Azul OS/' \
+		-e 's/^Name=.*/Name=Instalar/' \
 		-e '/^Name\[/d' \
-		-e 's/^Comment=.*/Comment=Instalar o Azul OS no disco do computador/' \
+		-e 's/^Comment=.*/Comment=Instalar o sistema no disco do computador/' \
 		-e '/^Comment\[/d' \
 		-e 's/^Icon=.*/Icon=system-software-install/' \
 		"$D"

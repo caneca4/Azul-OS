@@ -211,7 +211,7 @@ class Miniatura(Gtk.DrawingArea):
 # ---------------------------------------------------------------- janela
 class BoasVindas(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Boas-vindas Azul OS")
+        super().__init__(title="Boas-vindas")
         self.set_icon_name("help-browser")
         self.set_default_size(720, 470)
         self.set_resizable(False)
@@ -253,7 +253,7 @@ class BoasVindas(Gtk.Window):
 
         self.info_instalador = instalador() if sessao_live() else None
         if self.info_instalador:
-            inst = Gtk.Button.new_with_mnemonic("_Instalar o Azul OS")
+            inst = Gtk.Button.new_with_mnemonic("_Instalar")
             inst.set_image(Gtk.Image.new_from_icon_name("system-software-install", Gtk.IconSize.BUTTON))
             inst.set_always_show_image(True)
             inst.connect("clicked", self._instalar)
@@ -378,7 +378,7 @@ def main():
         if exibido and not mostrar:
             return 0
     GLib.set_prgname("azul-boas-vindas")
-    GLib.set_application_name("Boas-vindas Azul OS")
+    GLib.set_application_name("Boas-vindas")
     Gtk.Settings.get_default().set_property("gtk-enable-animations", False)
     janela = BoasVindas()
     janela.connect("destroy", Gtk.main_quit)
