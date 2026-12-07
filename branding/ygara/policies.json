@@ -1,7 +1,9 @@
 {
   "policies": {
     "Homepage": {
-      "StartPage": "previous-session"
+      "URL": "https://caneca4.github.io/gov.cs/",
+      "StartPage": "homepage",
+      "Locked": true
     },
     "DisableAppUpdate": true,
     "DisableTelemetry": true,

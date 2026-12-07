@@ -43,7 +43,7 @@ logo aparece só no canto superior esquerdo da barra.
 
 - **Instalado** (`Instalar o Azul OS`): tudo fica no disco, como em qualquer sistema.
 - **Live com modo persistente**: o boot já procura uma partição com rótulo `persistence`; o app **Modo persistente** cria essa partição em um disco vazio (`/ union`).
-- A sessão do XFCE é salva ao sair e o Ygara reabre as abas da última vez.
+- A sessão do XFCE é salva ao sair; o Ygara sempre abre na página inicial https://caneca4.github.io/gov.cs/
 
 ## Estrutura
 
