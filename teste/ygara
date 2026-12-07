@@ -1,0 +1,3 @@
+#!/bin/sh
+# Ygara — navegador do Azul OS (baseado no Firefox ESR)
+exec /usr/lib/firefox-esr/firefox-esr --name ygara --class Ygara "$@"

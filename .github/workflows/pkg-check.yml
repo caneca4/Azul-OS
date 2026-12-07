@@ -2,26 +2,44 @@ name: pkg-check
 on:
   push:
     branches: [claude/pkg-check]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
-    container: debian:trixie
     steps:
-      - shell: bash {0}
+      - uses: actions/checkout@v4
+      - name: Ygara num Debian 13
         run: |
-          apt-get update -qq; apt-get install -y -qq unzip >/dev/null
-          for p in gnome-chess gnuchess stockfish xboard pychess; do echo "== $p"; apt-cache policy $p | sed -n 3p; done
-          echo "== gnome-chess novos pacotes"; apt-get install -s gnome-chess | grep -c ^Inst
-          mkdir d && cd d
-          apt-get download firefox-esr firefox-esr-l10n-pt-br gnome-chess >/dev/null 2>&1; ls
-          for f in *.deb; do dpkg -x $f x; done
-          echo "== layout"; ls x/usr/lib/firefox-esr x/usr/lib/firefox-esr/browser x/usr/lib/firefox-esr/browser/chrome/icons/default 2>&1; ls -la x/usr/lib/firefox-esr/distribution x/etc/firefox-esr 2>&1
-          cat x/usr/lib/firefox-esr/distribution/* 2>/dev/null | head -40
-          echo "== omni brand"; unzip -l x/usr/lib/firefox-esr/browser/omni.ja | grep -i "brand\|wordmark\|about-logo"
-          echo "== omni toplevel"; unzip -l x/usr/lib/firefox-esr/omni.ja | grep -i "brand" | head
-          mkdir o; cd o; unzip -q ../x/usr/lib/firefox-esr/browser/omni.ja 'localization/*' 'chrome/*/locale/*brand*' 2>/dev/null; find . -name "*brand*" | while read f; do echo "--- $f"; cat "$f"; done; cd ..
-          echo "== langpack"; find x -name "*.xpi" | head; X=$(find x -name "langpack-pt-BR*.xpi" | head -1); unzip -l "$X" | grep -i brand; mkdir lp; cd lp; unzip -q "../$X"; find . -name "*brand*" | while read f; do echo "--- $f"; cat "$f"; done; cd ..
-          echo "== firefox-esr script"; file x/usr/bin/firefox-esr; ls -l x/usr/bin/; head -30 x/usr/lib/firefox-esr/firefox-esr 2>/dev/null | strings | head -5
-          echo "== desktop"; cat x/usr/share/applications/firefox-esr.desktop | grep -E "^(Name|Exec|Icon|StartupWMClass)" 
-          grep -E "^(Name|Exec|Icon)=" x/usr/share/applications/org.gnome.Chess.desktop
-          echo "== application.ini"; cat x/usr/lib/firefox-esr/application.ini
+          docker run --rm -v "$PWD":/w -w /w debian:trixie bash -c '
+            set -x
+            sed -i "s/Components: main/Components: main contrib non-free-firmware/" /etc/apt/sources.list.d/debian.sources
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq firefox-esr firefox-esr-l10n-pt-br xvfb xdotool imagemagick locales fonts-noto-core pychess stockfish >/dev/null
+            sed -i "s/^# *pt_BR.UTF-8/pt_BR.UTF-8/" /etc/locale.gen; locale-gen >/dev/null
+            ls /usr/share/applications | grep -i chess
+            grep -E "^(Name|Exec|Icon)=" /usr/share/applications/pychess.desktop
+            cp teste/azul-so-ygara /etc/apt/preferences.d/
+            echo "== apt chromium"; apt-get install -s chromium 2>&1 | tail -3
+            echo "== apt firefox-esr ainda ok"; apt-cache policy firefox-esr | sed -n 1,4p
+            printf "\n// Azul OS: Ygara\npref(\"extensions.langpacks.signatures.required\", false);\npref(\"browser.shell.checkDefaultBrowser\", false);\n" >> /etc/firefox-esr/firefox-esr.js
+            YGARA_ARTE=/w/teste/arte python3 teste/ygara-marca || exit 1
+            install -d /usr/share/firefox-esr/distribution; cp teste/arte/policies.json /usr/share/firefox-esr/distribution/
+            cp teste/ygara /usr/bin/ygara; chmod +x /usr/bin/ygara
+            useradd -m u
+            Xvfb :3 -screen 0 1280x800x24 & sleep 2
+            su u -c "DISPLAY=:3 LANG=pt_BR.UTF-8 ygara https://www.google.com/chrome/ >/tmp/ff.log 2>&1 &"
+            sleep 25
+            echo "== janelas"; DISPLAY=:3 xdotool search --class Ygara getwindowname %@ 2>&1
+            DISPLAY=:3 xprop -id $(DISPLAY=:3 xdotool search --class Ygara | tail -1) WM_CLASS 2>&1
+            mkdir -p resultados; DISPLAY=:3 import -window root resultados/ygara.png
+            su u -c "DISPLAY=:3 LANG=pt_BR.UTF-8 ygara about:about" ; sleep 4
+            su u -c "DISPLAY=:3 LANG=pt_BR.UTF-8 ygara https://pt.wikipedia.org/wiki/Canoa" ; sleep 10
+            DISPLAY=:3 import -window root resultados/ygara2.png
+            echo "== log"; tail -20 /tmp/ff.log
+            chmod -R a+rw resultados
+          '
+      - name: Publicar
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add resultados; git commit -qm "tmp: prints ygara" && git push -q origin HEAD:claude/pkg-check

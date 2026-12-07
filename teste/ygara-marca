@@ -1,0 +1,114 @@
+#!/usr/bin/python3
+"""Ygara: aplica a marca do navegador do Azul OS ao Firefox ESR do Debian.
+
+Troca nome e logos em browser/omni.ja e no pacote de idioma pt-BR, e os ícones das janelas.
+Roda no build (hook 9000) e pode ser repetido depois de uma atualização do firefox-esr.
+"""
+import os
+import shutil
+import sys
+import zipfile
+
+FF = os.environ.get("YGARA_FIREFOX", "/usr/lib/firefox-esr")
+ARTE = os.environ.get("YGARA_ARTE", "/usr/share/azul/ygara")
+
+MARCA_FTL = """
+-brand-shorter-name = Ygara
+-brand-short-name = Ygara
+-brand-shortcut-name = Ygara
+-brand-full-name = Ygara
+-brand-product-name = Ygara
+-vendor-short-name = Mozilla
+trademarkInfo = {aviso}
+"""
+MARCA_PROPS = "brandShorterName=Ygara\nbrandShortName=Ygara\nbrandFullName=Ygara\n"
+AVISO = {
+    "en-US": "Ygara is the Azul OS web browser, based on Mozilla Firefox.",
+    "pt-BR": "Ygara é o navegador do Azul OS, baseado no Mozilla Firefox.",
+}
+
+
+def arte(nome):
+    with open(os.path.join(ARTE, nome), "rb") as f:
+        return f.read()
+
+
+def trocar_omni(nome, dados):
+    if nome.endswith("/branding/brand.ftl"):
+        return MARCA_FTL.format(aviso=AVISO["en-US"]).encode()
+    if nome.endswith("/locale/branding/brand.properties"):
+        return MARCA_PROPS.encode()
+    pasta = "chrome/browser/content/branding/"
+    if nome.startswith(pasta):
+        arquivo = nome[len(pasta):]
+        if arquivo in ("icon16.png", "icon32.png", "icon48.png", "icon64.png", "icon128.png"):
+            return arte(arquivo)
+        if arquivo in ("about-logo.png", "about-logo-private.png"):
+            return arte("icon192.png")
+        if arquivo in ("about-logo@2x.png", "about-logo-private@2x.png"):
+            return arte("icon384.png")
+        if arquivo == "about-logo.svg":
+            return arte("ygara.svg")
+        if arquivo in ("about-wordmark.svg", "firefox-wordmark.svg"):
+            return arte("wordmark.svg")
+    return dados
+
+
+def trocar_idioma(nome, dados):
+    if nome.endswith("/branding/brand.ftl") and "/localization/" in nome:
+        return MARCA_FTL.format(aviso=AVISO["pt-BR"]).encode()
+    if nome.endswith("/locale/branding/brand.properties"):
+        return MARCA_PROPS.encode()
+    return dados
+
+
+def reempacotar(caminho, trocar, sem_assinatura=False):
+    novo = caminho + ".ygara"
+    trocados = 0
+    with zipfile.ZipFile(caminho) as zin, zipfile.ZipFile(novo, "w") as zout:
+        for info in zin.infolist():
+            if sem_assinatura and info.filename.startswith("META-INF/"):
+                trocados += 1
+                continue
+            dados = zin.read(info.filename)
+            novo_dados = trocar(info.filename, dados)
+            if novo_dados is not dados:
+                trocados += 1
+            item = zipfile.ZipInfo(info.filename, info.date_time)
+            item.compress_type = info.compress_type
+            item.external_attr = info.external_attr
+            zout.writestr(item, novo_dados)
+    shutil.copymode(caminho, novo)
+    os.replace(novo, caminho)
+    print(f"ygara-marca: {caminho}: {trocados} arquivos trocados")
+    return trocados
+
+
+def main():
+    omni = os.path.join(FF, "browser", "omni.ja")
+    if not os.path.isfile(omni):
+        print("ygara-marca: Firefox ESR não encontrado", file=sys.stderr)
+        return 1
+    if reempacotar(omni, trocar_omni) < 5:
+        print("ygara-marca: poucos arquivos de marca encontrados no omni.ja", file=sys.stderr)
+        return 1
+    # Pacote de idioma pt-BR: a assinatura deixa de valer, por isso é removida
+    # (o Firefox ESR aceita pacotes de idioma sem assinatura com
+    # extensions.langpacks.signatures.required = false, definido em /etc/firefox-esr).
+    pasta_ext = os.path.join(FF, "browser", "extensions")
+    if os.path.isdir(pasta_ext):
+        for nome in sorted(os.listdir(pasta_ext)):
+            if nome.startswith("langpack-") and nome.endswith(".xpi"):
+                reempacotar(os.path.join(pasta_ext, nome), trocar_idioma, sem_assinatura=True)
+    # Ícones das janelas
+    icones = os.path.join(FF, "browser", "chrome", "icons", "default")
+    if os.path.isdir(icones):
+        for t in (16, 32, 48, 64, 128):
+            destino = os.path.join(icones, f"default{t}.png")
+            if os.path.exists(destino):
+                shutil.copyfile(os.path.join(ARTE, f"icon{t}.png"), destino)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
