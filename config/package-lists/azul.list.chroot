@@ -63,10 +63,11 @@ libreoffice-gtk3
 libreoffice-l10n-pt-br
 mousepad
 ristretto
+galculator
+drawing
 atril
 file-roller
 vlc
-synaptic
 
 # ---- Ferramentas do Azul OS (Sobre o Azul OS) ----
 python3-gi

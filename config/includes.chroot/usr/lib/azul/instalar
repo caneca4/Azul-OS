@@ -1,0 +1,13 @@
+#!/bin/sh
+# Executado como root via pkexec (ação org.azulos.instalar): abre o instalador Calamares.
+# Faz o mesmo que o calamares-install-debian do Debian, sem depender de sudo.
+[ -d /run/live/medium ] || { echo "O instalador só funciona no modo live." >&2; exit 1; }
+command -v calamares >/dev/null || { echo "Calamares não está instalado." >&2; exit 1; }
+
+# fstab deixado pelo live-build atrapalha o particionamento
+[ -f /etc/fstab ] && mv /etc/fstab /etc/fstab.orig.calamares
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+calamares
+STATUS=$?
+[ -f /etc/fstab.orig.calamares ] && mv /etc/fstab.orig.calamares /etc/fstab
+exit $STATUS

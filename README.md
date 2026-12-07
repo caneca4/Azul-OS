@@ -35,7 +35,6 @@ logo aparece só no canto superior esquerdo da barra.
 
 | App | Comando | O que faz |
 |---|---|---|
-| **Calculadora** | `azul-calculadora` | Modos básico e científico (graus/radianos), histórico das contas salvo em `~/.config/azul/`, cálculo seguro sem `eval`, atalhos de teclado (Enter, Esc, Backspace, Ctrl+B/T/H, F1). Substitui o Galculator |
 | **Sobre o Azul OS** | `azul-sobre` | Informações do sistema e do computador |
 | **Boas-vindas** | `azul-boas-vindas` | Apresentação do dock, menu, menu global e atalhos no primeiro login |
 | **Modo persistente** | `azul-persistencia` | No modo live, prepara um disco vazio para guardar configurações, arquivos e aplicativos entre os desligamentos |
@@ -93,7 +92,10 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 
 ### Sessão live
 
-- Usuário: `azul` sem senha (live e instalado); sudo e janelas de permissão sem senha; sem tela de bloqueio
+- Usuário: `azul` sem senha (live e instalado) e **sem poder de administrador**: sem sudo, root travado, polkit sem administradores (boot com `noroot`; no instalado, conta fora do grupo `sudo`). Exceção só no live: **Instalar o Azul OS** e **Modo persistente** (`/etc/polkit-1/rules.d/49-azul-live.rules`)
+- Terminal escondido: fora do menu, do dock e dos atalhos (Ctrl+Alt+T, Alt+F2, Alt+F3), executável só pelo root; sem troca para consoles de texto (Ctrl+Alt+F1–F6); barra superior travada (kiosk)
+- Sem tela de bloqueio
+- Aplicativos de série: Firefox, LibreOffice (Writer, Calc, Impress), Thunar, Ristretto, **Drawing** (pintura, estilo Paint), **Galculator**, Mousepad, Atril, VLC, Arquivador
 - Idioma `pt_BR.UTF-8`, teclado ABNT2, fuso `America/Sao_Paulo`
 - Atalho **Instalar o Azul OS** na área de trabalho
 

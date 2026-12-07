@@ -62,12 +62,9 @@ PAGINAS = [
 
 ATALHOS = [
     ("Alt+F1", "Abrir o menu Azul OS"),
-    ("Alt+F2", "Executar um comando"),
     ("Alt+Tab", "Alternar entre as janelas"),
     ("Alt+F4", "Fechar a janela"),
     ("Ctrl+Alt+D", "Mostrar a área de trabalho"),
-    ("Ctrl+Alt+T", "Abrir o Terminal"),
-    ("Ctrl+Alt+L", "Bloquear a tela"),
     ("Print Screen", "Capturar a tela"),
     ("Ctrl+Alt+Del", "Sair, reiniciar ou desligar"),
 ]

@@ -7,8 +7,8 @@ libreoffice-calc.desktop
 libreoffice-impress.desktop
 vlc.desktop
 org.xfce.ristretto.desktop|ristretto.desktop
+com.github.maoschanz.drawing.desktop
 org.xfce.mousepad.desktop|mousepad.desktop
-azul-calculadora.desktop|galculator.desktop
-xfce4-terminal.desktop|org.xfce.terminal.desktop
+galculator.desktop
 xfce-settings-manager.desktop|org.xfce.settings.manager.desktop
 azul-sobre.desktop

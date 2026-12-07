@@ -47,13 +47,17 @@
       <property name="menu-height" type="int" value="540"/>
       <property name="menu-opacity" type="int" value="98"/>
       <property name="position-categories-alternate" type="bool" value="true"/>
+      <property name="search-actions" type="int" value="0"/>
+      <property name="show-command-lockscreen" type="bool" value="false"/>
+      <property name="show-command-menueditor" type="bool" value="false"/>
+      <property name="show-command-switchuser" type="bool" value="false"/>
       <property name="favorites" type="array">
         <value type="string" value="thunar.desktop"/>
         <value type="string" value="firefox-esr.desktop"/>
         <value type="string" value="libreoffice-writer.desktop"/>
         <value type="string" value="libreoffice-calc.desktop"/>
-        <value type="string" value="azul-calculadora.desktop"/>
-        <value type="string" value="xfce4-terminal.desktop"/>
+        <value type="string" value="com.github.maoschanz.drawing.desktop"/>
+        <value type="string" value="galculator.desktop"/>
         <value type="string" value="xfce-settings-manager.desktop"/>
         <value type="string" value="azul-sobre.desktop"/>
       </property>

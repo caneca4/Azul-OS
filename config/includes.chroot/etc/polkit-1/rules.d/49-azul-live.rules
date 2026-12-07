@@ -1,0 +1,17 @@
+// Azul OS: o usuário não tem poder de administrador.
+// Exceção: na sessão live (pendrive/ISO), quem está na frente do computador pode
+// instalar o sistema e ativar o modo persistente, sem senha.
+polkit.addRule(function (action, subject) {
+    if (action.id != "org.azulos.instalar" && action.id != "org.azulos.persistencia") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (!subject.local || !subject.active) {
+        return polkit.Result.NO;
+    }
+    try {
+        polkit.spawn(["/usr/bin/test", "-d", "/run/live/medium"]);
+    } catch (e) {
+        return polkit.Result.NO;
+    }
+    return polkit.Result.YES;
+});

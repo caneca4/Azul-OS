@@ -1,0 +1,3 @@
+# Azul OS: a barra superior não pode ser alterada pelo usuário
+[xfce4-panel]
+CustomizePanel=NONE

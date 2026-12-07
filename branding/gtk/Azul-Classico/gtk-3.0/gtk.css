@@ -223,8 +223,21 @@ tooltip * { color: #3A3418; text-shadow: none; }
 
 /* Área de trabalho: rótulos dos ícones legíveis sobre o papel de parede */
 XfdesktopIconView.view { background-color: transparent; color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
-XfdesktopIconView.view:active, XfdesktopIconView.view:selected {
+XfdesktopIconView.view:selected {
   background-image: linear-gradient(to bottom, rgba(94,168,255,.55), rgba(10,104,224,.55)); border-radius: 6px;
+}
+
+/* Quadrado de seleção (arrastar o mouse): vidro azul translúcido com borda fina */
+.rubberband, rubberband,
+.view.rubberband, .view rubberband,
+XfdesktopIconView.view.rubberband, XfdesktopIconView.view.rubberband:active,
+XfdesktopIconView.view.rubberband:selected,
+treeview.view rubberband, flowbox rubberband, iconview.rubberband {
+  background-image: none;
+  background-color: rgba(10, 119, 251, 0.18);
+  border: 1px solid rgba(10, 104, 224, 0.85);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* Barra lateral do Thunar e de diálogos de arquivo */

@@ -100,11 +100,32 @@ if [ -d /etc/calamares/branding/debian ]; then
 		"$B"
 	sed -i 's/^branding:.*/branding: azul/' /etc/calamares/settings.conf
 fi
-# ---------- Sem senha de usuário ----------
-chmod 0440 /etc/sudoers.d/azul-sem-senha
-chmod 0644 /etc/polkit-1/rules.d/49-azul-sem-senha.rules
+# ---------- Usuário sem senha e sem poder de administrador ----------
+# Live: o parâmetro de boot "noroot" desliga o sudo e o polkit do live-config.
+# Instalado: a conta fica fora do grupo sudo e o root fica travado (users.conf).
+# Exceção (só no live): instalar e ativar o modo persistente (49-azul-live.rules).
+chmod 0644 /etc/polkit-1/rules.d/49-azul-live.rules /usr/share/polkit-1/actions/org.azulos.policy
+chmod 0755 /usr/lib/azul/instalar /usr/lib/azul/criar-persistencia
 if [ -d /etc/calamares/modules ]; then
 	cp /usr/share/azul/calamares/users.conf /etc/calamares/modules/users.conf
+fi
+
+# ---------- Terminal escondido ----------
+# Some do menu; só o root pode executar os emuladores de terminal.
+for D in xfce4-terminal xfce4-terminal-settings xfce4-terminal-emulator debian-xterm debian-uxterm \
+	xterm uxterm xfce4-settings-editor xfce4-run xfce4-appfinder; do
+	F=/usr/share/applications/$D.desktop
+	[ -f "$F" ] || continue
+	sed -i '/^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$F"
+done
+for BIN in /usr/bin/xfce4-terminal /usr/bin/xterm /usr/bin/uxterm /usr/bin/koi8rxterm /usr/bin/lxterm; do
+	[ -e "$BIN" ] || continue
+	dpkg-statoverride --list "$BIN" >/dev/null || dpkg-statoverride --update --add root root 0750 "$BIN"
+done
+# Atalhos de teclado do terminal e do "Executar um comando"
+K=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
+if [ -f "$K" ]; then
+	sed -i '/TerminalEmulator/d; /xfce4-terminal/d; /xfce4-appfinder/d; /xflock4/d' "$K"
 fi
 
 # Atalho do instalador: no Debian 13 é calamares-install-debian.desktop (antes, install-debian.desktop)
@@ -116,6 +137,7 @@ for D in /usr/share/applications/calamares-install-debian.desktop /usr/share/app
 		-e 's/^Comment=.*/Comment=Instalar o Azul OS no disco do computador/' \
 		-e '/^Comment\[/d' \
 		-e 's/^Icon=.*/Icon=system-software-install/' \
+		-e 's|^Exec=.*|Exec=azul-instalar|' \
 		"$D"
 done
 # O Debian cria um ícone "Install Debian" na área de trabalho do live; o Azul OS cria o seu

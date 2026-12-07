@@ -232,6 +232,35 @@ def calculadora():
     return svg(c, d)
 
 
+@icone("com.github.maoschanz.drawing", "drawing", "applications-graphics", "kolourpaint", "azul-pintura")
+def pintura():
+    """Paleta de madeira com tintas e um pincel, estilo programa de pintura."""
+    d = (lin("madeira", (0, "#F2C98A", None), (0.5, "#D9A25C", None), (1, "#B07434", None))
+         + lin("cabo", (0, "#E85A3C", None), (1, "#A8261A", None), x2=1, y2=0)
+         + lin("virola", (0, "#F4F6F8", None), (1, "#9AA3AD", None), x2=1, y2=0)
+         + BRILHO)
+    tintas = ""
+    for cx, cy, cor in ((40, 40, "#E53935"), (64, 30, "#FECE01"), (88, 38, "#43A047"),
+                        (34, 66, "#0A77FB"), (44, 90, "#8E24AA")):
+        tintas += (f'<ellipse cx="{cx}" cy="{cy + 1.5}" rx="9" ry="7.5" fill="#000" fill-opacity=".18"/>'
+                   f'<ellipse cx="{cx}" cy="{cy}" rx="9" ry="7.5" fill="{cor}"/>'
+                   f'<ellipse cx="{cx - 2.5}" cy="{cy - 3}" rx="4" ry="2.2" fill="#FFFFFF" fill-opacity=".6"/>')
+    paleta = ('M64,12 C96,12 118,30 118,56 C118,74 104,80 92,78 C82,76 76,82 80,92 '
+              'C84,104 76,116 58,116 C30,116 10,96 10,64 C10,34 32,12 64,12 Z')
+    c = ('<g filter="url(#sombra)">'
+         f'<path d="{paleta}" fill="url(#madeira)" stroke="#7A4A1A" stroke-width="1.5"/>'
+         '<ellipse cx="68" cy="94" rx="7" ry="6" fill="#7A4A1A" fill-opacity=".55"/>'
+         f'<path d="{paleta}" fill="url(#brilho)" opacity=".35"/>'
+         f'{tintas}'
+         '<g transform="rotate(-40 92 84)">'
+         '<rect x="87" y="70" width="10" height="52" rx="4" fill="url(#cabo)" stroke="#6E1A10"/>'
+         '<rect x="86" y="58" width="12" height="14" fill="url(#virola)" stroke="#5E6670"/>'
+         '<path d="M86,58 q6,-26 12,0 Z" fill="#3A2A1A"/>'
+         '<path d="M88,52 q4,-14 8,0 Z" fill="#0A77FB"/>'
+         '</g></g>')
+    return svg(c, d)
+
+
 @icone("org.xfce.mousepad", "mousepad", "accessories-text-editor", "text-editor", "azul-notas")
 def notas():
     d = (lin("bloco", (0, "#FFF6B8", None), (1, "#F4E27A", None))
