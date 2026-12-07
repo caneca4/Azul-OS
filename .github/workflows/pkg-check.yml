@@ -2,62 +2,26 @@ name: pkg-check
 on:
   push:
     branches: [claude/pkg-check]
-permissions:
-  contents: write
-  actions: read
 jobs:
   check:
     runs-on: ubuntu-latest
+    container: debian:trixie
     steps:
-      - uses: actions/checkout@v4
-      - name: Baixar e extrair ISO
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - shell: bash {0}
         run: |
-          gh run download 47917118205 -R ${{ github.repository }} -n azul-os-iso -D iso
-          sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xvfb imagemagick xdotool >/dev/null
-          sudo mkdir -p /mnt/iso && sudo mount -o loop iso/*.iso /mnt/iso
-          sudo unsquashfs -q -d /srv/raiz /mnt/iso/live/filesystem.squashfs >/dev/null
-          echo "== boot"; grep -rh "noroot" /mnt/iso/boot/grub/*.cfg /mnt/iso/isolinux/*.cfg 2>/dev/null | head -3
-      - name: Verificações
-        shell: bash {0}
-        run: |
-          R=/srv/raiz
-          echo "== terminal"; ls -l $R/usr/bin/xfce4-terminal; grep -l NoDisplay=true $R/usr/share/applications/xfce4-terminal*.desktop $R/usr/share/applications/xfce4-appfinder.desktop
-          echo "== atalhos"; grep -c -i "terminal\|appfinder" $R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
-          echo "== instalador"; grep -E "^(Name|Exec|Icon)=" $R/usr/share/applications/calamares-install-debian.desktop
-          echo "== polkit"; ls -l $R/etc/polkit-1/rules.d/ $R/usr/share/polkit-1/actions/org.azulos.policy
-          echo "== users.conf"; grep -n "sudo\|Autologin" $R/etc/calamares/modules/users.conf
-          echo "== sudoers"; ls $R/etc/sudoers.d/
-          echo "== apps"; ls $R/usr/share/applications | grep -i "galculator\|drawing\|synaptic\|calculadora"
-          echo "== xorg"; cat $R/etc/X11/xorg.conf.d/10-azul-sem-console.conf
-          echo "== kiosk"; cat $R/etc/xdg/xfce4/kiosk/kioskrc
-          echo "== rubberband css"; grep -c rubberband $R/usr/share/themes/Azul-Classico/gtk-3.0/gtk.css
-      - name: Sessão XFCE e prints
-        run: |
-          R=/srv/raiz
-          for d in proc sys dev dev/pts run; do sudo mount --bind /$d $R/$d; done
-          sudo mkdir -p $R/tmp/.X11-unix
-          Xvfb :5 -screen 0 1366x768x24 -nolisten tcp &
-          sleep 3
-          sudo mount --bind /tmp/.X11-unix $R/tmp/.X11-unix
-          sudo chroot $R useradd -m -s /bin/bash -G audio,video,netdev,plugdev azul
-          sudo chroot $R passwd -d azul
-          sudo chroot $R sh -c 'mkdir -p /run/user/1000 && chown azul /run/user/1000'
-          echo "== sudo como azul"; sudo chroot $R su - azul -c 'sudo -n true' 2>&1 || echo "sudo bloqueado (ok)"
-          echo "== terminal como azul"; sudo chroot $R su - azul -c 'DISPLAY=:5 xfce4-terminal --version' 2>&1 || echo "terminal bloqueado (ok)"
-          sudo chroot $R su - azul -c 'export DISPLAY=:5 XDG_RUNTIME_DIR=/run/user/1000 LANG=pt_BR.UTF-8; dbus-run-session startxfce4 > /tmp/sessao.log 2>&1' &
-          sleep 60
-          mkdir -p resultados
-          export DISPLAY=:5
-          xdotool search --name "Boas-vindas" windowclose 2>/dev/null || true
-          sleep 2
-          xdotool mousemove 500 250 mousedown 1 mousemove 600 350 sleep 0.3 mousemove 800 480 sleep 1
-          import -window root resultados/selecao.png
-          xdotool mouseup 1
-          sudo chroot $R su - azul -c 'export DISPLAY=:5 XDG_RUNTIME_DIR=/run/user/1000; dbus-run-session sh -c "galculator & drawing & sleep 25"' >/dev/null 2>&1 &
-          sleep 20
-          import -window root resultados/apps.png
-          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add resultados
-          git commit -qm "tmp: prints" && git push -q origin HEAD:claude/pkg-check
+          apt-get update -qq; apt-get install -y -qq unzip >/dev/null
+          for p in gnome-chess gnuchess stockfish xboard pychess; do echo "== $p"; apt-cache policy $p | sed -n 3p; done
+          echo "== gnome-chess novos pacotes"; apt-get install -s gnome-chess | grep -c ^Inst
+          mkdir d && cd d
+          apt-get download firefox-esr firefox-esr-l10n-pt-br gnome-chess >/dev/null 2>&1; ls
+          for f in *.deb; do dpkg -x $f x; done
+          echo "== layout"; ls x/usr/lib/firefox-esr x/usr/lib/firefox-esr/browser x/usr/lib/firefox-esr/browser/chrome/icons/default 2>&1; ls -la x/usr/lib/firefox-esr/distribution x/etc/firefox-esr 2>&1
+          cat x/usr/lib/firefox-esr/distribution/* 2>/dev/null | head -40
+          echo "== omni brand"; unzip -l x/usr/lib/firefox-esr/browser/omni.ja | grep -i "brand\|wordmark\|about-logo"
+          echo "== omni toplevel"; unzip -l x/usr/lib/firefox-esr/omni.ja | grep -i "brand" | head
+          mkdir o; cd o; unzip -q ../x/usr/lib/firefox-esr/browser/omni.ja 'localization/*' 'chrome/*/locale/*brand*' 2>/dev/null; find . -name "*brand*" | while read f; do echo "--- $f"; cat "$f"; done; cd ..
+          echo "== langpack"; find x -name "*.xpi" | head; X=$(find x -name "langpack-pt-BR*.xpi" | head -1); unzip -l "$X" | grep -i brand; mkdir lp; cd lp; unzip -q "../$X"; find . -name "*brand*" | while read f; do echo "--- $f"; cat "$f"; done; cd ..
+          echo "== firefox-esr script"; file x/usr/bin/firefox-esr; ls -l x/usr/bin/; head -30 x/usr/lib/firefox-esr/firefox-esr 2>/dev/null | strings | head -5
+          echo "== desktop"; cat x/usr/share/applications/firefox-esr.desktop | grep -E "^(Name|Exec|Icon|StartupWMClass)" 
+          grep -E "^(Name|Exec|Icon)=" x/usr/share/applications/org.gnome.Chess.desktop
+          echo "== application.ini"; cat x/usr/lib/firefox-esr/application.ini
