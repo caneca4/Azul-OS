@@ -37,8 +37,12 @@ xdotool windowmove $W 20 10 windowsize $W 1240 760; sleep 3
 xdotool windowactivate --sync $W 2>/dev/null || xdotool windowfocus $W
 sleep 1
 mkdir -p resultados
-xdotool mousemove $((X + 380)) $((Y + 10)); sleep 1
+# navega da 1ª para a 2ª página na mesma aba: o botão voltar fica ativo (azul)
+xdotool key --window $W ctrl+l; sleep 1; xdotool type --delay 40 "file:///home/u/Notcias.html"; xdotool key Return; sleep 3
+xdotool mousemove 300 300; sleep 1
 import -window root resultados/1-abas.png
+xdotool mousemove 50 79; sleep 1
+import -window root resultados/1b-voltar-hover.png
 # barra de endereço com foco
 xdotool key --window $W ctrl+l; sleep 1; xdotool type --delay 80 "azul"; sleep 2
 import -window root resultados/2-endereco.png

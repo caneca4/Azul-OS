@@ -233,7 +233,7 @@
 #urlbar, #urlbar-input, #searchbar {
   color: var(--ygara-texto) !important;
 }
-#urlbar:is([focused], [open]) > #urlbar-background,
+#urlbar:is([focused], [open], [breakout-extend]) > #urlbar-background,
 #searchbar:focus-within {
   border-color: var(--ygara-azul) !important;
   outline: none !important;
@@ -299,6 +299,23 @@ panelview {
 }
 .subviewbutton {
   border-radius: 3px !important;
+}
+/* separador da conta no menu principal: linha prata, sem o degradê colorido */
+#appMenu-fxa-separator, #PanelUI-remote-tabs-separator, .panel-header + toolbarseparator {
+  border-image: none !important;
+  border-top: 1px solid #D3D8DE !important;
+}
+/* botões dentro dos painéis (ex.: Entrar): vidro prateado */
+panelview button:not(.subviewbutton, .close-icon), .panel-footer button {
+  background: var(--ygara-vidro-prata) !important;
+  border: 1px solid #98A1AC !important;
+  border-radius: 5px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  color: var(--ygara-texto) !important;
+}
+panelview button:not(.subviewbutton, .close-icon):hover, .panel-footer button:hover {
+  background: var(--ygara-vidro-prata-hover) !important;
+  border-color: #6F9ED6 !important;
 }
 toolbarseparator, .panel-subview-footer-button, .panel-footer {
   border-color: #D3D8DE !important;
