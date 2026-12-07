@@ -1,0 +1,37 @@
+# Azul-Vidro — tema do dock (Plank) do Azul OS
+# Prateleira de vidro clara; os ícones ficam "em pé" acima dela (TopPadding negativo).
+# Tempos de animação em 1 ms (efeito instantâneo; 0 faz o Plank não desenhar a prateleira):
+# nada desliza, pula ou esmaece.
+
+[PlankTheme]
+TopRoundness=7
+BottomRoundness=0
+LineWidth=1
+OuterStrokeColor=24;;44;;78;;150
+FillStartColor=255;;255;;255;;150
+FillEndColor=178;;198;;226;;170
+InnerStrokeColor=255;;255;;255;;200
+
+[PlankDockTheme]
+HorizPadding=8
+TopPadding=-7
+BottomPadding=2.5
+ItemPadding=6
+IndicatorSize=5
+IconShadowSize=3
+UrgentBounceHeight=0
+LaunchBounceHeight=0
+FadeOpacity=1
+ClickTime=1
+UrgentBounceTime=1
+LaunchBounceTime=1
+ActiveTime=1
+SlideTime=1
+FadeTime=1
+HideTime=1
+GlowSize=0
+GlowTime=1
+GlowPulseTime=1
+UrgentHueShift=0
+ItemMoveTime=1
+CascadeHide=false

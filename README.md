@@ -8,7 +8,7 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 ![Prévia do desktop](docs/preview.png)
 
 > A prévia foi renderizada a partir das configurações deste repositório num display virtual.
-> Na ISO, o dock usa o plugin *docklike* (apps fixados + janelas abertas).
+> Prévia gerada a partir das configurações deste repositório num display virtual (Xvfb).
 
 ## Identidade visual — "Azul Clássico" (padrão)
 
@@ -19,7 +19,7 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 | Barra superior | Prateada, com menu global do aplicativo ativo (`xfce4-appmenu-plugin`), bandeja e relógio |
 | Janelas | Tema próprio **Azul-Classico**: barra de título em degradê prateado e botões redondos à esquerda (vermelho = fechar, amarelo = minimizar, azul = maximizar) |
 | Controles (GTK3) | Botões em relevo, seleção azul brilhante, barras de rolagem em cápsula, barra lateral azulada |
-| Dock | Painel inferior de vidro com ícones de 56 px, apps fixados e lixeira |
+| Dock | Plank com o tema próprio **Azul-Vidro**: prateleira de vidro clara, ícones de 56 px "em pé" sobre ela, ponto de luz sob os apps abertos, lixeira no fim. Sem zoom, pulos ou deslizes |
 | Ícones | Faenza (estilo 2010, GPL); elementary-xfce e Papirus como substitutos |
 | Papel de parede | "Brisa" (arte original): céu azul com feixes de luz e faixas luminosas brancas, cianas e amarelas. "Aurora" e "Ondas" continuam disponíveis |
 
@@ -81,7 +81,8 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 - **Pacotes:** `config/package-lists/azul.list.chroot`
 - **Logo / papel de parede:** edite os SVGs em `branding/` e re-renderize, ex.:
   `rsvg-convert -w 1920 -h 1080 branding/wallpaper/azul-ondas.svg -o branding/wallpaper/azul-ondas.png`
-- **Painéis e dock:** `config/includes.chroot/etc/skel/.config/xfce4/`
+- **Barra superior:** `config/includes.chroot/etc/skel/.config/xfce4/`
+- **Dock:** itens em `config/includes.chroot/etc/skel/.config/plank/dock1/launchers/`, padrões em `config/includes.chroot/etc/dconf/db/local.d/00-azul-dock` e tema em `branding/plank/Azul-Vidro/`
 - **Nome/versão:** variáveis no topo de `config/hooks/normal/9000-azul-branding.hook.chroot`
   e `--iso-*`/`--image-name` em `auto/config`
 

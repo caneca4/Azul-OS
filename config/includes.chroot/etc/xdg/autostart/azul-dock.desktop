@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Dock do Azul OS
+Exec=plank
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

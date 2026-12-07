@@ -109,12 +109,26 @@ if [ -d /etc/calamares/branding/debian ]; then
 		"$B"
 	sed -i 's/^branding:.*/branding: azul/' /etc/calamares/settings.conf
 fi
-if [ -f /usr/share/applications/install-debian.desktop ]; then
+# Atalho do instalador: no Debian 13 é calamares-install-debian.desktop (antes, install-debian.desktop)
+for D in /usr/share/applications/calamares-install-debian.desktop /usr/share/applications/install-debian.desktop; do
+	[ -f "$D" ] || continue
 	sed -i \
 		-e 's/^Name=.*/Name=Instalar o Azul OS/' \
 		-e '/^Name\[/d' \
+		-e 's/^Comment=.*/Comment=Instalar o Azul OS no disco do computador/' \
+		-e '/^Comment\[/d' \
 		-e 's/^Icon=.*/Icon=system-software-install/' \
-		/usr/share/applications/install-debian.desktop
+		"$D"
+done
+# O Debian cria um ícone "Install Debian" na área de trabalho do live; o Azul OS cria o seu
+# (azul-primeiro-login) e oferece o botão na janela de Boas-vindas.
+if [ -f /etc/xdg/autostart/calamares-desktop-icon.desktop ]; then
+	echo "Hidden=true" >> /etc/xdg/autostart/calamares-desktop-icon.desktop
+fi
+
+# ---------- Dock (Plank): padrões no dconf ----------
+if command -v dconf >/dev/null 2>&1; then
+	dconf update
 fi
 
 # ---------- Locale padrão ----------

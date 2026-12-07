@@ -33,10 +33,14 @@ done
 xfdesktop --reload >/dev/null 2>&1 &
 
 # 2) Sessão live: atalho "Instalar o Azul OS" na área de trabalho
-if [ -d /run/live ] && [ -f /usr/share/applications/install-debian.desktop ]; then
+INSTALADOR=""
+for D in /usr/share/applications/calamares-install-debian.desktop /usr/share/applications/install-debian.desktop; do
+	[ -f "$D" ] && INSTALADOR=$D && break
+done
+if [ -d /run/live ] && [ -n "$INSTALADOR" ]; then
 	DESK=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 	mkdir -p "$DESK"
-	cp /usr/share/applications/install-debian.desktop "$DESK/instalar-azul-os.desktop"
+	cp "$INSTALADOR" "$DESK/instalar-azul-os.desktop"
 	chmod +x "$DESK/instalar-azul-os.desktop"
 	command -v gio >/dev/null && gio set -t string "$DESK/instalar-azul-os.desktop" \
 		metadata::xfce-exe-checksum "$(sha256sum "$DESK/instalar-azul-os.desktop" | cut -d' ' -f1)" 2>/dev/null

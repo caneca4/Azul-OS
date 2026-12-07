@@ -3,14 +3,13 @@
   Layout "Azul Clássico" (padrão do Azul OS)
   panel-1: barra superior prateada. A marca (bandeira) fica SOMENTE no canto superior
            esquerdo, como botão do menu "Azul"; ao lado, o menu global do app ativo.
-  panel-2: dock de vidro inferior, ícones grandes, apps fixados (docklike) e lixeira.
+  Dock: Plank (tema Azul-Vidro), configurado em /etc/dconf/db/local.d/00-azul-dock.
   Obs.: o plugin-12 (menu global) é removido no build se xfce4-appmenu-plugin não existir.
 -->
 <channel name="xfce4-panel" version="1.0">
   <property name="configver" type="int" value="2"/>
   <property name="panels" type="array">
     <value type="int" value="1"/>
-    <value type="int" value="2"/>
     <property name="dark-mode" type="bool" value="false"/>
     <property name="panel-1" type="empty">
       <property name="position" type="string" value="p=6;x=0;y=0"/>
@@ -33,24 +32,6 @@
         <value type="int" value="10"/>
       </property>
     </property>
-    <property name="panel-2" type="empty">
-      <property name="position" type="string" value="p=10;x=0;y=0"/>
-      <property name="length" type="double" value="1"/>
-      <property name="length-adjust" type="bool" value="true"/>
-      <property name="position-locked" type="bool" value="true"/>
-      <property name="size" type="uint" value="76"/>
-      <property name="icon-size" type="uint" value="56"/>
-      <property name="autohide-behavior" type="uint" value="0"/>
-      <property name="background-style" type="uint" value="2"/>
-      <property name="background-image" type="string" value="/usr/share/azul/painel/dock-vidro.png"/>
-      <property name="plugin-ids" type="array">
-        <value type="int" value="23"/>
-        <value type="int" value="20"/>
-        <value type="int" value="21"/>
-        <value type="int" value="22"/>
-        <value type="int" value="24"/>
-      </property>
-    </property>
   </property>
   <property name="plugins" type="empty">
     <property name="plugin-11" type="string" value="separator">
@@ -71,6 +52,7 @@
         <value type="string" value="firefox-esr.desktop"/>
         <value type="string" value="libreoffice-writer.desktop"/>
         <value type="string" value="libreoffice-calc.desktop"/>
+        <value type="string" value="azul-calculadora.desktop"/>
         <value type="string" value="xfce4-terminal.desktop"/>
         <value type="string" value="xfce-settings-manager.desktop"/>
         <value type="string" value="azul-sobre.desktop"/>
@@ -98,20 +80,5 @@
       <property name="appearance" type="uint" value="0"/>
     </property>
     <!-- Dock de vidro -->
-    <property name="plugin-23" type="string" value="separator">
-      <property name="style" type="uint" value="0"/>
-    </property>
-    <property name="plugin-20" type="string" value="docklike"/>
-    <property name="plugin-21" type="string" value="separator">
-      <property name="style" type="uint" value="1"/>
-    </property>
-    <property name="plugin-22" type="string" value="launcher">
-      <property name="items" type="array">
-        <value type="string" value="lixeira.desktop"/>
-      </property>
-    </property>
-    <property name="plugin-24" type="string" value="separator">
-      <property name="style" type="uint" value="0"/>
-    </property>
   </property>
 </channel>
