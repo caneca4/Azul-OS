@@ -1,0 +1,252 @@
+/* ==========================================================================
+   Azul Clássico — tema GTK3 do Azul OS
+   Base: Adwaita (embutido no GTK). Por cima: relevo, brilho e degradês.
+   Paleta: azul #0A77FB · branco · amarelo #FECE01 · prata
+   ========================================================================== */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+@define-color azul        #0A77FB;
+@define-color azul_claro  #6FB3FF;
+@define-color azul_escuro #0757C2;
+@define-color amarelo     #FECE01;
+@define-color prata_1     #FBFBFB;
+@define-color prata_2     #E2E2E2;
+@define-color prata_3     #CFCFCF;
+@define-color borda       #9C9C9C;
+@define-color fundo       #ECECEC;
+@define-color texto       #1E1E1E;
+
+@define-color theme_bg_color @fundo;
+@define-color theme_fg_color @texto;
+@define-color theme_selected_bg_color @azul;
+@define-color theme_selected_fg_color #FFFFFF;
+
+/* ---------- Sem animações: mudanças de estado instantâneas ---------- */
+* {
+  transition: none;
+  animation: none;
+  -gtk-icon-transform: none;
+}
+
+/* ---------- Janela ---------- */
+window, .background { background-color: @fundo; color: @texto; }
+
+/* ---------- Seleção: azul brilhante ---------- */
+selection, *:selected,
+treeview.view:selected, iconview:selected, flowboxchild:selected,
+list row:selected, .view:selected, placessidebar row:selected {
+  background-image: linear-gradient(to bottom, #5EA8FF, #1E7CF2 50%, #0A68E0 51%, #0A5ED0);
+  background-color: @azul;
+  color: #FFFFFF;
+}
+row:selected label, row:selected image { color: #FFFFFF; }
+
+/* ---------- Barras: cabeçalho, ferramentas, menu ---------- */
+headerbar, .titlebar, toolbar, .toolbar, menubar, searchbar > revealer > box, actionbar > revealer > box {
+  background-image: linear-gradient(to bottom, #F7F7F7, #E6E6E6 50%, #DADADA 51%, #CDCDCD);
+  border-bottom: 1px solid @borda;
+  box-shadow: inset 0 1px rgba(255,255,255,.9);
+  color: @texto;
+}
+headerbar { min-height: 34px; padding: 0 6px; }
+headerbar .title { font-weight: bold; color: #333; text-shadow: 0 1px rgba(255,255,255,.8); }
+headerbar:backdrop, toolbar:backdrop, menubar:backdrop {
+  background-image: linear-gradient(to bottom, #F6F6F6, #E9E9E9);
+}
+menubar > menuitem { padding: 4px 10px; }
+menubar > menuitem:hover {
+  background-image: linear-gradient(to bottom, #5EA8FF, #0A68E0);
+  color: #FFFFFF; box-shadow: none;
+}
+
+/* ---------- Botões em relevo ---------- */
+button {
+  background-image: linear-gradient(to bottom, #FFFFFF, #F1F1F1 48%, #E3E3E3 52%, #ECECEC);
+  border: 1px solid #A6A6A6;
+  border-bottom-color: #8E8E8E;
+  border-radius: 5px;
+  box-shadow: inset 0 1px rgba(255,255,255,1), 0 1px 1px rgba(0,0,0,.12);
+  color: @texto;
+  text-shadow: 0 1px rgba(255,255,255,.7);
+  -gtk-icon-shadow: none;
+}
+button:hover {
+  background-image: linear-gradient(to bottom, #FFFFFF, #F8F8F8 48%, #EDEDED 52%, #F5F5F5);
+  border-color: #8F8F8F;
+}
+button:active, button:checked {
+  background-image: linear-gradient(to bottom, #C9C9C9, #D9D9D9 50%, #CFCFCF 51%, #DCDCDC);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.25);
+}
+button:disabled { background-image: linear-gradient(to bottom, #F7F7F7, #EFEFEF); color: #A0A0A0; box-shadow: none; }
+button.flat, headerbar button.flat:not(:hover), toolbar button.flat:not(:hover) {
+  background-image: none; border-color: transparent; box-shadow: none;
+}
+
+/* Botão de ação principal: cápsula azul brilhante */
+button.suggested-action, button.default:not(.flat), dialog .dialog-action-area button.default {
+  background-image: linear-gradient(to bottom, #8CC4FF, #3C93FA 48%, #0A77FB 52%, #3B9BFF);
+  border-color: #0757C2;
+  color: #FFFFFF;
+  text-shadow: 0 -1px rgba(0,40,110,.45);
+  box-shadow: inset 0 1px rgba(255,255,255,.6), 0 1px 2px rgba(0,60,150,.35);
+}
+button.suggested-action:hover { background-image: linear-gradient(to bottom, #A6D2FF, #55A3FF 48%, #1C84FF 52%, #56ABFF); }
+button.suggested-action:active { background-image: linear-gradient(to bottom, #0A5ED0, #1C77E8); }
+
+button.destructive-action {
+  background-image: linear-gradient(to bottom, #FF9A92, #F0574D 48%, #DD3A30 52%, #EE6056);
+  border-color: #A3241C; color: #FFFFFF; text-shadow: 0 -1px rgba(100,0,0,.4);
+}
+
+/* ---------- Campos de texto ---------- */
+entry, spinbutton:not(.vertical), textview border {
+  background-color: #FFFFFF;
+  background-image: linear-gradient(to bottom, #F2F2F2, #FFFFFF 4px);
+  border: 1px solid #A0A0A0;
+  border-top-color: #858585;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.12);
+  color: @texto;
+}
+entry:focus, spinbutton:focus {
+  border-color: @azul;
+  box-shadow: 0 0 0 3px rgba(10,119,251,.35), inset 0 1px 2px rgba(0,0,0,.10);
+}
+
+/* ---------- Barras de rolagem em cápsula ---------- */
+scrollbar { background-color: #F2F2F2; border-color: #CFCFCF; }
+scrollbar slider {
+  min-width: 9px; min-height: 9px;
+  border-radius: 6px;
+  border: 1px solid #0757C2;
+  background-image: linear-gradient(to right, #9CCBFF, #3C93FA 45%, #0A77FB 55%, #5AA9FF);
+}
+scrollbar.horizontal slider { background-image: linear-gradient(to bottom, #9CCBFF, #3C93FA 45%, #0A77FB 55%, #5AA9FF); }
+scrollbar slider:hover { background-image: linear-gradient(to right, #B4D8FF, #55A3FF 45%, #1C84FF 55%, #74B8FF); }
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) slider { border: none; background-image: none; background-color: rgba(10,119,251,.6); }
+
+/* ---------- Progresso e controles deslizantes ---------- */
+progressbar progress, scale highlight, levelbar block.filled {
+  background-image: linear-gradient(to bottom, #A6D2FF, #3C93FA 48%, #0A77FB 52%, #4EA4FF);
+  border: 1px solid #0757C2;
+  border-radius: 5px;
+}
+progressbar trough, scale trough, levelbar trough {
+  background-image: linear-gradient(to bottom, #C8C8C8, #EDEDED);
+  border: 1px solid #A0A0A0; border-radius: 5px;
+}
+scale slider {
+  background-image: linear-gradient(to bottom, #FFFFFF, #DADADA);
+  border: 1px solid #8E8E8E;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+
+/* ---------- Caixas de seleção / rádio ---------- */
+check, radio {
+  background-image: linear-gradient(to bottom, #FFFFFF, #E2E2E2);
+  border: 1px solid #8E8E8E;
+  box-shadow: inset 0 1px rgba(255,255,255,1);
+}
+check:checked, radio:checked, check:indeterminate {
+  background-image: linear-gradient(to bottom, #8CC4FF, #3C93FA 48%, #0A77FB 52%, #3B9BFF);
+  border-color: #0757C2; color: #FFFFFF;
+}
+switch { background-image: linear-gradient(to bottom, #C8C8C8, #E6E6E6); border-color: #9A9A9A; }
+switch:checked { background-image: linear-gradient(to bottom, #3C93FA, #0A77FB); border-color: #0757C2; }
+switch slider { background-image: linear-gradient(to bottom, #FFFFFF, #DADADA); border-color: #8E8E8E; }
+
+/* ---------- Abas ---------- */
+notebook > header { background-image: linear-gradient(to bottom, #E9E9E9, #D9D9D9); border-color: @borda; }
+notebook > header tab { border-radius: 5px 5px 0 0; }
+notebook > header tab:checked {
+  background-image: linear-gradient(to bottom, #FFFFFF, #EFEFEF);
+  box-shadow: inset 0 3px @azul;
+}
+
+/* ---------- Barra lateral estilo "lista de fontes" ---------- */
+placessidebar, placessidebar list, .sidebar, stacksidebar list, .navigation-sidebar {
+  background-color: #E1E8F2;
+  background-image: linear-gradient(to right, #E6ECF5, #DCE4EF);
+  border-right: 1px solid #B4BECC;
+}
+placessidebar row { color: #2B3A4E; }
+
+/* ---------- Listas e cabeçalhos de coluna ---------- */
+treeview.view header button {
+  background-image: linear-gradient(to bottom, #FFFFFF, #E9E9E9 50%, #DFDFDF 51%, #E8E8E8);
+  border-radius: 0; border-width: 0 1px 1px 0; border-color: #BDBDBD; box-shadow: none;
+}
+treeview.view:nth-child(even), .view row:nth-child(even) { background-color: #F3F7FD; }
+
+/* ---------- Menus ---------- */
+menu, .menu, .context-menu, popover.menu {
+  background-color: rgba(250,250,252,.97);
+  border: 1px solid #A8A8A8;
+  border-radius: 6px;
+  padding: 4px 0;
+}
+menu menuitem, .menu menuitem { padding: 4px 18px; }
+menu menuitem:hover, .menu menuitem:hover, popover.menu modelbutton:hover {
+  background-image: linear-gradient(to bottom, #5EA8FF, #1E7CF2 50%, #0A68E0 51%, #0A5ED0);
+  color: #FFFFFF;
+}
+menu menuitem:hover label, menu menuitem:hover accelerator { color: #FFFFFF; }
+menu separator { background-color: #D4D4D4; margin: 4px 0; }
+
+/* ---------- Dicas ---------- */
+tooltip, tooltip.background {
+  background-color: rgba(255,251,214,.97);
+  border: 1px solid #C9BA6A;
+  border-radius: 4px;
+}
+tooltip * { color: #3A3418; text-shadow: none; }
+
+/* ---------- Painéis do XFCE ---------- */
+.xfce4-panel { color: #1E1E1E; text-shadow: 0 1px rgba(255,255,255,.75); font-weight: 500; }
+.xfce4-panel button { background-image: none; border-color: transparent; box-shadow: none; border-radius: 4px; padding: 0 6px; }
+.xfce4-panel button:hover {
+  background-image: linear-gradient(to bottom, #5EA8FF, #1E7CF2 50%, #0A68E0 51%, #0A5ED0);
+  color: #FFFFFF; text-shadow: none;
+}
+.xfce4-panel button:checked, .xfce4-panel button:active {
+  background-image: linear-gradient(to bottom, #0A5ED0, #1E7CF2);
+  color: #FFFFFF; text-shadow: none;
+}
+.xfce4-panel button:hover label, .xfce4-panel button:checked label { color: #FFFFFF; }
+
+/* Whisker Menu */
+#whiskermenu-window { background-color: rgba(246,248,252,.98); border-radius: 8px; }
+#whiskermenu-window treeview.view:selected, #whiskermenu-window button:hover {
+  background-image: linear-gradient(to bottom, #5EA8FF, #0A68E0); color: #FFFFFF;
+}
+
+/* Área de trabalho: rótulos dos ícones legíveis sobre o papel de parede */
+XfdesktopIconView.view { background-color: transparent; color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+XfdesktopIconView.view:selected {
+  background-image: linear-gradient(to bottom, rgba(94,168,255,.55), rgba(10,104,224,.55)); border-radius: 6px;
+}
+
+/* Quadrado de seleção (arrastar o mouse): vidro azul translúcido com borda fina */
+.rubberband, rubberband,
+.view.rubberband, .view rubberband,
+XfdesktopIconView.view.rubberband, XfdesktopIconView.view.rubberband:active,
+XfdesktopIconView.view.rubberband:selected,
+treeview.view rubberband, flowbox rubberband, iconview.rubberband {
+  background-image: none;
+  background-color: rgba(10, 119, 251, 0.18);
+  border: 1px solid rgba(10, 104, 224, 0.85);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Barra lateral do Thunar e de diálogos de arquivo */
+.thunar .sidebar, .thunar .sidebar .view, .thunar .sidebar treeview.view,
+.sidebar treeview.view:not(:selected), placessidebar list row:not(:selected) {
+  background-color: #E1E8F2;
+}
+.thunar .sidebar treeview.view:not(:selected) { color: #2B3A4E; }
+.thunar toolbar, .thunar .location-bar { 
+  background-image: linear-gradient(to bottom, #F7F7F7, #E6E6E6 50%, #DADADA 51%, #CDCDCD);
+  border-bottom: 1px solid @borda;
+}

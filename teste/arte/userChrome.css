@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Ygara — tema visual "Azul Clássico" (estética 2010)
+   Só muda a aparência do Firefox ESR: abas, barras, botões e menus ficam no lugar.
+   Cores do Azul OS: azul #0A77FB · branco · amarelo #FECE01 · prata.
+   Sem arte de terceiros: tudo é degradê, borda e sombra em CSS.
+   ========================================================================== */
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+:root {
+  --ygara-azul: #0A77FB;
+  --ygara-azul-escuro: #0757C2;
+  --ygara-amarelo: #FECE01;
+  --ygara-borda: #8E969F;
+  --ygara-borda-clara: #AEB5BD;
+  --ygara-texto: #1E1E1E;
+  /* degradês de vidro: metade de cima clara (brilho), metade de baixo mais escura */
+  --ygara-vidro-prata: linear-gradient(to bottom, #FFFFFF 0%, #F2F4F6 49%, #E1E5EA 50%, #D2D8DF 100%);
+  --ygara-vidro-prata-hover: linear-gradient(to bottom, #FFFFFF 0%, #F8FAFC 49%, #EAF0F7 50%, #DCE6F1 100%);
+  --ygara-vidro-prata-ativo: linear-gradient(to bottom, #C6CDD5 0%, #D3D9E0 50%, #DDE2E8 51%, #E8ECF0 100%);
+  --ygara-vidro-azul: linear-gradient(to bottom, #8CC4FF 0%, #3D96FD 49%, #0A77FB 50%, #0A62D6 100%);
+  --ygara-vidro-azul-hover: linear-gradient(to bottom, #A6D2FF 0%, #56A5FF 49%, #1A84FF 50%, #0A6FE8 100%);
+  --ygara-vidro-azul-ativo: linear-gradient(to bottom, #0A5ACB 0%, #0A68E0 50%, #1A7CF2 51%, #3D92F8 100%);
+  --ygara-selecao: linear-gradient(to bottom, #5EA8FF 0%, #1E7CF2 50%, #0A68E0 51%, #0A5ED0 100%);
+
+  /* variáveis do próprio Firefox */
+  --toolbar-bgcolor: #E9ECEF !important;
+  --toolbar-color: var(--ygara-texto) !important;
+  --toolbar-field-background-color: #FFFFFF !important;
+  --toolbar-field-focus-background-color: #FFFFFF !important;
+  --toolbar-field-color: var(--ygara-texto) !important;
+  --toolbar-field-focus-color: var(--ygara-texto) !important;
+  --toolbar-field-border-color: var(--ygara-borda) !important;
+  --toolbar-field-focus-border-color: var(--ygara-azul) !important;
+  --toolbarbutton-border-radius: 6px !important;
+  --toolbarbutton-icon-fill: #3A4552 !important;
+  --toolbarbutton-hover-background: transparent !important;
+  --toolbarbutton-active-background: transparent !important;
+  --tab-selected-bgcolor: #FDFDFE !important;
+  --tab-selected-textcolor: #111111 !important;
+  --tab-selected-shadow: none !important;
+  --tab-hover-background-color: transparent !important;
+  --tab-border-radius: 5px !important;
+  --tab-min-height: 28px !important;
+  --tab-block-margin: 5px 0 0 !important;
+  --tabs-navbar-separator-color: transparent !important;
+  --focus-outline-color: var(--ygara-azul) !important;
+  --lwt-accent-color: #DDE1E6 !important;
+  --lwt-text-color: var(--ygara-texto) !important;
+
+  --panel-background: #FAFBFC !important;
+  --panel-color: var(--ygara-texto) !important;
+  --panel-border-color: var(--ygara-borda) !important;
+  --panel-border-radius: 4px !important;
+  --panel-separator-color: #D3D8DE !important;
+  --arrowpanel-background: #FAFBFC !important;
+  --arrowpanel-color: var(--ygara-texto) !important;
+  --arrowpanel-border-color: var(--ygara-borda) !important;
+  --arrowpanel-border-radius: 4px !important;
+  --menu-background-color: #FAFBFC !important;
+  --menu-color: var(--ygara-texto) !important;
+  --menu-border-color: var(--ygara-borda) !important;
+  --menuitem-hover-background-color: #1E7CF2 !important;
+  --menuitem-hover-color: #FFFFFF !important;
+  --button-hover-bgcolor: #E4EBF3 !important;
+
+  font-family: "Noto Sans", sans-serif !important;
+  font-size: 10pt !important;
+}
+
+/* ---------- Sem animações nem transições (regra do sistema) ---------- */
+*, *::before, *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- Barras: prata com brilho de vidro na metade de cima ---------- */
+#navigator-toolbox {
+  background: #D6DBE1 !important;
+  border-bottom: 1px solid var(--ygara-borda) !important;
+  color: var(--ygara-texto) !important;
+}
+#TabsToolbar, #titlebar {
+  background: linear-gradient(to bottom, #F3F5F7 0%, #E4E8EC 49%, #D6DBE1 50%, #C9CFD7 100%) !important;
+  color: var(--ygara-texto) !important;
+}
+#TabsToolbar {
+  padding-inline-start: 4px !important;
+  border-bottom: 1px solid var(--ygara-borda) !important;
+}
+#nav-bar {
+  background: linear-gradient(to bottom, #FDFDFE 0%, #F1F3F5 49%, #E3E7EB 50%, #D7DCE2 100%) !important;
+  border-top: none !important;
+  box-shadow: inset 0 1px 0 #FFFFFF !important;
+  padding-block: 3px !important;
+}
+#PersonalToolbar {
+  background: linear-gradient(to bottom, #EEF1F4, #E1E5EA) !important;
+  border-top: 1px solid #F8F9FA !important;
+  border-bottom: 1px solid var(--ygara-borda-clara) !important;
+}
+
+/* ---------- Abas ---------- */
+#tabbrowser-tabs {
+  --tab-min-height: 28px !important;
+  --tab-block-margin: 5px 0 0 !important;
+  border-inline-start: none !important;
+  margin-bottom: -1px !important;  /* a aba ativa encosta na barra de ferramentas */
+}
+.tabbrowser-tab {
+  padding-inline: 1px !important;
+  padding-block: 0 !important;
+  color: #2B3440 !important;
+}
+.tabbrowser-tab .tab-background {
+  margin-block: 5px 0 !important;
+  border: 1px solid var(--ygara-borda) !important;
+  border-bottom: none !important;
+  border-radius: 5px 5px 0 0 !important;
+  background: linear-gradient(to bottom, #DEE2E7 0%, #CFD5DC 49%, #C2C9D1 50%, #B9C1CA 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  outline: none !important;
+}
+.tabbrowser-tab:hover:not([selected], [visuallyselected]) .tab-background {
+  background: linear-gradient(to bottom, #EBEEF2 0%, #DCE1E7 49%, #D0D7DF 50%, #C7CFD8 100%) !important;
+}
+.tabbrowser-tab:is([selected], [visuallyselected], [multiselected]) .tab-background {
+  background: linear-gradient(to bottom, #FFFFFF 0%, #FDFDFE 100%) !important;
+  border-color: #7F8893 !important;
+  /* relevo: brilho de cima, fio amarelo e sombra discreta nas laterais */
+  box-shadow: inset 0 2px 0 var(--ygara-amarelo), inset 0 3px 0 #FFFFFF,
+              1px 0 1px rgba(0, 0, 0, 0.12), -1px 0 1px rgba(0, 0, 0, 0.12) !important;
+}
+.tabbrowser-tab:is([selected], [visuallyselected]) {
+  color: #111111 !important;
+  z-index: 2 !important;
+}
+.tabbrowser-tab:not([selected], [visuallyselected]) .tab-label {
+  opacity: 0.85 !important;
+}
+.tab-label {
+  font-family: "Noto Sans", sans-serif !important;
+  font-size: 10pt !important;
+}
+.tab-context-line, .tab-line {
+  display: none !important;
+}
+.tabbrowser-tab::after, .tabbrowser-tab::before {
+  border: none !important;
+}
+.tab-close-button {
+  border-radius: 50% !important;
+}
+.tab-close-button:hover {
+  background: linear-gradient(to bottom, #F08A7E, #D8402F) !important;
+  fill: #FFFFFF !important;
+}
+/* botões da barra de abas (nova aba, lista de abas) */
+#TabsToolbar toolbarbutton > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  border-radius: 5px !important;
+}
+#TabsToolbar toolbarbutton:hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background: var(--ygara-vidro-prata-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--ygara-borda-clara) !important;
+}
+
+/* ---------- Botões da barra de ferramentas: vidro arredondado ---------- */
+#nav-bar toolbarbutton > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background: var(--ygara-vidro-prata) !important;
+  border: 1px solid #98A1AC !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(0, 0, 0, 0.14) !important;
+}
+#nav-bar toolbarbutton:not([disabled]):hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background: var(--ygara-vidro-prata-hover) !important;
+  border-color: #6F9ED6 !important;
+}
+#nav-bar toolbarbutton:not([disabled]):is(:active, [open], [checked]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background: var(--ygara-vidro-prata-ativo) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+}
+/* Voltar e avançar: vidro azul redondo, ícone branco */
+#nav-bar :is(#back-button, #forward-button) > .toolbarbutton-icon {
+  background: var(--ygara-vidro-azul) !important;
+  border: 1px solid #0648A8 !important;
+  border-radius: 50% !important;
+  fill: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+#nav-bar :is(#back-button, #forward-button):not([disabled]):hover > .toolbarbutton-icon {
+  background: var(--ygara-vidro-azul-hover) !important;
+  border-color: #0648A8 !important;
+}
+#nav-bar :is(#back-button, #forward-button):not([disabled]):is(:active, [open]) > .toolbarbutton-icon {
+  background: var(--ygara-vidro-azul-ativo) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+#nav-bar :is(#back-button, #forward-button)[disabled] > .toolbarbutton-icon {
+  background: linear-gradient(to bottom, #F2F4F6, #DCE1E7) !important;
+  border-color: #B5BCC4 !important;
+  fill: #8C96A2 !important;
+  opacity: 1 !important;
+}
+#nav-bar :is(#back-button, #forward-button) {
+  --toolbarbutton-icon-fill: #FFFFFF !important;
+}
+/* Menu principal (☰): vidro com detalhe amarelo ao abrir */
+#PanelUI-menu-button[open] > .toolbarbutton-badge-stack {
+  border-color: #C9A400 !important;
+}
+
+/* ---------- Barra de endereço e pesquisa ---------- */
+#urlbar-background, #searchbar {
+  background: #FFFFFF !important;
+  border: 1px solid var(--ygara-borda) !important;
+  border-radius: 5px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+  outline: none !important;
+}
+#urlbar, #urlbar-input, #searchbar {
+  color: var(--ygara-texto) !important;
+}
+#urlbar:is([focused], [open]) > #urlbar-background,
+#searchbar:focus-within {
+  border-color: var(--ygara-azul) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px var(--ygara-azul), 0 0 3px 1px rgba(10, 119, 251, 0.45),
+              inset 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+}
+#urlbar[open] > #urlbar-background {
+  border-radius: 5px !important;
+}
+#urlbar-input::selection {
+  background-color: var(--ygara-azul) !important;
+  color: #FFFFFF !important;
+}
+/* resultados da barra de endereço */
+.urlbarView-row:is([selected], :hover) > .urlbarView-row-inner {
+  background: var(--ygara-selecao) !important;
+  color: #FFFFFF !important;
+  border-radius: 3px !important;
+}
+.urlbarView-row:is([selected], :hover) :is(.urlbarView-title, .urlbarView-url, .urlbarView-action, .urlbarView-title-separator) {
+  color: #FFFFFF !important;
+}
+
+/* ---------- Menus e painéis: fundo claro, borda fina, seleção azul ---------- */
+menupopup, panel {
+  --panel-background: #FAFBFC !important;
+  --panel-border-color: var(--ygara-borda) !important;
+  --panel-border-radius: 4px !important;
+  font-family: "Noto Sans", sans-serif !important;
+  font-size: 10pt !important;
+}
+menupopup::part(content), panel::part(content) {
+  background: #FAFBFC !important;
+  border: 1px solid var(--ygara-borda) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28) !important;
+}
+menupopup :is(menuitem, menu)[_moz-menuactive]:not([disabled]) {
+  background: var(--ygara-selecao) !important;
+  color: #FFFFFF !important;
+}
+menupopup :is(menuitem, menu)[_moz-menuactive]:not([disabled]) :is(.menu-text, .menu-accel, .menu-iconic-text, label) {
+  color: #FFFFFF !important;
+}
+menupopup menuseparator {
+  border-top-color: #D3D8DE !important;
+}
+/* painel do menu principal e demais painéis */
+panelview {
+  background: #FAFBFC !important;
+  color: var(--ygara-texto) !important;
+}
+.subviewbutton:not([disabled]):is(:hover, [_moz-menuactive], :focus-visible),
+.PanelUI-subView .subviewbutton:not([disabled]):hover {
+  background: var(--ygara-selecao) !important;
+  color: #FFFFFF !important;
+  --toolbarbutton-icon-fill: #FFFFFF !important;
+  fill: #FFFFFF !important;
+  outline: none !important;
+}
+.subviewbutton:not([disabled]):hover :is(.toolbarbutton-text, .toolbarbutton-label, .menu-text, .subviewbutton-iconic-text, label) {
+  color: #FFFFFF !important;
+}
+.subviewbutton {
+  border-radius: 3px !important;
+}
+toolbarseparator, .panel-subview-footer-button, .panel-footer {
+  border-color: #D3D8DE !important;
+}
+#appMenu-zoom-controls .subviewbutton:not(#appMenu-zoom-reset-button):hover {
+  border-radius: 50% !important;
+}

@@ -1,0 +1,17 @@
+# Azul-Classico — tema de janelas do Azul OS
+button_offset=4
+button_spacing=0
+button_layout=CHM|
+title_alignment=center
+full_width_title=true
+title_vertical_offset_active=1
+title_vertical_offset_inactive=1
+active_text_color=#2A2A2A
+inactive_text_color=#8C8C8C
+title_shadow_active=false
+title_shadow_inactive=false
+shadow_delta_height=2
+shadow_delta_width=0
+shadow_delta_x=0
+shadow_delta_y=-4
+shadow_opacity=55

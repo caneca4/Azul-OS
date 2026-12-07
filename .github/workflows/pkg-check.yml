@@ -7,39 +7,13 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Ygara num Debian 13
-        run: |
-          docker run --rm -v "$PWD":/w -w /w debian:trixie bash -c '
-            set -x
-            sed -i "s/Components: main/Components: main contrib non-free-firmware/" /etc/apt/sources.list.d/debian.sources
-            apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq firefox-esr firefox-esr-l10n-pt-br xvfb xdotool imagemagick locales fonts-noto-core pychess stockfish >/dev/null
-            sed -i "s/^# *pt_BR.UTF-8/pt_BR.UTF-8/" /etc/locale.gen; locale-gen >/dev/null
-            ls /usr/share/applications | grep -i chess
-            grep -E "^(Name|Exec|Icon)=" /usr/share/applications/pychess.desktop
-            cp teste/azul-so-ygara /etc/apt/preferences.d/
-            echo "== apt chromium"; apt-get install -s chromium 2>&1 | tail -3
-            echo "== apt firefox-esr ainda ok"; apt-cache policy firefox-esr | sed -n 1,4p
-            printf "\n// Azul OS: Ygara\npref(\"extensions.langpacks.signatures.required\", false);\npref(\"browser.shell.checkDefaultBrowser\", false);\n" >> /etc/firefox-esr/firefox-esr.js
-            YGARA_ARTE=/w/teste/arte python3 teste/ygara-marca || exit 1
-            install -d /usr/share/firefox-esr/distribution; cp teste/arte/policies.json /usr/share/firefox-esr/distribution/
-            cp teste/ygara /usr/bin/ygara; chmod +x /usr/bin/ygara
-            useradd -m u
-            Xvfb :3 -screen 0 1280x800x24 & sleep 2
-            su u -c "DISPLAY=:3 LANG=pt_BR.UTF-8 ygara https://www.google.com/chrome/ >/tmp/ff.log 2>&1 &"
-            sleep 25
-            echo "== janelas"; DISPLAY=:3 xdotool search --class Ygara getwindowname %@ 2>&1
-            DISPLAY=:3 xprop -id $(DISPLAY=:3 xdotool search --class Ygara | tail -1) WM_CLASS 2>&1
-            mkdir -p resultados; DISPLAY=:3 import -window root resultados/ygara.png
-            su u -c "DISPLAY=:3 LANG=pt_BR.UTF-8 ygara about:about" ; sleep 4
-            su u -c "DISPLAY=:3 LANG=pt_BR.UTF-8 ygara https://pt.wikipedia.org/wiki/Canoa" ; sleep 10
-            DISPLAY=:3 import -window root resultados/ygara2.png
-            echo "== log"; tail -20 /tmp/ff.log
-            chmod -R a+rw resultados
-          '
+        run: docker run --rm -v "$PWD":/w -w /w debian:trixie timeout 900 bash teste/rodar.sh
       - name: Publicar
+        if: always()
         run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
           git add resultados; git commit -qm "tmp: prints ygara" && git push -q origin HEAD:claude/pkg-check
