@@ -5,5 +5,9 @@
     <property name="SaveOnExit" type="bool" value="true"/>
     <property name="AutoSave" type="bool" value="false"/>
     <property name="PromptOnLogout" type="bool" value="true"/>
+    <property name="LockCommand" type="string" value=""/>
+  </property>
+  <property name="shutdown" type="empty">
+    <property name="LockScreen" type="bool" value="false"/>
   </property>
 </channel>

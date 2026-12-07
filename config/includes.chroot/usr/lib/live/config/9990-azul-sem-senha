@@ -1,0 +1,10 @@
+#!/bin/sh
+# Azul OS: o usuário do modo live não tem senha (o live-config define "live" por padrão).
+# Este arquivo é lido pelo live-config com ".", por isso não usa "exit".
+_AZUL_USUARIO="${LIVE_USERNAME:-azul}"
+if [ ! -e /var/lib/live/config/azul-sem-senha ] && id "$_AZUL_USUARIO" >/dev/null 2>&1; then
+	echo -n " azul-sem-senha"
+	passwd -d "$_AZUL_USUARIO" >/dev/null 2>&1 || true
+	mkdir -p /var/lib/live/config
+	touch /var/lib/live/config/azul-sem-senha
+fi

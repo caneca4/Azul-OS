@@ -93,7 +93,7 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 
 ### Sessão live
 
-- Usuário: `azul` (sem senha, sudo liberado pelo live-config)
+- Usuário: `azul` sem senha (live e instalado); sudo e janelas de permissão sem senha; sem tela de bloqueio
 - Idioma `pt_BR.UTF-8`, teclado ABNT2, fuso `America/Sao_Paulo`
 - Atalho **Instalar o Azul OS** na área de trabalho
 

@@ -20,6 +20,8 @@ cp branding/wallpaper/*.svg branding/wallpaper/*.png "$INC/usr/share/azul/wallpa
 cp branding/boot/splash.png "$INC/usr/share/azul/boot/"
 install -d "$INC/usr/share/azul/painel"
 cp branding/painel/*.png "$INC/usr/share/azul/painel/"
+install -d "$INC/usr/share/azul/calamares"
+cp branding/calamares/users.conf "$INC/usr/share/azul/calamares/"
 rm -rf "$INC/usr/share/themes/Azul-Classico"
 install -d "$INC/usr/share/themes/Azul-Classico"
 cp -a branding/gtk/Azul-Classico/. "$INC/usr/share/themes/Azul-Classico/"
