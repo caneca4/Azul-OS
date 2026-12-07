@@ -14,7 +14,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 47738496949 -R ${{ github.repository }} -n azul-os-iso -D iso
+          gh run download 47744779859 -R ${{ github.repository }} -n azul-os-iso -D iso
           ls -la iso
       - name: Extrair sistema
         run: |
@@ -23,7 +23,7 @@ jobs:
           sudo unsquashfs -q -d /srv/raiz /mnt/iso/live/filesystem.squashfs
           R=/srv/raiz
           echo "== temas"; ls $R/usr/share/themes; ls $R/usr/share/themes/Azul-Classico
-          echo "== icones"; ls $R/usr/share/icons; ls $R/usr/share/icons/Azul-2010 | head
+          echo "== icones"; ls $R/usr/share/icons; ls $R/usr/share/icons/Azul-2010; ls $R/usr/share/icons/Azul-2010/48x48/apps | head -5
           echo "== skel"; sudo find $R/etc/skel -type f | sort
           echo "== xsettings"; sudo cat $R/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
           echo "== system xfconf"; ls $R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/ || true
