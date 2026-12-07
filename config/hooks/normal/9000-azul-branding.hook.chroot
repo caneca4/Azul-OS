@@ -131,6 +131,9 @@ EOJ
 	# Tema "Azul Clássico" do Ygara: copiado para todo perfil novo (contas novas e modo live)
 	install -d /usr/lib/firefox-esr/browser/defaults/profile/chrome
 	install -m 0644 /usr/share/azul/ygara/userChrome.css /usr/lib/firefox-esr/browser/defaults/profile/chrome/userChrome.css
+	# ... e registrado para todos os perfis (inclusive os que já existem) pelo autoconfig
+	install -m 0644 /usr/share/azul/ygara/autoconfig.js /usr/lib/firefox-esr/defaults/pref/autoconfig.js
+	install -m 0644 /usr/share/azul/ygara/ygara.cfg /usr/lib/firefox-esr/ygara.cfg
 	# Políticas: página inicial, sem atualizações automáticas e bloqueio de outros navegadores
 	install -d /usr/share/firefox-esr/distribution /etc/firefox-esr/policies
 	cp /usr/share/azul/ygara/policies.json /usr/share/firefox-esr/distribution/policies.json
