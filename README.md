@@ -26,6 +26,18 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 Todos os gráficos são desenhados do zero por `branding/tools/gerar-tema.py` e pelos SVGs em
 `branding/` — nenhum arquivo de outro sistema é usado.
 
+## Aplicativos próprios
+
+Escritos em Python 3 + GTK3 (PyGObject), em português, herdando o tema Azul-Classico e sem
+animações. Ficam em `config/includes.chroot/usr/bin/azul-*`, com os atalhos em
+`config/includes.chroot/usr/share/applications/`. Os ícones são genéricos do tema (Faenza): a
+logo aparece só no canto superior esquerdo da barra.
+
+| App | Comando | O que faz |
+|---|---|---|
+| **Calculadora Azul** | `azul-calculadora` | Modos básico e científico (graus/radianos), histórico das contas salvo em `~/.config/azul/`, cálculo seguro sem `eval`, atalhos de teclado (Enter, Esc, Backspace, Ctrl+B/T/H, F1). Substitui o Galculator |
+| **Sobre o Azul OS** | `azul-sobre` | Informações do sistema e do computador |
+
 ## Estrutura
 
 ```

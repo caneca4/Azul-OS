@@ -9,4 +9,4 @@ alignment='center'
 items-alignment='center'
 show-dock-item=false
 pressure-reveal=false
-dock-items=['thunar.dockitem', 'firefox-esr.dockitem', 'libreoffice-writer.dockitem', 'libreoffice-calc.dockitem', 'libreoffice-impress.dockitem', 'vlc.dockitem', 'galculator.dockitem', 'xfce4-terminal.dockitem', 'xfce-settings-manager.dockitem', 'azul-sobre.dockitem', 'lixeira.dockitem']
+dock-items=['thunar.dockitem', 'firefox-esr.dockitem', 'libreoffice-writer.dockitem', 'libreoffice-calc.dockitem', 'libreoffice-impress.dockitem', 'vlc.dockitem', 'azul-calculadora.dockitem', 'xfce4-terminal.dockitem', 'xfce-settings-manager.dockitem', 'azul-sobre.dockitem', 'lixeira.dockitem']

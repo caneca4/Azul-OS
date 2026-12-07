@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Calculadora Azul
+GenericName=Calculadora
+Comment=Calculadora básica e científica, com histórico das contas
+Exec=azul-calculadora
+Icon=accessories-calculator
+Terminal=false
+Categories=Utility;Calculator;GTK;
+Keywords=calculadora;contas;matemática;científica;
+StartupNotify=true
+StartupWMClass=azul-calculadora
