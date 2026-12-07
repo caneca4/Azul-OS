@@ -7,18 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:trixie
     steps:
-      - run: |
+      - shell: bash {0}
+        run: |
           apt-get update -qq
-          for p in drawing kolourpaint mtpaint pinta galculator xfce4-terminal calamares-settings-debian xfdesktop4 thunar; do echo "== $p"; apt-cache policy $p | sed -n 2,3p; done
-          echo "== tamanho drawing"; apt-get install -s drawing | grep -c ^Inst
+                    echo "== tamanho drawing"; apt-get install -s drawing | grep -c ^Inst
           echo "== tamanho kolourpaint"; apt-get install -s kolourpaint | grep -c ^Inst
           mkdir d && cd d
           for p in drawing galculator xfce4-terminal calamares-settings-debian thunar xfdesktop4 xfce4-settings; do apt-get download $p >/dev/null 2>&1; done
           for f in *.deb; do dpkg -x $f x; done
-          for f in x/usr/share/applications/*.desktop; do echo "== $f"; grep -E '^(Exec|Name|Icon|NoDisplay|StartupWMClass)=' $f; done
-          echo "== install-debian"; cat x/usr/bin/install-debian 2>/dev/null; ls x/usr/bin x/usr/sbin 2>/dev/null
+                    echo "== install-debian"; cat x/usr/bin/calamares-install-debian; ls x/usr/bin x/usr/sbin
           echo "== polkit"; find x -path '*polkit*' -type f | xargs -r cat
           echo "== thunar uca"; cat x/etc/xdg/Thunar/uca.xml 2>/dev/null | head -40
           echo "== atalhos"; grep -n -i term x/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
           echo "== icones drawing"; find x/usr/share/icons -name '*drawing*' | head
-          echo "== live-config"; apt-get download live-config live-config-systemd >/dev/null 2>&1; dpkg -x live-config_*.deb lc; ls lc/usr/lib/live/config/ lc/lib/live/config/ 2>/dev/null; cat lc/usr/lib/live/config/*user-setup 2>/dev/null | head -80; cat lc/usr/lib/live/config/*sudo 2>/dev/null | head -60
+          echo "== live-config"; apt-get download live-config live-config-systemd >/dev/null 2>&1; dpkg -x live-config_*.deb lc; ls lc/usr/lib/live/config/ lc/lib/live/config/ 2>/dev/null; grep -n -i "group\|sudo\|noroot" lc/usr/lib/live/config/*user-setup lc/usr/lib/live/config/*sudo lc/usr/lib/live/config/*policykit lc/bin/live-config lc/usr/bin/live-config 2>/dev/null | head -60; ls lc/usr/share/live-config lc/etc 2>/dev/null
