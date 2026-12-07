@@ -27,7 +27,9 @@ install -d "$INC/usr/share/themes/Azul-Classico"
 cp -a branding/gtk/Azul-Classico/. "$INC/usr/share/themes/Azul-Classico/"
 cp -a branding/xfwm4/Azul-Classico/xfwm4 "$INC/usr/share/themes/Azul-Classico/"
 rm -rf "$INC/usr/share/icons/Azul-2010"
-cp -a branding/icones/Azul-2010 "$INC/usr/share/icons/"
+# Cria a pasta de destino antes: sem ela, "cp -a" copiaria o conteúdo direto em icons/
+install -d "$INC/usr/share/icons/Azul-2010"
+cp -a branding/icones/Azul-2010/. "$INC/usr/share/icons/Azul-2010/"
 install -d "$INC/usr/share/plymouth/themes/azul"
 cp branding/plymouth/azul.plymouth branding/plymouth/azul.script branding/plymouth/*.png \
 	"$INC/usr/share/plymouth/themes/azul/"
