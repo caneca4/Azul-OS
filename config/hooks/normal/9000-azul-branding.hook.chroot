@@ -120,8 +120,17 @@ if [ -x /usr/lib/firefox-esr/firefox-esr ]; then
 // Azul OS: Ygara
 pref("extensions.langpacks.signatures.required", false);
 pref("browser.shell.checkDefaultBrowser", false);
+pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+// Tema visual do Ygara (userChrome.css do perfil padrão), barra de título do sistema e sem animações
+pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+pref("browser.tabs.inTitlebar", 0);
+pref("toolkit.cosmeticAnimations.enabled", false);
+pref("ui.prefersReducedMotion", 1);
 EOJ
 	/usr/lib/azul/ygara-marca
+	# Tema "Azul Clássico" do Ygara: copiado para todo perfil novo (contas novas e modo live)
+	install -d /usr/lib/firefox-esr/browser/defaults/profile/chrome
+	install -m 0644 /usr/share/azul/ygara/userChrome.css /usr/lib/firefox-esr/browser/defaults/profile/chrome/userChrome.css
 	# Políticas: página inicial, sem atualizações automáticas e bloqueio de outros navegadores
 	install -d /usr/share/firefox-esr/distribution /etc/firefox-esr/policies
 	cp /usr/share/azul/ygara/policies.json /usr/share/firefox-esr/distribution/policies.json

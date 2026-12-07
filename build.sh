@@ -21,7 +21,7 @@ cp branding/boot/splash.png "$INC/usr/share/azul/boot/"
 install -d "$INC/usr/share/azul/painel"
 cp branding/painel/*.png "$INC/usr/share/azul/painel/"
 install -d "$INC/usr/share/azul/ygara"
-cp branding/ygara/ygara.svg branding/ygara/wordmark.svg branding/ygara/policies.json "$INC/usr/share/azul/ygara/"
+cp branding/ygara/ygara.svg branding/ygara/wordmark.svg branding/ygara/policies.json branding/ygara/userChrome.css "$INC/usr/share/azul/ygara/"
 for s in 16 32 48 64 128 192 384; do
 	rsvg-convert -w "$s" -h "$s" branding/ygara/ygara.svg -o "$INC/usr/share/azul/ygara/icon$s.png"
 done
