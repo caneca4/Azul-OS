@@ -5,6 +5,7 @@ Troca nome e logos em browser/omni.ja e no pacote de idioma pt-BR, e os ícones 
 Roda no build (hook 9000) e pode ser repetido depois de uma atualização do firefox-esr.
 """
 import os
+import re
 import shutil
 import sys
 import zipfile
@@ -33,7 +34,27 @@ def arte(nome):
         return f.read()
 
 
+def titulo_so_ygara(dados):
+    """Barra de título da janela: só "Ygara" (o nome da página continua na aba)."""
+    texto = dados.decode("utf-8")
+    valores = {}
+    for chave in ("data-title-default", "data-title-private"):
+        m = re.search(r"^\s*\." + chave + r"\s*=\s*(.+)$", texto, re.M)
+        if m:
+            valores[chave] = m.group(1).strip()
+    if "data-title-default" not in valores:
+        return dados
+    privado = valores.get("data-title-private", valores["data-title-default"])
+    texto = re.sub(r"^(\s*\.data-content-title-default\s*=\s*).+$",
+                   lambda m: m.group(1) + valores["data-title-default"], texto, flags=re.M)
+    texto = re.sub(r"^(\s*\.data-content-title-private\s*=\s*).+$",
+                   lambda m: m.group(1) + privado, texto, flags=re.M)
+    return texto.encode("utf-8")
+
+
 def trocar_omni(nome, dados):
+    if nome.endswith("/browser/browser.ftl"):
+        return titulo_so_ygara(dados)
     if nome.endswith("/branding/brand.ftl"):
         return MARCA_FTL.format(aviso=AVISO["en-US"]).encode()
     if nome.endswith("/locale/branding/brand.properties"):
@@ -55,6 +76,8 @@ def trocar_omni(nome, dados):
 
 
 def trocar_idioma(nome, dados):
+    if nome.endswith("/browser/browser.ftl"):
+        return titulo_so_ygara(dados)
     if nome.endswith("/branding/brand.ftl") and "/localization/" in nome:
         return MARCA_FTL.format(aviso=AVISO["pt-BR"]).encode()
     if nome.endswith("/locale/branding/brand.properties"):
