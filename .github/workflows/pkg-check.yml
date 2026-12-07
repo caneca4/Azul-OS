@@ -10,9 +10,5 @@ jobs:
       - run: |
           sed -i 's/Components: main/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources
           apt-get update -qq
-          for p in plank gir1.2-webkit2-4.1 gir1.2-webkit2-4.0 gir1.2-webkit-6.0 libwebkit2gtk-4.1-0 gir1.2-soup-3.0 python3-gi python3-gi-cairo gir1.2-gtk-3.0 xdotool galculator calamares-settings-debian; do
-            v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate/{print $2}')
-            echo "PKG $p => ${v:-AUSENTE}"
-          done
-          apt-cache show plank | grep -E '^(Depends)' | head -1
-          apt-get download calamares-settings-debian >/dev/null 2>&1 && dpkg -x calamares-settings-debian_*.deb x && cat x/usr/share/applications/install-debian.desktop | grep -E '^(Exec|Name)='; ls x/usr/bin x/usr/sbin 2>/dev/null
+          apt-get download calamares-settings-debian >/dev/null 2>&1; dpkg -c calamares-settings-debian_*.deb | grep -vE '/$' | awk '{print $6}' | grep -vE 'modules/|/branding/debian/.*\.(png|svg|jpg)$' 
+          dpkg -x calamares-settings-debian_*.deb x; for f in x/usr/share/applications/*.desktop; do echo "== $f"; grep -E '^(Exec|Name|Icon)=' $f; done; for f in x/usr/bin/* x/usr/sbin/*; do echo "== $f"; head -20 $f; done
