@@ -2,53 +2,23 @@ name: pkg-check
 on:
   push:
     branches: [claude/pkg-check]
-permissions:
-  contents: write
-  actions: read
 jobs:
   check:
     runs-on: ubuntu-latest
+    container: debian:trixie
     steps:
-      - uses: actions/checkout@v4
-      - name: Baixar ISO
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 47744779859 -R ${{ github.repository }} -n azul-os-iso -D iso
-          ls -la iso
-      - name: Extrair sistema
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xvfb imagemagick >/dev/null
-          sudo mkdir -p /mnt/iso && sudo mount -o loop iso/*.iso /mnt/iso
-          sudo unsquashfs -q -d /srv/raiz /mnt/iso/live/filesystem.squashfs
-          R=/srv/raiz
-          echo "== temas"; ls $R/usr/share/themes; ls $R/usr/share/themes/Azul-Classico
-          echo "== icones"; ls $R/usr/share/icons; ls $R/usr/share/icons/Azul-2010; ls $R/usr/share/icons/Azul-2010/48x48/apps | head -5
-          echo "== skel"; sudo find $R/etc/skel -type f | sort
-          echo "== xsettings"; sudo cat $R/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
-          echo "== system xfconf"; ls $R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/ || true
-          echo "== autostart"; ls $R/etc/xdg/autostart
-      - name: Sessão XFCE e print
-        run: |
-          R=/srv/raiz
-          for d in proc sys dev dev/pts run; do sudo mount --bind /$d $R/$d; done
-          sudo mkdir -p $R/tmp/.X11-unix
-          Xvfb :5 -screen 0 1366x768x24 -nolisten tcp &
-          sleep 3
-          sudo mount --bind /tmp/.X11-unix $R/tmp/.X11-unix
-          sudo chroot $R useradd -m -s /bin/bash -G sudo azul
-          sudo chroot $R sh -c 'mkdir -p /run/user/1000 && chown azul /run/user/1000'
-          sudo chroot $R su - azul -c 'export DISPLAY=:5 XDG_RUNTIME_DIR=/run/user/1000 LANG=pt_BR.UTF-8; dbus-run-session startxfce4 > /tmp/sessao.log 2>&1' &
-          sleep 60
-          mkdir -p resultados
-          DISPLAY=:5 import -window root resultados/desktop.png
-          DISPLAY=:5 xdotool key super 2>/dev/null || true
-          echo "== sessao.log"; sudo cat $R/tmp/sessao.log | tail -60
-          echo "== processos"; ps aux | grep -E "xfwm4|xfce4-panel|xfdesktop|azul|xfsettingsd" | grep -v grep
-          echo "== xsettings efetivo"; sudo chroot $R su - azul -c 'DISPLAY=:5 xfconf-query -c xsettings -l -v' || true
-          echo "== home"; sudo find $R/home/azul/.config -maxdepth 3 | sort | head -60
-      - name: Publicar print
-        run: |
-          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add resultados/desktop.png
-          git commit -m "tmp: print da sessão" && git push origin HEAD:claude/pkg-check
+      - run: |
+          apt-get update -qq
+          for p in drawing kolourpaint mtpaint pinta galculator xfce4-terminal calamares-settings-debian xfdesktop4 thunar; do echo "== $p"; apt-cache policy $p | sed -n 2,3p; done
+          echo "== tamanho drawing"; apt-get install -s drawing | grep -c ^Inst
+          echo "== tamanho kolourpaint"; apt-get install -s kolourpaint | grep -c ^Inst
+          mkdir d && cd d
+          for p in drawing galculator xfce4-terminal calamares-settings-debian thunar xfdesktop4 xfce4-settings; do apt-get download $p >/dev/null 2>&1; done
+          for f in *.deb; do dpkg -x $f x; done
+          for f in x/usr/share/applications/*.desktop; do echo "== $f"; grep -E '^(Exec|Name|Icon|NoDisplay|StartupWMClass)=' $f; done
+          echo "== install-debian"; cat x/usr/bin/install-debian 2>/dev/null; ls x/usr/bin x/usr/sbin 2>/dev/null
+          echo "== polkit"; find x -path '*polkit*' -type f | xargs -r cat
+          echo "== thunar uca"; cat x/etc/xdg/Thunar/uca.xml 2>/dev/null | head -40
+          echo "== atalhos"; grep -n -i term x/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
+          echo "== icones drawing"; find x/usr/share/icons -name '*drawing*' | head
+          echo "== live-config"; apt-get download live-config live-config-systemd >/dev/null 2>&1; dpkg -x live-config_*.deb lc; ls lc/usr/lib/live/config/ lc/lib/live/config/ 2>/dev/null; cat lc/usr/lib/live/config/*user-setup 2>/dev/null | head -80; cat lc/usr/lib/live/config/*sudo 2>/dev/null | head -60
