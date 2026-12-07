@@ -61,12 +61,12 @@ def faixa_titulo(estado, largura, cantos=None):
 
 
 # Botões: fechar = vermelho, minimizar = amarelo da bandeira, maximizar = azul da bandeira
-CORES = {"close": "#F0473E", "hide": "#FECE01", "maximize": "#0A77FB", "maximize-toggled": "#0A77FB"}
+CORES = {"close": "#F0473E", "hide": "#FECE01", "maximize": "#5BC236", "maximize-toggled": "#5BC236"}
 GLIFO = {
     "close": '<path d="M7.6,7.6 L12.4,12.4 M12.4,7.6 L7.6,12.4" stroke="#5a0c08" stroke-width="1.4" stroke-linecap="round"/>',
     "hide": '<path d="M7,10 H13" stroke="#6b5200" stroke-width="1.6" stroke-linecap="round"/>',
-    "maximize": '<path d="M7,10 H13 M10,7 V13" stroke="#032f66" stroke-width="1.5" stroke-linecap="round"/>',
-    "maximize-toggled": '<path d="M7,10 H13" stroke="#032f66" stroke-width="1.5" stroke-linecap="round"/><path d="M8,8 L12,12" stroke="#032f66" stroke-width="1.2" stroke-linecap="round"/>',
+    "maximize": '<path d="M7,10 H13 M10,7 V13" stroke="#1E5E0E" stroke-width="1.5" stroke-linecap="round"/>',
+    "maximize-toggled": '<path d="M7,10 H13" stroke="#1E5E0E" stroke-width="1.5" stroke-linecap="round"/><path d="M8,8 L12,12" stroke="#1E5E0E" stroke-width="1.2" stroke-linecap="round"/>',
 }
 
 

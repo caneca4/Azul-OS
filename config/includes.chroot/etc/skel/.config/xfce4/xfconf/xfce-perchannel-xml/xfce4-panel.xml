@@ -3,7 +3,7 @@
   Layout "Azul Clássico" (padrão do Azul OS)
   panel-1: barra superior prateada. A marca (bandeira) fica SOMENTE no canto superior
            esquerdo, como botão do menu "Azul"; ao lado, o menu global do app ativo.
-  Dock: Plank (tema Azul-Vidro), configurado em /etc/dconf/db/local.d/00-azul-dock.
+  Dock: azul-dock (prateleira de vidro), itens em /etc/xdg/azul-dock/itens.
   Obs.: o plugin-12 (menu global) é removido no build se xfce4-appmenu-plugin não existir.
 -->
 <channel name="xfce4-panel" version="1.0">
@@ -79,6 +79,5 @@
     <property name="plugin-10" type="string" value="actions">
       <property name="appearance" type="uint" value="0"/>
     </property>
-    <!-- Dock de vidro -->
   </property>
 </channel>

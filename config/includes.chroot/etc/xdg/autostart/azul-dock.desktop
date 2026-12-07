@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Dock do Azul OS
-Exec=plank
+Name=Azul Dock
+Comment=Dock com prateleira de vidro do Azul OS
+Exec=azul-dock
 OnlyShowIn=XFCE;
 NoDisplay=true
 X-XFCE-Autostart-Override=true

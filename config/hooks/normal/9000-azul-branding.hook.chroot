@@ -47,17 +47,8 @@ if [ ! -f /usr/share/xfce4/panel/plugins/appmenu.desktop ]; then
 	sed -i -e '/<value type="int" value="12"\/>/d' -e '/name="plugin-12"/d' \
 		"$SKEL/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
 fi
-# Ícones: Faenza (2010) → elementary-xfce → Papirus, conforme o que foi instalado
-ICONES=Faenza
-[ -d /usr/share/icons/Faenza ] || ICONES=elementary-xfce
-[ -d "/usr/share/icons/$ICONES" ] || ICONES=Papirus
-if [ "$ICONES" != Faenza ]; then
-	echo "Azul OS: sem Faenza — usando $ICONES"
-	sed -i "s/value=\"Faenza\"/value=\"$ICONES\"/" "$SKEL/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
-	sed -i "s/=Faenza\$/=$ICONES/" "$SKEL/gtk-3.0/settings.ini"
-	sed -i "s/^icon-theme-name=.*/icon-theme-name=$ICONES/" /usr/share/lightdm/lightdm-gtk-greeter.conf.d/90_azul.conf
-	sed -i "s/^IconTheme=.*/IconTheme=$ICONES/" /usr/share/themes/Azul-Classico/index.theme
-fi
+# Ícones: tema próprio Azul-2010 (herda Faenza → elementary-xfce → gnome → hicolor)
+gtk-update-icon-cache -f -q /usr/share/icons/Azul-2010 2>/dev/null || true
 if [ -d /usr/share/icons/DMZ-White ]; then
 	update-alternatives --set x-cursor-theme /usr/share/icons/DMZ-White/cursor.theme 2>/dev/null || true
 else
@@ -126,10 +117,6 @@ if [ -f /etc/xdg/autostart/calamares-desktop-icon.desktop ]; then
 	echo "Hidden=true" >> /etc/xdg/autostart/calamares-desktop-icon.desktop
 fi
 
-# ---------- Dock (Plank): padrões no dconf ----------
-if command -v dconf >/dev/null 2>&1; then
-	dconf update
-fi
 
 # ---------- Locale padrão ----------
 sed -i 's/^# *pt_BR.UTF-8 UTF-8/pt_BR.UTF-8 UTF-8/' /etc/locale.gen

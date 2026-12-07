@@ -1,0 +1,14 @@
+# Itens fixados no Azul Dock (um .desktop por linha; "a|b" usa o primeiro que existir).
+# Cada usuário pode personalizar em ~/.config/azul-dock/itens (botão direito no dock).
+thunar.desktop
+firefox-esr.desktop
+libreoffice-writer.desktop
+libreoffice-calc.desktop
+libreoffice-impress.desktop
+vlc.desktop
+org.xfce.ristretto.desktop|ristretto.desktop
+org.xfce.mousepad.desktop|mousepad.desktop
+azul-calculadora.desktop|galculator.desktop
+xfce4-terminal.desktop|org.xfce.terminal.desktop
+xfce-settings-manager.desktop|org.xfce.settings.manager.desktop
+azul-sobre.desktop

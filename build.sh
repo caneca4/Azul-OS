@@ -13,7 +13,7 @@ command -v lb >/dev/null || { echo "ERRO: instale o live-build (apt install live
 INC=config/includes.chroot
 
 echo ">> Copiando identidade visual para o chroot"
-rm -rf "$INC/usr/share/azul" "$INC/usr/share/plymouth/themes/azul" "$INC/usr/share/icons/hicolor" "$INC/usr/share/themes" "$INC/usr/share/plank"
+rm -rf "$INC/usr/share/azul" "$INC/usr/share/plymouth/themes/azul" "$INC/usr/share/icons/hicolor" "$INC/usr/share/themes"
 install -d "$INC/usr/share/azul/logo" "$INC/usr/share/azul/wallpapers" "$INC/usr/share/azul/boot"
 cp branding/logo/*.svg branding/logo/*.png "$INC/usr/share/azul/logo/"
 cp branding/wallpaper/*.svg branding/wallpaper/*.png "$INC/usr/share/azul/wallpapers/"
@@ -24,8 +24,8 @@ rm -rf "$INC/usr/share/themes/Azul-Classico"
 install -d "$INC/usr/share/themes/Azul-Classico"
 cp -a branding/gtk/Azul-Classico/. "$INC/usr/share/themes/Azul-Classico/"
 cp -a branding/xfwm4/Azul-Classico/xfwm4 "$INC/usr/share/themes/Azul-Classico/"
-install -d "$INC/usr/share/plank/themes"
-cp -a branding/plank/Azul-Vidro "$INC/usr/share/plank/themes/"
+rm -rf "$INC/usr/share/icons/Azul-2010"
+cp -a branding/icones/Azul-2010 "$INC/usr/share/icons/"
 install -d "$INC/usr/share/plymouth/themes/azul"
 cp branding/plymouth/azul.plymouth branding/plymouth/azul.script branding/plymouth/*.png \
 	"$INC/usr/share/plymouth/themes/azul/"

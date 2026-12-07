@@ -17,10 +17,10 @@ em português do Brasil, gerada como ISO live + instalável (Calamares).
 | Logo | A bandeira de três faixas (azul `#0A77FB`, branco, amarelo `#FECE01`) dentro de uma bolha brilhante, estilo ícone de 2010 |
 | Posição da marca | **Somente no canto superior esquerdo** da barra, como botão do menu "Azul OS". Papel de parede, splash de boot e Plymouth não têm logo no centro |
 | Barra superior | Prateada, com menu global do aplicativo ativo (`xfce4-appmenu-plugin`), bandeja e relógio |
-| Janelas | Tema próprio **Azul-Classico**: barra de título em degradê prateado e botões redondos à esquerda (vermelho = fechar, amarelo = minimizar, azul = maximizar) |
+| Janelas | Tema próprio **Azul-Classico**: barra de título em degradê prateado e botões "semáforo" à esquerda (vermelho = fechar, amarelo = minimizar, verde = maximizar) |
 | Controles (GTK3) | Botões em relevo, seleção azul brilhante, barras de rolagem em cápsula, barra lateral azulada |
-| Dock | Plank com o tema próprio **Azul-Vidro**: prateleira de vidro clara, ícones de 56 px "em pé" sobre ela, ponto de luz sob os apps abertos, lixeira no fim. Sem zoom, pulos ou deslizes |
-| Ícones | Faenza (estilo 2010, GPL); elementary-xfce e Papirus como substitutos |
+| Dock | **Azul Dock** (`azul-dock`, próprio): prateleira de vidro em perspectiva 3D com reflexo dos ícones, divisor tracejado, luz azul sob os apps abertos, rótulo ao passar o mouse e lixeira no fim. Sem zoom, pulos ou deslizes |
+| Ícones | Tema próprio **Azul-2010**: ícones esqueuomórficos (vidro, metal, papel) desenhados do zero por `branding/tools/gerar-icones.py`; o que não tiver ícone próprio herda do Faenza |
 | Papel de parede | "Brisa" (arte original): céu azul com feixes de luz e faixas luminosas brancas, cianas e amarelas. "Aurora" e "Ondas" continuam disponíveis |
 
 Todos os gráficos são desenhados do zero por `branding/tools/gerar-tema.py` e pelos SVGs em
@@ -46,6 +46,7 @@ branding/                 fontes da identidade (SVG) e PNGs renderizados
   logo/  wallpaper/  boot/  plymouth/
   gtk/Azul-Classico/       tema GTK3 (CSS)
   xfwm4/  painel/          tema de janelas e fundos dos painéis (gerados por tools/gerar-tema.py)
+  icones/Azul-2010/        tema de ícones (gerado por tools/gerar-icones.py)
 config/
   package-lists/          pacotes da ISO
   hooks/normal/           8000: pacotes opcionais do visual · 9000: branding (os-release, Plymouth, Calamares, locale)
@@ -94,7 +95,7 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 - **Logo / papel de parede:** edite os SVGs em `branding/` e re-renderize, ex.:
   `rsvg-convert -w 1920 -h 1080 branding/wallpaper/azul-ondas.svg -o branding/wallpaper/azul-ondas.png`
 - **Barra superior:** `config/includes.chroot/etc/skel/.config/xfce4/`
-- **Dock:** itens em `config/includes.chroot/etc/skel/.config/plank/dock1/launchers/`, padrões em `config/includes.chroot/etc/dconf/db/local.d/00-azul-dock` e tema em `branding/plank/Azul-Vidro/`
+- **Dock:** itens padrão em `config/includes.chroot/etc/xdg/azul-dock/itens`; cada usuário ajusta com o botão direito no dock ("Manter no Dock" / "Remover do Dock")
 - **Nome/versão:** variáveis no topo de `config/hooks/normal/9000-azul-branding.hook.chroot`
   e `--iso-*`/`--image-name` em `auto/config`
 
