@@ -2,7 +2,7 @@
 set -x
 sed -i "s/Components: main/Components: main contrib non-free-firmware/" /etc/apt/sources.list.d/debian.sources
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq firefox-esr firefox-esr-l10n-pt-br xvfb xdotool imagemagick locales fonts-noto-core xfwm4 x11-utils dbus-x11 >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq firefox-esr firefox-esr-l10n-pt-br xvfb xdotool imagemagick locales fonts-noto-core xfwm4 x11-utils dbus-x11 python3 >/dev/null
 sed -i "s/^# *pt_BR.UTF-8/pt_BR.UTF-8/" /etc/locale.gen; locale-gen >/dev/null
 cp teste/azul-so-ygara /etc/apt/preferences.d/
 set +x; echo "== apt chromium"; apt-get install -s chromium 2>&1 | tail -2; set -x
