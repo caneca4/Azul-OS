@@ -1,0 +1,38 @@
+{
+  "policies": {
+    "Homepage": { "StartPage": "previous-session" },
+    "DisableAppUpdate": true,
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisableProfileImport": true,
+    "DontCheckDefaultBrowser": true,
+    "BlockAboutConfig": true,
+    "WebsiteFilter": {
+      "Block": [
+        "*://*/*.deb", "*://*/*.rpm", "*://*/*.AppImage", "*://*/*.appimage",
+        "*://*/*.flatpakref", "*://*/*.flatpak", "*://*/*.snap",
+        "*://www.google.com/chrome/*", "*://www.google.com.br/chrome/*", "*://google.com/chrome/*",
+        "*://dl.google.com/*", "*://chromeenterprise.google/*",
+        "*://download-chromium.appspot.com/*", "*://commondatastorage.googleapis.com/chromium-browser-snapshots/*",
+        "*://www.chromium.org/getting-involved/download-chromium*",
+        "*://brave.com/*", "*://*.brave.com/*", "*://github.com/brave/*",
+        "*://www.opera.com/*", "*://opera.com/*", "*://*.opera.com/*",
+        "*://vivaldi.com/*", "*://*.vivaldi.com/*",
+        "*://www.microsoft.com/*edge*", "*://packages.microsoft.com/*edge*", "*://*.edge.microsoft.com/*",
+        "*://www.mozilla.org/*firefox*download*", "*://www.mozilla.org/*firefox/new*",
+        "*://download.mozilla.org/*", "*://ftp.mozilla.org/*", "*://archive.mozilla.org/*",
+        "*://www.torproject.org/*download*", "*://dist.torproject.org/*",
+        "*://librewolf.net/*", "*://*.librewolf.net/*", "*://codeberg.org/librewolf/*",
+        "*://waterfox.net/*", "*://*.waterfox.net/*",
+        "*://floorp.app/*", "*://*.floorp.app/*", "*://github.com/Floorp-Projects/*",
+        "*://zen-browser.app/*", "*://github.com/zen-browser/*",
+        "*://www.palemoon.org/*", "*://ungoogled-software.github.io/*", "*://github.com/ungoogled-software/*",
+        "*://falkon.org/*", "*://midori-browser.org/*", "*://qutebrowser.org/*",
+        "*://flathub.org/*/com.google.Chrome*", "*://flathub.org/*/com.brave.Browser*",
+        "*://flathub.org/*/org.chromium.Chromium*", "*://flathub.org/*/org.mozilla.firefox*",
+        "*://flathub.org/*/com.opera.Opera*", "*://flathub.org/*/com.vivaldi.Vivaldi*",
+        "*://flathub.org/*/com.microsoft.Edge*", "*://flathub.org/*/io.gitlab.librewolf*"
+      ]
+    }
+  }
+}

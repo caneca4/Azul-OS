@@ -43,7 +43,7 @@ logo aparece só no canto superior esquerdo da barra.
 
 - **Instalado** (`Instalar o Azul OS`): tudo fica no disco, como em qualquer sistema.
 - **Live com modo persistente**: o boot já procura uma partição com rótulo `persistence`; o app **Modo persistente** cria essa partição em um disco vazio (`/ union`).
-- A sessão do XFCE é salva ao sair e o Firefox reabre as abas da última vez.
+- A sessão do XFCE é salva ao sair e o Ygara reabre as abas da última vez.
 
 ## Estrutura
 
@@ -70,7 +70,7 @@ build.sh                  copia o branding e gera a ISO
 ### Pelo GitHub Actions (recomendado)
 
 Cada push na `main` (ou execução manual em *Actions → Build da ISO do Azul OS → Run workflow*)
-gera a ISO e a publica como artefato `azul-os-iso`. Criar uma tag `v*` (ex.: `v1.0`) publica
+gera a ISO e a publica como artefato `azul-os-iso`. Criar uma tag `v*` (ex.: `v1.1`) publica
 uma **Release** com a ISO (dividida em partes de 1,9 GB se passar do limite de 2 GB do GitHub).
 
 ### Localmente (Debian 13 ou container)
@@ -87,7 +87,7 @@ sudo docker run --rm --privileged -v "$PWD":/azul -w /azul debian:trixie \
   bash -c 'apt-get update && apt-get install -y live-build librsvg2-bin && ./build.sh'
 ```
 
-Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
+Resultado: `azul-os-1.1-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 `dd`, balenaEtcher ou Ventoy, ou teste numa VM (UEFI ou BIOS).
 
 ### Sessão live
@@ -95,7 +95,8 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 - Usuário: `azul` sem senha (live e instalado) e **sem poder de administrador**: sem sudo, root travado, polkit sem administradores (boot com `noroot`; no instalado, conta fora do grupo `sudo`). Exceção só no live: **Instalar o Azul OS** e **Modo persistente** (`/etc/polkit-1/rules.d/49-azul-live.rules`)
 - Terminal escondido: fora do menu, do dock e dos atalhos (Ctrl+Alt+T, Alt+F2, Alt+F3), executável só pelo root; sem troca para consoles de texto (Ctrl+Alt+F1–F6); barra superior travada (kiosk)
 - Sem tela de bloqueio
-- Aplicativos de série: Firefox, LibreOffice (Writer, Calc, Impress), Thunar, Ristretto, **Drawing** (pintura, estilo Paint), **Galculator**, Mousepad, Atril, VLC, Arquivador
+- **Ygara**, o navegador do Azul OS: Firefox ESR com nome, logos e ícones próprios (`/usr/lib/azul/ygara-marca`), políticas em `branding/ygara/policies.json`. É o único navegador: os sites de download de outros navegadores e os pacotes `.deb`/`.AppImage`/`.rpm`/`.snap`/`.flatpak` são bloqueados, o APT recusa outros navegadores (`/etc/apt/preferences.d/azul-so-ygara`) e a pasta pessoal e as pastas temporárias não permitem executar programas (`azul-sem-execucao.service`)
+- Aplicativos de série: **Ygara** (navegador), LibreOffice (Writer, Calc, Impress), Thunar, Ristretto, **Drawing** (pintura, estilo Paint), **Galculator**, **PyChess** (xadrez, com Stockfish), Mousepad, Atril, VLC, Arquivador
 - Idioma `pt_BR.UTF-8`, teclado ABNT2, fuso `America/Sao_Paulo`
 - Atalho **Instalar o Azul OS** na área de trabalho
 

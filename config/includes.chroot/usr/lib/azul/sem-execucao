@@ -1,0 +1,12 @@
+#!/bin/sh
+# Azul OS: arquivos baixados ou criados pelo usuário não podem ser executados.
+# A pasta pessoal e as pastas temporárias ficam com noexec (sem execução), nosuid e nodev.
+for D in /home /var/tmp; do
+	[ -d "$D" ] || continue
+	mountpoint -q "$D" || mount --bind "$D" "$D"
+	mount -o remount,bind,nosuid,nodev,noexec "$D"
+done
+for D in /tmp /dev/shm; do
+	mountpoint -q "$D" && mount -o remount,nosuid,nodev,noexec "$D"
+done
+exit 0

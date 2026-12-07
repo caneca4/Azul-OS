@@ -20,6 +20,11 @@ cp branding/wallpaper/*.svg branding/wallpaper/*.png "$INC/usr/share/azul/wallpa
 cp branding/boot/splash.png "$INC/usr/share/azul/boot/"
 install -d "$INC/usr/share/azul/painel"
 cp branding/painel/*.png "$INC/usr/share/azul/painel/"
+install -d "$INC/usr/share/azul/ygara"
+cp branding/ygara/ygara.svg branding/ygara/wordmark.svg branding/ygara/policies.json "$INC/usr/share/azul/ygara/"
+for s in 16 32 48 64 128 192 384; do
+	rsvg-convert -w "$s" -h "$s" branding/ygara/ygara.svg -o "$INC/usr/share/azul/ygara/icon$s.png"
+done
 install -d "$INC/usr/share/azul/calamares"
 cp branding/calamares/users.conf "$INC/usr/share/azul/calamares/"
 rm -rf "$INC/usr/share/themes/Azul-Classico"

@@ -3,7 +3,7 @@
 set -e
 
 NOME="Azul OS"
-VERSAO="1.0"
+VERSAO="1.1"
 CODINOME="Céu"
 URL="https://github.com/caneca4/Azul-OS"
 
@@ -109,6 +109,40 @@ chmod 0755 /usr/lib/azul/instalar /usr/lib/azul/criar-persistencia
 if [ -d /etc/calamares/modules ]; then
 	cp /usr/share/azul/calamares/users.conf /etc/calamares/modules/users.conf
 fi
+
+# ---------- Ygara: o navegador do Azul OS (Firefox ESR com a marca Ygara) ----------
+chmod 0755 /usr/bin/ygara /usr/lib/azul/ygara-marca /usr/lib/azul/sem-execucao
+if [ -x /usr/lib/firefox-esr/firefox-esr ]; then
+	# Pacote de idioma pt-BR com a marca Ygara (sem a assinatura original) e preferências do sistema
+	P=/etc/firefox-esr/firefox-esr.js
+	grep -q "Azul OS: Ygara" "$P" 2>/dev/null || cat >> "$P" <<'EOJ'
+
+// Azul OS: Ygara
+pref("extensions.langpacks.signatures.required", false);
+pref("browser.shell.checkDefaultBrowser", false);
+EOJ
+	/usr/lib/azul/ygara-marca
+	# Políticas: página inicial, sem atualizações automáticas e bloqueio de outros navegadores
+	install -d /usr/share/firefox-esr/distribution /etc/firefox-esr/policies
+	cp /usr/share/azul/ygara/policies.json /usr/share/firefox-esr/distribution/policies.json
+	cp /usr/share/azul/ygara/policies.json /etc/firefox-esr/policies/policies.json
+	# Só o Ygara aparece no menu
+	for D in /usr/share/applications/firefox-esr.desktop; do
+		[ -f "$D" ] && sed -i '/^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$D"
+	done
+	update-alternatives --install /usr/bin/x-www-browser x-www-browser /usr/bin/ygara 300
+	update-alternatives --set x-www-browser /usr/bin/ygara
+	update-alternatives --install /usr/bin/gnome-www-browser gnome-www-browser /usr/bin/ygara 300
+	update-alternatives --set gnome-www-browser /usr/bin/ygara
+	# Navegador padrão do XFCE
+	if [ -f /etc/xdg/xfce4/helpers.rc ]; then
+		sed -i '/^WebBrowser=/d' /etc/xdg/xfce4/helpers.rc
+	fi
+	echo "WebBrowser=ygara" >> /etc/xdg/xfce4/helpers.rc
+fi
+
+# ---------- Programas baixados não podem ser executados ----------
+systemctl enable azul-sem-execucao.service
 
 # ---------- Terminal escondido ----------
 # Some do menu; só o root pode executar os emuladores de terminal.

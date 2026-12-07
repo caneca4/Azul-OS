@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Ygara
+GenericName=Navegador
+Comment=Navegue na internet
+Exec=ygara %u
+Icon=ygara
+Terminal=false
+StartupNotify=true
+StartupWMClass=Ygara
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;text/mml;x-scheme-handler/http;x-scheme-handler/https;
+Keywords=internet;web;navegador;browser;
+Actions=nova-janela;janela-privativa;
+
+[Desktop Action nova-janela]
+Name=Nova janela
+Exec=ygara --new-window
+
+[Desktop Action janela-privativa]
+Name=Nova janela privativa
+Exec=ygara --private-window

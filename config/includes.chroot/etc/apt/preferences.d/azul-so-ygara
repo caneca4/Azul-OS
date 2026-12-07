@@ -1,0 +1,6 @@
+# Azul OS: o único navegador do sistema é o Ygara (baseado no firefox-esr).
+# Outros navegadores não podem ser instalados pelo APT.
+Explanation: navegadores que não são o Ygara
+Package: chromium chromium-* google-chrome-* microsoft-edge-* brave-browser* vivaldi-* opera-stable opera-beta opera-developer firefox firefox-l10n-* firefox-trunk librewolf waterfox* floorp* palemoon* epiphany-browser falkon konqueror midori qutebrowser netsurf netsurf-gtk netsurf-fb dillo luakit surf torbrowser-launcher seamonkey* min nyxt badwolf vimb
+Pin: release *
+Pin-Priority: -1

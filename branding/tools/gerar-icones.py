@@ -71,13 +71,14 @@ def arquivos():
 
 
 # ------------------------------------------------------------------ Navegador (globo)
-@icone("firefox-esr", "firefox", "web-browser", "internet-web-browser", "azul-navegador")
+@icone("ygara", "firefox-esr", "firefox", "web-browser", "internet-web-browser", "azul-navegador")
 def navegador():
-    """Globo reto e simétrico: oceano em degradê, continentes, grade de meridianos e paralelos."""
+    """Ygara: globo reto (oceano, continentes, meridianos e paralelos) com uma canoa amarela na frente."""
     d = (rad("mar", 50, 42, 76, (0, "#9EDBFF", None), (0.5, "#2C8EEA", None), (1, "#0A3A88", None))
          + lin("terra", (0, "#A6E383", None), (1, "#3C962C", None))
          + rad("borda", 64, 64, 52, (0.80, "#000", 0), (1, "#001A40", 0.5))
          + BRILHO
+         + lin("canoa", (0, "#FFE36B", None), (0.55, "#FECE01", None), (1, "#D99A00", None))
          + '<clipPath id="globo"><circle cx="64" cy="64" r="52"/></clipPath>')
     grade = ('<g fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="1.6">'
              '<ellipse cx="64" cy="64" rx="18" ry="52"/>'
@@ -101,6 +102,15 @@ def navegador():
          '<circle cx="64" cy="64" r="52" fill="url(#borda)"/>'
          '<ellipse cx="64" cy="38" rx="38" ry="24" fill="url(#brilho)" opacity=".75"/>'
          '<circle cx="64" cy="64" r="51.5" fill="none" stroke="#0A2F6E" stroke-opacity=".7" stroke-width="1.5"/>'
+         # canoa (ygara, em tupi) navegando na frente do globo
+         '<g transform="rotate(-8 64 96)">'
+         '<path d="M6,84 Q14,94 26,97 Q64,104 102,97 Q114,94 122,84 '
+         'Q116,104 98,109 Q64,116 30,109 Q12,104 6,84 Z" '
+         'fill="url(#canoa)" stroke="#8A5A00" stroke-width="1.6" stroke-linejoin="round"/>'
+         '<path d="M12,90 Q20,97 30,99.5 Q64,106 98,99.5 Q108,97 116,90" fill="none" stroke="#FFF6C8" '
+         'stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>'
+         '<path d="M28,106 Q64,113 100,106" fill="none" stroke="#A86E00" stroke-opacity=".55" stroke-width="1.5"/>'
+         '</g>'
          '</g>')
     return svg(c, d)
 
@@ -258,6 +268,46 @@ def pintura():
          '<path d="M86,58 q6,-26 12,0 Z" fill="#3A2A1A"/>'
          '<path d="M88,52 q4,-14 8,0 Z" fill="#0A77FB"/>'
          '</g></g>')
+    return svg(c, d)
+
+
+@icone("pychess", "org.gnome.Chess", "gnome-chess", "chess", "applications-games", "azul-xadrez")
+def xadrez():
+    """Tabuleiro de madeira em perspectiva com um cavalo preto envernizado."""
+    d = (lin("claro", (0, "#F6E3C0", None), (1, "#E2C48E", None))
+         + lin("escuro", (0, "#A0662E", None), (1, "#6E3E14", None))
+         + lin("lateral", (0, "#7A4A1A", None), (1, "#4A2A0C", None))
+         + lin("peca", (0, "#5A6270", None), (0.45, "#1E232B", None), (1, "#05070A", None), x2=1, y2=0)
+         + BRILHO)
+    # tabuleiro 4x4 visto em perspectiva (losango achatado)
+    def ponto(i, j):
+        return 64 + (i - j) * 13, 66 + (i + j) * 6.5
+
+    casas = ""
+    for i in range(4):
+        for j in range(4):
+            a, b, c2, d2 = ponto(i, j), ponto(i + 1, j), ponto(i + 1, j + 1), ponto(i, j + 1)
+            cor = "url(#claro)" if (i + j) % 2 == 0 else "url(#escuro)"
+            casas += (f'<path d="M{a[0]},{a[1]} L{b[0]},{b[1]} L{c2[0]},{c2[1]} L{d2[0]},{d2[1]} Z" '
+                      f'fill="{cor}"/>')
+    topo, dir_, base, esq = ponto(0, 0), ponto(4, 0), ponto(4, 4), ponto(0, 4)
+    contorno = f"M{topo[0]},{topo[1]} L{dir_[0]},{dir_[1]} L{base[0]},{base[1]} L{esq[0]},{esq[1]} Z"
+    laterais = (f'<path d="M{esq[0]},{esq[1]} L{base[0]},{base[1]} L{base[0]},{base[1] + 9} L{esq[0]},{esq[1] + 9} Z" fill="url(#lateral)"/>'
+                f'<path d="M{base[0]},{base[1]} L{dir_[0]},{dir_[1]} L{dir_[0]},{dir_[1] + 9} L{base[0]},{base[1] + 9} Z" fill="#5A3412"/>')
+    cavalo = ('<g transform="translate(40 4)">'
+              '<ellipse cx="24" cy="92" rx="22" ry="6" fill="#000" fill-opacity=".3"/>'
+              '<path d="M6,90 h36 q2,-8 -6,-10 h-24 q-8,2 -6,10 Z" fill="url(#peca)" stroke="#000" stroke-width="1"/>'
+              '<path d="M12,80 C10,64 18,56 22,48 C14,52 8,52 4,46 C2,40 10,30 18,24 C20,16 26,12 30,12 '
+              'L32,6 L36,14 C46,20 48,36 44,52 C42,62 40,70 38,80 Z" fill="url(#peca)" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>'
+              '<circle cx="24" cy="26" r="2.2" fill="#E8EEF6"/>'
+              '<path d="M30,14 C40,20 42,34 40,46" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>'
+              '<path d="M10,84 h26" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.5"/>'
+              '</g>')
+    c = ('<g filter="url(#sombra)">'
+         f'{laterais}{casas}'
+         f'<path d="{contorno}" fill="none" stroke="#3A200A" stroke-width="1.5" stroke-linejoin="round"/>'
+         f'<path d="{contorno}" fill="url(#brilho)" opacity=".25"/>'
+         f'{cavalo}</g>')
     return svg(c, d)
 
 

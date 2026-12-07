@@ -1,0 +1,6 @@
+[Default Applications]
+text/html=ygara.desktop
+application/xhtml+xml=ygara.desktop
+x-scheme-handler/http=ygara.desktop
+x-scheme-handler/https=ygara.desktop
+x-scheme-handler/about=ygara.desktop
