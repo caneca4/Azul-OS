@@ -2,18 +2,10 @@ name: pkg-check
 on:
   push:
     branches: [claude/pkg-check]
-permissions:
-  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    container: debian:trixie
     steps:
       - uses: actions/checkout@v4
-      - name: Ygara num Debian 13
-        run: docker run --rm -v "$PWD":/w -w /w debian:trixie timeout 900 bash teste/rodar.sh
-      - name: Publicar
-        if: always()
-        run: |
-          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add resultados; git commit -qm "tmp: prints ygara" && git push -q origin HEAD:claude/pkg-check
+      - run: bash teste/achar.sh
