@@ -36,7 +36,15 @@ logo aparece só no canto superior esquerdo da barra.
 | App | Comando | O que faz |
 |---|---|---|
 | **Calculadora** | `azul-calculadora` | Modos básico e científico (graus/radianos), histórico das contas salvo em `~/.config/azul/`, cálculo seguro sem `eval`, atalhos de teclado (Enter, Esc, Backspace, Ctrl+B/T/H, F1). Substitui o Galculator |
-| **Sobre** | `azul-sobre` | Informações do sistema e do computador |
+| **Sobre o Azul OS** | `azul-sobre` | Informações do sistema e do computador |
+| **Boas-vindas** | `azul-boas-vindas` | Apresentação do dock, menu, menu global e atalhos no primeiro login |
+| **Modo persistente** | `azul-persistencia` | No modo live, prepara um disco vazio para guardar configurações, arquivos e aplicativos entre os desligamentos |
+
+### Guardar tudo entre os desligamentos
+
+- **Instalado** (`Instalar o Azul OS`): tudo fica no disco, como em qualquer sistema.
+- **Live com modo persistente**: o boot já procura uma partição com rótulo `persistence`; o app **Modo persistente** cria essa partição em um disco vazio (`/ union`).
+- A sessão do XFCE é salva ao sair e o Firefox reabre as abas da última vez.
 
 ## Estrutura
 
@@ -52,7 +60,7 @@ config/
   hooks/normal/           8000: pacotes opcionais do visual · 9000: branding (os-release, Plymouth, Calamares, locale)
   includes.chroot/        arquivos copiados para o sistema
     etc/skel/.config/     layout do XFCE (painéis, tema, dock)
-    usr/bin/azul-sobre    janela "Sobre" (Python/GTK3)
+    usr/bin/azul-sobre    janela "Sobre o Azul OS" (Python/GTK3)
     usr/bin/azul-primeiro-login   ajustes no 1º login (papel de parede, atalho do instalador)
 build.sh                  copia o branding e gera a ISO
 .github/workflows/        build automático da ISO no GitHub Actions
@@ -87,7 +95,7 @@ Resultado: `azul-os-1.0-amd64.hybrid.iso` (+ `.sha256`). Grave em pendrive com
 
 - Usuário: `azul` (sem senha, sudo liberado pelo live-config)
 - Idioma `pt_BR.UTF-8`, teclado ABNT2, fuso `America/Sao_Paulo`
-- Atalho **Instalar** na área de trabalho
+- Atalho **Instalar o Azul OS** na área de trabalho
 
 ## Personalizar
 

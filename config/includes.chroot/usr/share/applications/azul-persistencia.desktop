@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Modo persistente
+Comment=Guardar configurações, arquivos e aplicativos entre os desligamentos
+Exec=azul-persistencia
+Icon=drive-harddisk
+Terminal=false
+Categories=System;Settings;

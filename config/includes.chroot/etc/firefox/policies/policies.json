@@ -1,0 +1,7 @@
+{
+  "policies": {
+    "Homepage": {
+      "StartPage": "previous-session"
+    }
+  }
+}

@@ -61,7 +61,7 @@ def base_debian():
 
 class Sobre(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Sobre")
+        super().__init__(title="Sobre o Azul OS")
         self.set_default_size(460, 0)
         self.set_resizable(False)
         self.set_position(Gtk.WindowPosition.CENTER)

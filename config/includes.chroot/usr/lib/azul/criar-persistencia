@@ -1,0 +1,41 @@
+#!/bin/sh
+# Prepara um disco VAZIO como armazenamento persistente do Azul OS live.
+# Uso (root): criar-persistencia /dev/sdX
+# Recusa qualquer disco que tenha partições, sistema de arquivos ou esteja montado.
+set -eu
+
+DISCO=${1:-}
+falha() { echo "ERRO: $*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || falha "precisa ser executado como root"
+[ -b "$DISCO" ] || falha "$DISCO não é um disco"
+[ "$(lsblk -dno TYPE "$DISCO")" = "disk" ] || falha "$DISCO não é um disco inteiro"
+[ "$(lsblk -dno RO "$DISCO" | tr -d ' ')" = "0" ] || falha "$DISCO é somente leitura"
+[ "$(lsblk -no NAME "$DISCO" | wc -l)" -eq 1 ] || falha "$DISCO já tem partições"
+[ -z "$(blkid -p -o value -s TYPE "$DISCO" 2>/dev/null)" ] || falha "$DISCO já tem dados"
+[ -z "$(blkid -p -o value -s PTTYPE "$DISCO" 2>/dev/null)" ] || falha "$DISCO já tem tabela de partições"
+
+echo ">> Criando a partição em $DISCO"
+parted -s "$DISCO" mklabel gpt mkpart persistence ext4 1MiB 100%
+partprobe "$DISCO" 2>/dev/null || true
+command -v udevadm >/dev/null && udevadm settle || true
+
+PART=""
+i=0
+while [ $i -lt 20 ]; do
+	PART=$(lsblk -lnpo NAME,TYPE "$DISCO" | awk '$2=="part"{print $1; exit}')
+	[ -n "$PART" ] && [ -b "$PART" ] && break
+	sleep 1; i=$((i + 1))
+done
+[ -n "$PART" ] || falha "a partição não apareceu"
+
+echo ">> Formatando $PART (ext4, rótulo persistence)"
+mkfs.ext4 -q -F -L persistence "$PART"
+
+PONTO=$(mktemp -d)
+mount "$PART" "$PONTO"
+echo "/ union" > "$PONTO/persistence.conf"
+sync
+umount "$PONTO"
+rmdir "$PONTO"
+echo ">> Pronto: reinicie para usar o modo persistente"

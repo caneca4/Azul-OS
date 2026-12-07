@@ -253,7 +253,7 @@ class BoasVindas(Gtk.Window):
 
         self.info_instalador = instalador() if sessao_live() else None
         if self.info_instalador:
-            inst = Gtk.Button.new_with_mnemonic("_Instalar")
+            inst = Gtk.Button.new_with_mnemonic("_Instalar o Azul OS")
             inst.set_image(Gtk.Image.new_from_icon_name("system-software-install", Gtk.IconSize.BUTTON))
             inst.set_always_show_image(True)
             inst.connect("clicked", self._instalar)

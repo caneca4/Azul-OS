@@ -80,3 +80,7 @@ procps
 # ---- Instalador ----
 calamares
 calamares-settings-debian
+
+# Modo persistente
+parted
+e2fsprogs
