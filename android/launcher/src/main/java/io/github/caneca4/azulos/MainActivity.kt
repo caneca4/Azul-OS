@@ -169,6 +169,11 @@ class MainActivity : Activity() {
         setOnClickListener { abrir(app) }
     }
 
+    /** Diálogo no estilo Holo claro (2011), sem animação de abrir/fechar. */
+    @Suppress("DEPRECATION")
+    private fun dialogo() = AlertDialog.Builder(this, AlertDialog.THEME_HOLO_LIGHT)
+    private fun AlertDialog.parado() { window?.setWindowAnimations(0) }
+
     private fun semAnimacao() = ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
 
     private fun abrir(app: Apps.App) {
@@ -214,7 +219,7 @@ class MainActivity : Activity() {
 
     private fun pedirSenha(depois: () -> Unit) {
         val campo = campoSenha("Senha de administrador")
-        AlertDialog.Builder(this, R.style.AzulDialogo)
+        dialogo()
             .setIcon(R.drawable.ic_configuracoes)
             .setTitle("Configurações bloqueadas")
             .setMessage("O Azul OS está no modo travado. Para mexer nas configurações, digite a senha de administrador.")
@@ -224,7 +229,7 @@ class MainActivity : Activity() {
                 else Toast.makeText(this, "Senha incorreta.", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancelar", null)
-            .show()
+            .show().parado()
     }
 
     private fun menuAdministrador() {
@@ -240,18 +245,18 @@ class MainActivity : Activity() {
         }
         opcoes += "Trocar a senha de administrador" to { trocarSenha() }
         opcoes += "Remover o Azul OS deste celular" to { confirmarRemocao() }
-        AlertDialog.Builder(this, R.style.AzulDialogo)
+        dialogo()
             .setIcon(R.drawable.ic_configuracoes)
             .setTitle("Administrador")
             .setItems(opcoes.map { it.first }.toTypedArray()) { _, i -> opcoes[i].second() }
             .setNegativeButton("Fechar", null)
-            .show()
+            .show().parado()
     }
 
     private fun trocarSenha() {
         val nova = campoSenha("Nova senha")
         val repete = campoSenha("Repita a nova senha")
-        AlertDialog.Builder(this, R.style.AzulDialogo)
+        dialogo()
             .setTitle("Trocar a senha de administrador")
             .setView(caixa(nova, repete))
             .setPositiveButton("Trocar") { _, _ ->
@@ -263,11 +268,11 @@ class MainActivity : Activity() {
                 }
             }
             .setNegativeButton("Cancelar", null)
-            .show()
+            .show().parado()
     }
 
     private fun confirmarRemocao() {
-        AlertDialog.Builder(this, R.style.AzulDialogo)
+        dialogo()
             .setTitle("Remover o Azul OS?")
             .setMessage("O celular sai do modo travado, os outros navegadores voltam e o Azul OS deixa de administrar o aparelho. " +
                 "Depois disso, o Azul OS e o Ygara podem ser desinstalados normalmente.")
@@ -277,7 +282,7 @@ class MainActivity : Activity() {
                 montar()
             }
             .setNegativeButton("Cancelar", null)
-            .show()
+            .show().parado()
     }
 
     private fun sobre() {
@@ -288,11 +293,11 @@ class MainActivity : Activity() {
             if (Senha.ehPadrao(this@MainActivity) && Politicas.ehDono(this@MainActivity))
                 append("\n\nA senha de administrador ainda é a padrão.")
         }
-        AlertDialog.Builder(this, R.style.AzulDialogo)
+        dialogo()
             .setIcon(R.drawable.logo_azul)
             .setTitle("Sobre o Azul OS")
             .setMessage(msg)
             .setPositiveButton("OK", null)
-            .show()
+            .show().parado()
     }
 }
