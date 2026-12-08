@@ -8,7 +8,7 @@
 - Logo do Azul OS (canto superior esquerdo do launcher) e ícones dos apps.
 - assets/policies.json do Ygara: cópia de branding/ygara/policies.json.
 
-Requer: rsvg-convert (librsvg2-bin). Uso: python3 android/tools/gerar-assets.py
+Requer: rsvg-convert (librsvg2-bin) e Pillow. Uso: python3 android/tools/gerar-assets.py
 """
 import importlib.util
 import os
@@ -186,14 +186,24 @@ ICONES_LAUNCHER = {
 
 
 def papel_de_parede():
-    """Recorte em retrato (9:20) do papel de parede Aurora do PC, centrado no núcleo de luz."""
+    """Recorte em retrato (9:20) do papel de parede Aurora do PC, centrado no núcleo de luz.
+    Sai em JPEG 720x1600 (~60 KB, 4,6 MB na memória em vez de 10 MB): leve para celulares fracos;
+    o desenho é só de degradês e arcos suaves, então a ampliação para 1080 px não aparece."""
     with open(os.path.join(BRANDING, "wallpaper", "azul-aurora.svg")) as f:
         s = f.read()
     largura = 1080 * 1080 / 2400  # largura do recorte na escala original (altura 1080)
     x = 1380 - largura / 2
     s = re.sub(r'<svg [^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2400" '
                f'viewBox="{x:.0f} 0 {largura:.0f} 1080" preserveAspectRatio="xMidYMid slice">', s, count=1)
-    render(s, os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.png"), 1080, 2400)
+    png = os.path.join(tempfile.gettempdir(), "azul-papel.png")
+    render(s, png, 720, 1600)
+    from PIL import Image
+    Image.open(png).convert("RGB").save(os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.jpg"),
+                                        quality=90, optimize=True, progressive=False)
+    os.unlink(png)
+    antigo = os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.png")
+    if os.path.exists(antigo):
+        os.unlink(antigo)
 
 
 def main():

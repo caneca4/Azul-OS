@@ -132,16 +132,24 @@ class MainActivity : Activity() {
         aviso.visibility = if (s == null || Politicas.ygaraInstalado(this)) View.GONE else View.VISIBLE
 
         grade.removeAllViews()
-        val largura = resources.displayMetrics.widthPixels - dp(12)
+        // Tamanhos pela tela: em telas baixas (ex.: 1080x1920 a 480 dpi = 360x640 dp) ícones menores
+        val dm = resources.displayMetrics
+        val compacta = dm.heightPixels / dm.density < 700
+        val largura = dm.widthPixels - dp(12)
+        val iconeGrade = dp(if (compacta) 50 else 58)
+        val vaga = (dm.widthPixels - dp(16) - dp(12)) / Apps.dock.size
+        val iconeDock = minOf(dp(44), vaga - dp(6))
+        grade.setPadding(dp(6), dp(if (compacta) 8 else 16), dp(6), dp(8))
         for (app in Apps.grade) {
             if (!disponivel(app)) continue
-            grade.addView(icone(app, dp(58), comRotulo = true), GridLayout.LayoutParams().apply {
-                width = largura / 4; height = WRAP_CONTENT; setMargins(0, dp(6), 0, dp(10))
+            grade.addView(icone(app, iconeGrade, comRotulo = true), GridLayout.LayoutParams().apply {
+                width = largura / 4; height = WRAP_CONTENT
+                setMargins(0, dp(if (compacta) 4 else 6), 0, dp(if (compacta) 6 else 10))
             })
         }
         dock.removeAllViews()
         for (app in Apps.dock) {
-            dock.addView(icone(app, dp(44), comRotulo = false), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            dock.addView(icone(app, iconeDock, comRotulo = false), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         }
     }
 

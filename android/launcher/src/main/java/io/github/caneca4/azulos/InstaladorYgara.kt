@@ -33,7 +33,12 @@ object InstaladorYgara {
         Handler(Looper.getMainLooper()).post { aoMudar?.invoke() }
     }
 
-    fun abi(): String = Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "x86_64" } ?: "arm64-v8a"
+    /** APKs do Ygara publicados na release, um por arquitetura. */
+    private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
+    /** Primeira arquitetura do celular (em ordem de preferência dele) que tem APK do Ygara.
+     *  Ex.: A32 (64 bits) -> arm64-v8a; Android 32 bits em ARM -> armeabi-v7a; emulador -> x86_64. */
+    fun abi(): String = Build.SUPPORTED_ABIS.firstOrNull { it in ABIS } ?: "armeabi-v7a"
 
     fun iniciar(ctx: Context) {
         val app = ctx.applicationContext

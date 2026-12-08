@@ -8,6 +8,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.UserManager
+import android.content.pm.PackageManager
+import android.view.inputmethod.InputMethodManager
 import android.util.Log
 
 /** Modo travado do Azul OS Mobile (Device Owner). */
@@ -89,9 +91,18 @@ object Politicas {
         ctx.packageManager.getPackageInfo(Apps.YGARA, 0); true
     } catch (e: Exception) { false }
 
+    /**
+     * Android 9+ usa o Lock Task Mode com Home, notificações e menu de desligar liberados
+     * (setLockTaskFeatures). No Android 8.x essa função não existe e o Lock Task desliga a barra de
+     * notificações e o botão Home; por isso lá o modo travado esconde (setApplicationHidden) todo app
+     * com ícone que não está na lista de permitidos, inclusive as Configurações do Android.
+     */
+    val lockTaskCompleto get() = Build.VERSION.SDK_INT >= 28
+
     /** Entra no modo travado (sem aviso de "app fixado": o pacote está na lista do Device Owner). */
     fun entrarNoModoTravado(act: Activity) {
         if (!ehDono(act) || !travado(act)) return
+        if (!lockTaskCompleto) { ocultarNaoPermitidos(act); return }
         if (!dpm(act).isLockTaskPermitted(act.packageName)) return
         val am = act.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
         if (am.lockTaskModeState == android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
@@ -101,7 +112,48 @@ object Politicas {
 
     fun sairDoModoTravado(act: Activity) {
         definirTravado(act, false)
-        tente("stopLockTask") { act.stopLockTask() }
+        if (lockTaskCompleto) tente("stopLockTask") { act.stopLockTask() } else mostrarOcultos(act)
+    }
+
+    /** Pacotes que nunca podem ser escondidos: apps permitidos, telas iniciais, teclados e serviços. */
+    private fun protegidos(ctx: Context): Set<String> {
+        val pm = ctx.packageManager
+        val s = Apps.pacotesPermitidos(ctx).toMutableSet()
+        @Suppress("DEPRECATION")
+        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL)
+            .forEach { s.add(it.activityInfo.packageName) }
+        val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.inputMethodList.forEach { s.add(it.packageName) }
+        s.addAll(listOf("android", "com.android.systemui", "com.android.phone", "com.google.android.gms",
+            "com.google.android.gsf", "com.android.packageinstaller", "com.google.android.packageinstaller",
+            "com.android.providers.downloads", "com.android.providers.downloads.ui", "com.android.emergency",
+            "com.samsung.android.emergency", "com.android.stk", "com.samsung.android.app.telephonyui"))
+        return s
+    }
+
+    /** Android 8.x: esconde os apps com ícone que não são permitidos e guarda a lista para desfazer. */
+    private fun ocultarNaoPermitidos(ctx: Context) {
+        val d = dpm(ctx); val a = admin(ctx)
+        val pm = ctx.packageManager
+        val nunca = protegidos(ctx)
+        @Suppress("DEPRECATION")
+        val comIcone = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName }.toSet()
+        val ocultos = prefs(ctx).getStringSet("ocultos", emptySet())!!.toMutableSet()
+        for (p in comIcone - nunca) {
+            tente("ocultar $p") { if (d.setApplicationHidden(a, p, true)) ocultos.add(p) }
+        }
+        prefs(ctx).edit().putStringSet("ocultos", ocultos).apply()
+    }
+
+    /** Mostra de novo o que o modo travado do Android 8.x escondeu. */
+    private fun mostrarOcultos(ctx: Context) {
+        if (!ehDono(ctx)) return
+        val d = dpm(ctx); val a = admin(ctx)
+        prefs(ctx).getStringSet("ocultos", emptySet())!!.forEach { p ->
+            tente("mostrar $p") { d.setApplicationHidden(a, p, false) }
+        }
+        prefs(ctx).edit().remove("ocultos").apply()
     }
 
     /** Desfaz tudo e devolve o celular ao normal (tira o Azul OS de Device Owner). */
@@ -110,6 +162,7 @@ object Politicas {
         val a = admin(act)
         tente("stopLockTask") { act.stopLockTask() }
         if (!ehDono(act)) return
+        mostrarOcultos(act)
         tente("restrições") { RESTRICOES.forEach { d.clearUserRestriction(a, it) } }
         tente("mostrar navegadores") {
             (Apps.NAVEGADORES_CONHECIDOS + listOf("com.android.chrome")).forEach { d.setApplicationHidden(a, it, false) }

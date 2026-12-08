@@ -1,6 +1,7 @@
 # Azul OS Mobile
 
-Versão do Azul OS para celulares Android 13/14 (feita para o Samsung Galaxy A32). Não mexe no ISO de PC.
+Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.: Samsung Galaxy A32) e de
+32 bits (`armeabi-v7a`). Não mexe no ISO de PC.
 
 | Parte | Pasta | Pacote |
 |---|---|---|
@@ -16,7 +17,10 @@ Versão do Azul OS para celulares Android 13/14 (feita para o Samsung Galaxy A32
   superior esquerdo; papel de parede Aurora e ícones Azul-2010 gerados a partir de
   `branding/tools/gerar-icones.py`; grade de apps permitidos e dock (Ygara, Telefone, Mensagens, Câmera,
   Galeria, Calculadora, Configurações).
-- **Modo travado** (Device Owner): Lock Task Mode só com os apps permitidos; bloqueia instalar de fontes
+- **Modo travado** (Device Owner): no Android 9+, Lock Task Mode só com os apps permitidos (Home,
+  notificações e menu de desligar liberados por `setLockTaskFeatures`). No Android 8.x, que não tem
+  `setLockTaskFeatures` (lá o Lock Task desliga Home e notificações), esconde com `setApplicationHidden` todo app
+  com ícone fora da lista, inclusive as Configurações do Android, e mostra de novo ao sair do modo travado; bloqueia instalar de fontes
   desconhecidas, restaurar de fábrica pelo menu, modo de segurança e novos usuários; esconde todo outro
   navegador (Chrome, Samsung Internet, Firefox, Edge, Opera...) com `setApplicationHidden`, inclusive os
   instalados depois; define o Azul OS como tela inicial e o Ygara como navegador padrão.
@@ -27,7 +31,12 @@ Versão do Azul OS para celulares Android 13/14 (feita para o Samsung Galaxy A32
   voltar/avançar azuis de vidro, tema prata; página inicial https://caneca4.github.io/gov.cs/; bloqueia os
   mesmos sites e arquivos da `branding/ygara/policies.json` do PC, mais APKs e páginas de outros navegadores
   para Android; `about:config` desligado.
-- **Instalação por QR Code**: o celular baixa o launcher do GitHub Releases (`mobile-v1.0`), confere o
+  Um APK por arquitetura (`ygara-arm64-v8a`, `ygara-armeabi-v7a`, `ygara-x86_64`); o launcher baixa o da
+  arquitetura do celular. GeckoView 161: tem bibliotecas `armeabi-v7a` e minSdk 26 (Android 8.0+).
+- **Leve em aparelho fraco**: Ygara limita a 4 abas em celulares com até ~3 GB de RAM (12 nos demais) e deixa as
+  abas de fundo paradas; papel de parede em JPEG 720x1600 (4,6 MB na memória em vez de 10 MB); grade e dock do
+  launcher se ajustam a telas de 360x640 dp (1080x1920 a 480 dpi).
+- **Instalação por QR Code**: o celular baixa o launcher do GitHub Releases (`mobile-v1.1`), confere o
   SHA-256, vira Device Owner e o launcher baixa e instala o Ygara sozinho (só se tiver a mesma assinatura).
 
 ## Chave de assinatura (secret do repositório)
@@ -62,19 +71,21 @@ QR Code novos assinados com a sua chave.
 ## Build e testes (GitHub Actions: `.github/workflows/android.yml`)
 
 Roda só quando muda algo em `android/`. Compila os APKs release assinados, gera o JSON e o PNG do QR Code,
-sobe um emulador Android 13, instala os APKs, provisiona com `adb shell dpm set-device-owner` e tira prints
+sobe dois emuladores, Android 13 (API 33) e Android 8.1 (API 27, x86_64, tela 1080x1920 a 480 dpi, 3 GB de
+RAM; não existe imagem `armeabi-v7a` para API 27), instala os APKs, provisiona com `adb shell dpm set-device-owner` e tira prints
 (tela inicial, Ygara no gov.cs, Configurações bloqueadas, site bloqueado). Na branch `main`, publica tudo na
-release `mobile-v1.0`.
+release `mobile-v1.1`.
 
-Assets: `python3 android/tools/gerar-assets.py` (precisa de `rsvg-convert`) regenera ícones, papel de
+Assets: `python3 android/tools/gerar-assets.py` (precisa de `rsvg-convert` e Pillow) regenera ícones, papel de
 parede, logos e `ygara/src/main/assets/policies.json`.
 
-## Instalar no Samsung A32
+## Instalar no celular
 
 1. Faça backup. O celular precisa estar **restaurado de fábrica** e sem conta Google/Samsung.
-2. Na primeira tela ("Bem-vindo"), **toque 6 vezes** no mesmo ponto vazio da tela. Abre o leitor de QR Code
-   (se pedir, conecte ao Wi-Fi antes).
-3. Leia o QR Code `azul-os-mobile-qr.png` da release `mobile-v1.0`.
+2. Na primeira tela ("Bem-vindo"), **toque 6 vezes** no mesmo ponto vazio da tela. No Android 9+ abre o leitor de
+   QR Code (se pedir, conecte ao Wi-Fi antes). No Android 8.x o celular pede o Wi-Fi, baixa um leitor de QR Code
+   e só então abre a câmera.
+3. Leia o QR Code `azul-os-mobile-qr.png` da release `mobile-v1.1`.
 4. Aceite os avisos ("Este dispositivo pertence à sua organização"). O celular baixa o Azul OS e termina a
    configuração.
 5. Na tela inicial do Azul OS, aguarde "Baixando/Instalando o Ygara…" (precisa de internet).

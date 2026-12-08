@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 
-VERSAO = "1.0"
+VERSAO = "1.1"
 ENDERECO = f"https://github.com/caneca4/Azul-OS/releases/download/mobile-v{VERSAO}/azul-os-launcher.apk"
 
 

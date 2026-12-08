@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSAO: "1.0"
+  VERSAO: "1.1"
 
 jobs:
   build:
@@ -79,7 +79,7 @@ jobs:
         run: |
           mkdir -p saida
           cp android/launcher/build/outputs/apk/release/launcher-release.apk saida/azul-os-launcher.apk
-          for a in arm64-v8a x86_64; do cp android/ygara/build/outputs/apk/release/ygara-$a-release.apk saida/ygara-$a.apk; done
+          for a in arm64-v8a armeabi-v7a x86_64; do cp android/ygara/build/outputs/apk/release/ygara-$a-release.apk saida/ygara-$a.apk; done
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           for f in saida/*.apk; do echo "== $f"; "$BT/apksigner" verify --print-certs "$f" | head -3; done
           python3 android/tools/gerar-qr.py saida/azul-os-launcher.apk saida
@@ -92,10 +92,29 @@ jobs:
           path: saida/
 
   teste:
-    name: Emulador Android 13 (provisionamento via adb + prints)
+    name: Emulador ${{ matrix.nome }} (provisionamento via adb + prints)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Android 13, tela 1080x2340 (como o A32)
+          - nome: Android 13 (API 33)
+            api: 33
+            target: google_apis
+            profile: pixel_5
+            ram: 4096M
+            densidade: ""
+          # Android 8.1: não há imagem armeabi-v7a para API 27 (só x86/x86_64/arm64) e o GeckoView
+          # não tem bibliotecas x86 de 32 bits; roda em x86_64 com tela 1080x1920 a 480 dpi e 3 GB de RAM
+          - nome: Android 8.1 (API 27)
+            api: 27
+            target: default
+            profile: pixel
+            ram: 3072M
+            densidade: "480"
     steps:
       - uses: actions/checkout@v4
 
@@ -113,30 +132,30 @@ jobs:
       - name: Emulador e teste
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
-          target: google_apis
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
           arch: x86_64
-          profile: pixel_5
-          ram-size: 4096M
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram }}
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash android/teste/emulador.sh
+          script: PRINTS=prints/api${{ matrix.api }} DENSIDADE=${{ matrix.densidade }} bash android/teste/emulador.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: prints-mobile
+          name: prints-mobile-api${{ matrix.api }}
           path: prints/
 
-      - name: Prints também na branch android-prints (para ver sem baixar artefato)
+      - name: Prints também na branch android-prints-api${{ matrix.api }} (para ver sem baixar artefato)
         if: always()
         run: |
           cd prints || exit 0
-          git init -q -b android-prints
+          git init -q -b android-prints-api${{ matrix.api }}
           git add -A
           git -c user.name="Azul OS CI" -c user.email="ci@azul-os.invalid" commit -q -m "Prints do teste ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-prints
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-prints-api${{ matrix.api }}
 
   release:
     name: Publicar release mobile-v1.0
@@ -153,11 +172,16 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: prints-mobile
+          pattern: prints-mobile-*
+          merge-multiple: true
           path: prints
 
       - name: Prints com nome de release
-        run: for f in prints/*.png; do cp "$f" "saida/print-$(basename "$f")"; done
+        run: |
+          for d in prints/api*; do
+            for f in "$d"/*.png; do cp "$f" "saida/print-$(basename "$d")-$(basename "$f")"; done
+          done
+          ls saida
 
       - uses: softprops/action-gh-release@v2
         with:

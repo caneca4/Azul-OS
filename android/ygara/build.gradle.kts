@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
 }
 
-val versao = "1.0"
+val versao = "1.1"
 // Versão do GeckoView: o workflow passa a mais recente (-PgeckoviewVersion=...)
 val geckoview = (findProperty("geckoviewVersion") as String?) ?: "161.0.20261130185826"
 
@@ -17,16 +17,17 @@ android {
         applicationId = "io.github.caneca4.ygara"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = versao
     }
 
-    // Um APK por arquitetura: arm64-v8a (Samsung A32) e x86_64 (emulador do teste)
+    // Um APK por arquitetura: arm64-v8a (celulares 64 bits, ex.: A32), armeabi-v7a (Android 32 bits)
+    // e x86_64 (emuladores do teste)
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "x86_64")
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = false
         }
     }

@@ -2,7 +2,7 @@
 # Teste no emulador Android 13: instala os APKs, provisiona via adb (dpm set-device-owner)
 # e tira os prints pedidos. Roda dentro do android-emulator-runner (GitHub Actions).
 set -x
-S=prints
+S=${PRINTS:-prints}
 mkdir -p $S
 L=io.github.caneca4.azulos
 Y=io.github.caneca4.ygara
@@ -38,6 +38,15 @@ adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 
+# tela 1080x1920 a 480 dpi no teste do Android 8.1
+if [ -n "$DENSIDADE" ]; then
+	adb shell wm size 1080x1920
+	adb shell wm density "$DENSIDADE"
+	sleep 3
+fi
+adb shell getprop ro.build.version.release
+adb shell wm size; adb shell wm density
+
 adb install -r saida/azul-os-launcher.apk
 adb install -r saida/ygara-x86_64.apk
 
@@ -59,6 +68,8 @@ adb shell dumpsys activity activities | grep -i -m2 "lockTaskModeState\|mLockTas
 echo "== navegadores visíveis (Chrome deve estar escondido)"
 adb shell pm list packages | grep -i -E "chrome|browser|firefox" || echo "(nenhum outro navegador visível)"
 adb shell pm list packages -u | grep -i -E "chrome|browser" || true
+echo "== Configurações do Android visíveis? (no Android 8.x o modo travado as esconde)"
+adb shell pm list packages | grep -x "package:com.android.settings" || echo "(com.android.settings escondido)"
 
 echo "== Ygara"
 tocar "Ygara"

@@ -53,7 +53,13 @@ class MainActivity : Activity() {
     companion object {
         const val INICIO = "https://caneca4.github.io/gov.cs/"
         const val BUSCA = "https://duckduckgo.com/?q="
-        const val MAX_ABAS = 12
+    }
+
+    /** Limite de abas: 12, ou 4 em celulares com até ~3 GB de RAM (cada aba do Gecko pesa na memória). */
+    private val maxAbas by lazy {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        if (am.isLowRamDevice || mi.totalMem < 3_300_000_000L) 4 else 12
     }
 
     inner class Aba(val sessao: GeckoSession) {
@@ -190,7 +196,7 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ abas
     private fun novaAba(url: String) {
-        if (abas.size >= MAX_ABAS) {
+        if (abas.size >= maxAbas) {
             Toast.makeText(this, "Feche uma aba para abrir outra.", Toast.LENGTH_SHORT).show()
             return
         }
@@ -206,8 +212,11 @@ class MainActivity : Activity() {
     private fun selecionar(aba: Aba) {
         if (atual === aba) return
         geckoView.releaseSession()
+        // aba em segundo plano fica parada (sem desenhar nem rodar animações da página)
+        atual?.sessao?.setActive(false)
         atual = aba
         geckoView.setSession(aba.sessao)
+        aba.sessao.setActive(true)
         atualizar()
     }
 

@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
 }
 
-val versao = "1.0"
+val versao = "1.1"
 // Endereço fixo de onde o launcher baixa o Ygara depois de virar Device Owner
 val enderecoRelease = "https://github.com/caneca4/Azul-OS/releases/download/mobile-v$versao/"
 
@@ -17,7 +17,7 @@ android {
         applicationId = "io.github.caneca4.azulos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = versao
         buildConfigField("String", "ENDERECO_RELEASE", "\"$enderecoRelease\"")
     }
