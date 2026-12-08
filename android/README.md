@@ -1,0 +1,84 @@
+# Azul OS Mobile
+
+Versão do Azul OS para celulares Android 13/14 (feita para o Samsung Galaxy A32). Não mexe no ISO de PC.
+
+| Parte | Pasta | Pacote |
+|---|---|---|
+| Launcher "Azul OS" + modo travado (Device Owner) | `launcher/` | `io.github.caneca4.azulos` |
+| Navegador Ygara (GeckoView) | `ygara/` | `io.github.caneca4.ygara` |
+| Ícones, papel de parede, logo e lista de bloqueio | `tools/gerar-assets.py` | — |
+| JSON e QR Code de provisionamento | `tools/gerar-qr.py` | — |
+| Teste no emulador | `teste/emulador.sh` | — |
+
+## O que faz
+
+- **Launcher**: visual 2010 (prata, vidro, azul `#0A77FB`), sem animações; logo do Azul OS só no canto
+  superior esquerdo; papel de parede Aurora e ícones Azul-2010 gerados a partir de
+  `branding/tools/gerar-icones.py`; grade de apps permitidos e dock (Ygara, Telefone, Mensagens, Câmera,
+  Galeria, Calculadora, Configurações).
+- **Modo travado** (Device Owner): Lock Task Mode só com os apps permitidos; bloqueia instalar de fontes
+  desconhecidas, restaurar de fábrica pelo menu, modo de segurança e novos usuários; esconde todo outro
+  navegador (Chrome, Samsung Internet, Firefox, Edge, Opera...) com `setApplicationHidden`, inclusive os
+  instalados depois; define o Azul OS como tela inicial e o Ygara como navegador padrão.
+  O ícone **Configurações** pede a **senha de administrador** (padrão de fábrica: a definida em
+  `Senha.kt`), que abre o menu: abrir as Configurações do Android (sai do modo travado), voltar ao modo
+  travado, trocar a senha e remover o Azul OS do celular.
+- **Ygara**: app próprio com GeckoView (não é fork do Fenix); abas, barra de endereço branca com foco azul,
+  voltar/avançar azuis de vidro, tema prata; página inicial https://caneca4.github.io/gov.cs/; bloqueia os
+  mesmos sites e arquivos da `branding/ygara/policies.json` do PC, mais APKs e páginas de outros navegadores
+  para Android; `about:config` desligado.
+- **Instalação por QR Code**: o celular baixa o launcher do GitHub Releases (`mobile-v1.0`), confere o
+  SHA-256, vira Device Owner e o launcher baixa e instala o Ygara sozinho (só se tiver a mesma assinatura).
+
+## Chave de assinatura (secret do repositório)
+
+Sem a chave, o workflow assina com uma chave **temporária** a cada build: funciona, mas um celular
+instalado com ela não aceita atualizações assinadas por outra chave (precisaria restaurar e ler o QR de novo).
+Crie a chave uma vez, no Mac (não precisa de Java):
+
+```bash
+openssl req -x509 -newkey rsa:4096 -nodes -days 10000 -subj "/CN=Azul OS Mobile" -keyout azul.key -out azul.crt
+```
+
+```bash
+openssl pkcs12 -export -inkey azul.key -in azul.crt -name azul -out azul-android.p12
+```
+
+O segundo comando pede uma senha: invente uma forte e guarde. Depois copie o arquivo em base64:
+
+```bash
+base64 -i azul-android.p12 | pbcopy
+```
+
+No GitHub: **Settings → Secrets and variables → Actions → New repository secret**, crie dois secrets:
+
+- `AZUL_ANDROID_KEYSTORE`: cole o texto copiado (base64 do `.p12`)
+- `AZUL_ANDROID_KEYSTORE_SENHA`: a senha escolhida
+
+Guarde `azul-android.p12` e a senha num lugar seguro (sem eles não dá para publicar atualizações) e apague
+`azul.key`. Depois rode o workflow de novo (Actions → Azul OS Mobile → Run workflow): ele gera APKs e um
+QR Code novos assinados com a sua chave.
+
+## Build e testes (GitHub Actions: `.github/workflows/android.yml`)
+
+Roda só quando muda algo em `android/`. Compila os APKs release assinados, gera o JSON e o PNG do QR Code,
+sobe um emulador Android 13, instala os APKs, provisiona com `adb shell dpm set-device-owner` e tira prints
+(tela inicial, Ygara no gov.cs, Configurações bloqueadas, site bloqueado). Na branch `main`, publica tudo na
+release `mobile-v1.0`.
+
+Assets: `python3 android/tools/gerar-assets.py` (precisa de `rsvg-convert`) regenera ícones, papel de
+parede, logos e `ygara/src/main/assets/policies.json`.
+
+## Instalar no Samsung A32
+
+1. Faça backup. O celular precisa estar **restaurado de fábrica** e sem conta Google/Samsung.
+2. Na primeira tela ("Bem-vindo"), **toque 6 vezes** no mesmo ponto vazio da tela. Abre o leitor de QR Code
+   (se pedir, conecte ao Wi-Fi antes).
+3. Leia o QR Code `azul-os-mobile-qr.png` da release `mobile-v1.0`.
+4. Aceite os avisos ("Este dispositivo pertence à sua organização"). O celular baixa o Azul OS e termina a
+   configuração.
+5. Na tela inicial do Azul OS, aguarde "Baixando/Instalando o Ygara…" (precisa de internet).
+6. Toque em **Configurações**, entre com a senha padrão e troque a senha de administrador.
+
+Para tirar o Azul OS: Configurações → senha → **Remover o Azul OS deste celular**; depois é possível
+desinstalar os apps ou restaurar o celular normalmente.
