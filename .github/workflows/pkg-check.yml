@@ -7,8 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "== gecko"; curl -s https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml | grep -E "<latest>|<release>"; curl -s https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml | grep -o "<version>[^<]*" | tail -4
-          echo "== agp"; curl -sL https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml | grep -o "<version>[^<]*" | grep -v "alpha\|beta\|rc\|dev" | tail -4
-          echo "== sdk"; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; ls $ANDROID_HOME/system-images 2>/dev/null; java -version 2>&1 | head -1
-          echo "== pom"; V=$(curl -s https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml | grep -o "<release>[^<]*" | cut -d'>' -f2); curl -s https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/$V/geckoview-$V.module | grep -E "minCompileSdk|minAndroidGradle|kotlin|\"version\"" | head -20
-          curl -s -o g.aar https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/$V/geckoview-$V.aar; ls -la g.aar; unzip -p g.aar META-INF/com/android/build/gradle/aar-metadata.properties; unzip -p g.aar AndroidManifest.xml | head -5; unzip -l g.aar | grep "jni/" | head
+          V=161.0.20261130185826
+          curl -s -o g.aar https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/$V/geckoview-$V.aar
+          echo "== jni"; unzip -l g.aar | grep "jni/" | awk '{print $1, $4}' | grep -E "libxul|libmozglue|libnss3" 
+          echo "== minsdk"; unzip -p g.aar AndroidManifest.xml | grep -i "minSdk\|targetSdk"
+          echo "== aarmeta"; unzip -p g.aar META-INF/com/android/build/gradle/aar-metadata.properties
+          echo "== imagens 27"; yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep "system-images;android-27;" | awk '{print $1}' | sort -u
+          echo "== imagens 26"; yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep "system-images;android-26;" | awk '{print $1}' | sort -u
+          echo "== fim"
