@@ -73,11 +73,12 @@ def arquivos():
 # ------------------------------------------------------------------ Navegador (globo)
 @icone("ygara", "firefox-esr", "firefox", "web-browser", "internet-web-browser", "azul-navegador")
 def navegador():
-    """Ygara: globo reto (oceano, continentes, meridianos e paralelos) ."""
+    """Ygara: globo reto (oceano, continentes, meridianos e paralelos) com uma canoa amarela na frente."""
     d = (rad("mar", 50, 42, 76, (0, "#9EDBFF", None), (0.5, "#2C8EEA", None), (1, "#0A3A88", None))
          + lin("terra", (0, "#A6E383", None), (1, "#3C962C", None))
          + rad("borda", 64, 64, 52, (0.80, "#000", 0), (1, "#001A40", 0.5))
          + BRILHO
+         + lin("canoa", (0, "#FFE36B", None), (0.55, "#FECE01", None), (1, "#D99A00", None))
          + '<clipPath id="globo"><circle cx="64" cy="64" r="52"/></clipPath>')
     grade = ('<g fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="1.6">'
              '<ellipse cx="64" cy="64" rx="18" ry="52"/>'
@@ -101,6 +102,15 @@ def navegador():
          '<circle cx="64" cy="64" r="52" fill="url(#borda)"/>'
          '<ellipse cx="64" cy="38" rx="38" ry="24" fill="url(#brilho)" opacity=".75"/>'
          '<circle cx="64" cy="64" r="51.5" fill="none" stroke="#0A2F6E" stroke-opacity=".7" stroke-width="1.5"/>'
+         # canoa (ygara, em tupi) navegando na frente do globo
+         '<g transform="rotate(-8 64 96)">'
+         '<path d="M6,84 Q14,94 26,97 Q64,104 102,97 Q114,94 122,84 '
+         'Q116,104 98,109 Q64,116 30,109 Q12,104 6,84 Z" '
+         'fill="url(#canoa)" stroke="#8A5A00" stroke-width="1.6" stroke-linejoin="round"/>'
+         '<path d="M12,90 Q20,97 30,99.5 Q64,106 98,99.5 Q108,97 116,90" fill="none" stroke="#FFF6C8" '
+         'stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>'
+         '<path d="M28,106 Q64,113 100,106" fill="none" stroke="#A86E00" stroke-opacity=".55" stroke-width="1.5"/>'
+         '</g>'
          '</g>')
     return svg(c, d)
 
