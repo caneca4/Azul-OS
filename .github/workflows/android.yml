@@ -129,6 +129,15 @@ jobs:
           name: prints-mobile
           path: prints/
 
+      - name: Prints também na branch android-prints (para ver sem baixar artefato)
+        if: always()
+        run: |
+          cd prints || exit 0
+          git init -q -b android-prints
+          git add -A
+          git -c user.name="Azul OS CI" -c user.email="ci@azul-os.invalid" commit -q -m "Prints do teste ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-prints
+
   release:
     name: Publicar release mobile-v1.0
     needs: [build, teste]

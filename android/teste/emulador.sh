@@ -45,9 +45,15 @@ echo "== provisionamento"
 adb shell dpm set-device-owner $L/.AdminReceiver
 adb shell dumpsys device_policy | grep -i -A2 "Device Owner" | head -6
 
+# o Device Owner aplica as políticas (tela inicial padrão, modo travado) logo depois
+sleep 8
+adb shell am start -n $L/.MainActivity
+sleep 6
+
 echo "== tela inicial"
+adb shell input keyevent KEYCODE_HOME
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
-print 1-tela-inicial 10
+print 1-tela-inicial 8
 atividade
 adb shell dumpsys activity activities | grep -i -m2 "lockTaskModeState\|mLockTaskModeState"
 echo "== navegadores visíveis (Chrome deve estar escondido)"
