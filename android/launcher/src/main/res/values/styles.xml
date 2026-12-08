@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sem animações: nada de transição entre telas nem pré-visualização -->
+    <style name="Azul" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:statusBarColor">#FFD4D4D4</item>
+        <item name="android:navigationBarColor">#FF1C2B44</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="AzulDialogo" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

@@ -1,0 +1,78 @@
+#!/bin/bash
+# Teste no emulador Android 13: instala os APKs, provisiona via adb (dpm set-device-owner)
+# e tira os prints pedidos. Roda dentro do android-emulator-runner (GitHub Actions).
+set -x
+S=prints
+mkdir -p $S
+L=io.github.caneca4.azulos
+Y=io.github.caneca4.ygara
+
+print() { sleep "${2:-3}"; adb exec-out screencap -p > "$S/$1.png"; }
+atividade() { adb shell dumpsys activity activities | grep -m3 -E "mResumedActivity|topResumedActivity|ResumedActivity"; }
+# toca no elemento com a descrição (content-desc) dada, achado pelo uiautomator
+tocar() {
+	adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+	adb shell cat /sdcard/ui.xml > ui.xml
+	B=$(python3 - "$1" <<'PY'
+import re, sys
+xml = open("ui.xml", encoding="utf-8").read()
+for no in re.finditer(r'<node [^>]*>', xml):
+    n = no.group(0)
+    if f'content-desc="{sys.argv[1]}"' in n:
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+)
+	echo "tocar '$1' em: $B"
+	[ -n "$B" ] && adb shell input tap $B
+}
+
+adb wait-for-device
+adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell settings put system screen_off_timeout 1800000
+adb shell svc power stayon true
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+
+adb install -r saida/azul-os-launcher.apk
+adb install -r saida/ygara-x86_64.apk
+
+echo "== provisionamento"
+adb shell dpm set-device-owner $L/.AdminReceiver
+adb shell dumpsys device_policy | grep -i -A2 "Device Owner" | head -6
+
+echo "== tela inicial"
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
+print 1-tela-inicial 10
+atividade
+adb shell dumpsys activity activities | grep -i -m2 "lockTaskModeState\|mLockTaskModeState"
+echo "== navegadores visíveis (Chrome deve estar escondido)"
+adb shell pm list packages | grep -i -E "chrome|browser|firefox" || echo "(nenhum outro navegador visível)"
+adb shell pm list packages -u | grep -i -E "chrome|browser" || true
+
+echo "== Ygara"
+tocar "Ygara"
+print 2-ygara-gov-cs 45
+atividade
+
+echo "== Configurações bloqueadas"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+adb shell am start -a android.settings.SETTINGS
+print 3a-sistema-nao-abre-configuracoes 4
+atividade
+tocar "Configurações"
+print 3-configuracoes-bloqueadas 3
+atividade
+adb shell input keyevent KEYCODE_BACK
+
+echo "== site de outro navegador bloqueado no Ygara"
+adb shell am start -a android.intent.action.VIEW -d https://www.google.com/chrome/
+print 4-ygara-bloqueio 15
+atividade
+adb logcat -d -s AzulOS:* GeckoSession:E | tail -40
+ls -la $S
