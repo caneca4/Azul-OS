@@ -121,7 +121,11 @@ object Politicas {
         val s = Apps.pacotesPermitidos(ctx).toMutableSet()
         @Suppress("DEPRECATION")
         pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL)
-            .forEach { s.add(it.activityInfo.packageName) }
+            .map { it.activityInfo.packageName }
+            // As Configurações do Android têm uma tela inicial reserva (FallbackHome) usada só durante o
+            // boot; elas continuam escondidas no modo travado (é o que bloqueia as Configurações no 8.x).
+            .filter { it != "com.android.settings" }
+            .forEach { s.add(it) }
         val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.inputMethodList.forEach { s.add(it.packageName) }
         s.addAll(listOf("android", "com.android.systemui", "com.android.phone", "com.google.android.gms",

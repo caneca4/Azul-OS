@@ -182,6 +182,10 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(raiz)
 
+        // a página fica com o foco ao abrir (sem teclado em cima da página inicial)
+        geckoView.isFocusableInTouchMode = true
+        geckoView.requestFocus()
+
         val pedido = enderecoDoIntent(intent)
         novaAba(pedido ?: INICIO)
     }
