@@ -77,6 +77,8 @@ class MainActivity : Activity() {
     private lateinit var avancar: BotaoRedondo
     private lateinit var recarregar: BotaoRedondo
     private lateinit var progresso: BarraProgresso
+    private lateinit var aviso: View
+    private lateinit var avisoEndereco: TextView
 
     private val runtime get() = (application as YgaraApp).runtime
     private fun dp(v: Number) = Visual.dp(this, v)
@@ -167,7 +169,11 @@ class MainActivity : Activity() {
         raiz.addView(progresso, LinearLayout.LayoutParams(MATCH_PARENT, dp(3)))
 
         geckoView = GeckoView(this)
-        raiz.addView(geckoView, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        aviso = avisoBloqueio()
+        raiz.addView(android.widget.FrameLayout(this).apply {
+            addView(geckoView, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(aviso, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(raiz)
 
         val pedido = enderecoDoIntent(intent)
@@ -247,7 +253,9 @@ class MainActivity : Activity() {
         voltar.isEnabled = a?.podeVoltar == true
         avancar.isEnabled = a?.podeAvancar == true
         recarregar.glifoAtual = if (a?.carregando == true) BotaoRedondo.Glifo.PARAR else BotaoRedondo.Glifo.RECARREGAR
-        progresso.valor = if (a?.carregando == true) a.progresso else 100
+        progresso.valor = if (a?.carregando == true && a.bloqueada == null) a.progresso else 100
+        aviso.visibility = if (a?.bloqueada != null) View.VISIBLE else View.GONE
+        avisoEndereco.text = a?.bloqueada ?: ""
         mostrarEndereco()
         desenharAbas()
     }
@@ -288,30 +296,69 @@ class MainActivity : Activity() {
     }
 
     // ------------------------------------------------------------------ Gecko
-    private fun paginaBloqueada(url: String): String {
-        val seguro = TextUtils.htmlEncode(url)
-        return """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Página bloqueada</title>
-<style>
-body{margin:0;font-family:"Noto Sans",sans-serif;background:linear-gradient(#f4f4f4,#d9d9d9);color:#2b3138}
-.caixa{margin:48px 18px;padding:22px;border:1px solid #9a9a9a;border-radius:10px;
-background:linear-gradient(#fff,#ececec);box-shadow:0 2px 6px rgba(0,0,0,.25),inset 0 1px 0 #fff}
-h1{font-size:20px;margin:0 0 10px;color:#0A5FC8;text-shadow:0 1px 0 #fff}
-.faixa{height:4px;border-radius:2px;background:linear-gradient(90deg,#0A77FB 0 33%,#fff 33% 66%,#FECE01 66%);
-border:1px solid #b5b5b5;margin-bottom:16px}
-p{font-size:15px;line-height:1.45}code{word-break:break-all;color:#555}
-a{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:16px;color:#fff;text-decoration:none;
-background:linear-gradient(#6fb2ff,#0A77FB 55%,#0656c4);border:1px solid #04449a;text-shadow:0 -1px 0 #04449a}
-</style></head><body><div class="caixa"><div class="faixa"></div>
-<h1>O Ygara bloqueou esta página</h1>
-<p>Este endereço não é permitido no Azul OS (outros navegadores e arquivos de instalação são bloqueados).</p>
-<p><code>$seguro</code></p><a href="$INICIO">Ir para a página inicial</a></div></body></html>"""
+    /** Aviso de página bloqueada, desenhado pelo próprio Ygara (prata 2010, faixa da bandeira). */
+    private fun avisoBloqueio(): View {
+        val cartao = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(20), dp(22), dp(22))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFECECEC.toInt())).apply {
+                cornerRadius = dp(10).toFloat(); setStroke(dp(1), 0xFF9A9A9A.toInt())
+            }
+            elevation = dp(3).toFloat()
+        }
+        val faixa = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            listOf(Visual.AZUL, Color.WHITE, Visual.AMARELO).forEach { cor ->
+                addView(View(context).apply { setBackgroundColor(cor) }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+            }
+            background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), 0xFFB5B5B5.toInt()) }
+            setPadding(dp(1), dp(1), dp(1), dp(1))
+        }
+        cartao.addView(faixa, LinearLayout.LayoutParams(MATCH_PARENT, dp(6)).apply { bottomMargin = dp(16) })
+        cartao.addView(TextView(this).apply {
+            text = "O Ygara bloqueou esta página"
+            textSize = 20f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(0xFF0A5FC8.toInt()); setShadowLayer(1f, 0f, 1f, Color.WHITE)
+        })
+        cartao.addView(TextView(this).apply {
+            text = "Este endereço não é permitido no Azul OS: outros navegadores e arquivos de instalação são bloqueados."
+            textSize = 15f; setTextColor(0xFF2B3138.toInt()); setPadding(0, dp(10), 0, dp(8))
+        })
+        avisoEndereco = TextView(this).apply {
+            textSize = 13f; setTextColor(0xFF555555.toInt()); typeface = Typeface.MONOSPACE
+        }
+        cartao.addView(avisoEndereco)
+        cartao.addView(TextView(this).apply {
+            text = "Ir para a página inicial"
+            textSize = 15f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE); setShadowLayer(1f, 0f, -1f, 0xFF04449A.toInt())
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF6FB2FF.toInt(), Visual.AZUL, 0xFF0656C4.toInt())).apply {
+                cornerRadius = dp(18).toFloat(); setStroke(dp(1), 0xFF04449A.toInt())
+            }
+            isClickable = true
+            setOnClickListener { atual?.let { carregar(it, INICIO) } }
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(16) })
+        return android.widget.FrameLayout(this).apply {
+            isClickable = true
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFFF4F4F4.toInt(), 0xFFD9D9D9.toInt()))
+            addView(cartao, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                setMargins(dp(18), dp(40), dp(18), 0)
+            })
+            visibility = View.GONE
+        }
     }
 
     private fun bloquear(aba: Aba, url: String) {
         aba.bloqueada = url
         aba.titulo = "Página bloqueada"
-        aba.sessao.load(GeckoSession.Loader().data(paginaBloqueada(url), "text/html"))
         if (aba === atual) atualizar()
     }
 
@@ -349,7 +396,7 @@ background:linear-gradient(#6fb2ff,#0A77FB 55%,#0656c4);border:1px solid #04449a
                                           perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
                                           hasUserGesture: Boolean) {
                 val u = url ?: ""
-                if (!u.startsWith("data:")) { aba.url = u; aba.bloqueada = null }
+                if (u.startsWith("http")) { aba.url = u; aba.bloqueada = null }
                 if (aba === atual) atualizar()
             }
 
@@ -426,6 +473,7 @@ background:linear-gradient(#6fb2ff,#0A77FB 55%,#0656c4);border:1px solid #04449a
         val a = atual
         when {
             endereco.hasFocus() -> { endereco.clearFocus(); geckoView.requestFocus() }
+            a?.bloqueada != null -> { a.bloqueada = null; a.titulo = a.url; atualizar() }
             a?.podeVoltar == true -> a.sessao.goBack()
             abas.size > 1 && a != null -> fechar(a)
             else -> @Suppress("DEPRECATION") super.onBackPressed()

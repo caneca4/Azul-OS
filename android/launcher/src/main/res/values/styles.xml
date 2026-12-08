@@ -9,7 +9,7 @@
         <item name="android:navigationBarColor">#FF1C2B44</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
-    <style name="AzulDialogo" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
+    <style name="AzulDialogo" parent="@android:style/Theme.Holo.Light.Dialog">
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 </resources>
