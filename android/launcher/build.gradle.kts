@@ -8,7 +8,10 @@ val enderecoRelease = "https://github.com/caneca4/Azul-OS/releases/download/mobi
 
 android {
     namespace = "io.github.caneca4.azulos"
-    compileSdk = 36
+    // GeckoView 161 exige compilar com o Android SDK 37.2 (minSdk continua 26)
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "io.github.caneca4.azulos"

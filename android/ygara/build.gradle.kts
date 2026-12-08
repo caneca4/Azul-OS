@@ -8,7 +8,10 @@ val geckoview = (findProperty("geckoviewVersion") as String?) ?: "161.0.20261130
 
 android {
     namespace = "io.github.caneca4.ygara"
-    compileSdk = 36
+    // GeckoView 161 exige compilar com o Android SDK 37.2 (minSdk continua 26)
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "io.github.caneca4.ygara"
