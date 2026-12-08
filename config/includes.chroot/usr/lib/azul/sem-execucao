@@ -1,12 +1,9 @@
 #!/bin/sh
-# Azul OS: arquivos baixados ou criados pelo usuário não podem ser executados.
-# A pasta pessoal e as pastas temporárias ficam com noexec (sem execução), nosuid e nodev.
-for D in /home /var/tmp; do
-	[ -d "$D" ] || continue
-	mountpoint -q "$D" || mount --bind "$D" "$D"
-	mount -o remount,bind,nosuid,nodev,noexec "$D"
-done
-for D in /tmp /dev/shm; do
-	mountpoint -q "$D" && mount -o remount,nosuid,nodev,noexec "$D"
-done
+# Azul OS: programas baixados para a pasta pessoal não podem ser executados
+# (impede rodar outro navegador baixado da internet). A pasta pessoal fica com noexec, nosuid e nodev.
+# As pastas temporárias continuam normais: o apt/debconf precisa executar scripts em /tmp ao instalar programas.
+D=/home
+[ -d "$D" ] || exit 0
+mountpoint -q "$D" || mount --bind "$D" "$D"
+mount -o remount,bind,nosuid,nodev,noexec "$D"
 exit 0

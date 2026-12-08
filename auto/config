@@ -17,6 +17,6 @@ lb config noauto \
 	--iso-application "Azul OS" \
 	--iso-publisher "Projeto Azul OS - https://github.com/caneca4/Azul-OS" \
 	--iso-volume "AZUL_OS_1_0" \
-	--image-name "azul-os-1.1" \
-	--bootappend-live "boot=live components persistence noroot quiet splash locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo username=azul user-fullname=Azul hostname=azul-os" \
+	--image-name "azul-os-1.0" \
+	--bootappend-live "boot=live components persistence quiet splash locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo username=azul user-fullname=Azul hostname=azul-os" \
 	"${@}"

@@ -3,7 +3,7 @@
 set -e
 
 NOME="Azul OS"
-VERSAO="1.1"
+VERSAO="1.0"
 CODINOME="Céu"
 URL="https://github.com/caneca4/Azul-OS"
 
@@ -100,10 +100,11 @@ if [ -d /etc/calamares/branding/debian ]; then
 		"$B"
 	sed -i 's/^branding:.*/branding: azul/' /etc/calamares/settings.conf
 fi
-# ---------- Usuário sem senha e sem poder de administrador ----------
-# Live: o parâmetro de boot "noroot" desliga o sudo e o polkit do live-config.
-# Instalado: a conta fica fora do grupo sudo e o root fica travado (users.conf).
-# Exceção (só no live): instalar e ativar o modo persistente (49-azul-live.rules).
+# ---------- Usuário sem senha e administrador ----------
+# Live: o live-config põe o usuário no grupo sudo. Instalado: users.conf põe a conta no grupo sudo.
+# sudo e janelas de permissão sem senha para o grupo sudo (azul-sem-senha / 49-azul-sem-senha.rules).
+chmod 0440 /etc/sudoers.d/azul-sem-senha
+chmod 0644 /etc/polkit-1/rules.d/49-azul-sem-senha.rules
 chmod 0644 /etc/polkit-1/rules.d/49-azul-live.rules /usr/share/polkit-1/actions/org.azulos.policy
 chmod 0755 /usr/lib/azul/instalar /usr/lib/azul/criar-persistencia
 if [ -d /etc/calamares/modules ]; then
@@ -157,21 +158,21 @@ fi
 systemctl enable azul-sem-execucao.service
 
 # ---------- Terminal escondido ----------
-# Some do menu; só o root pode executar os emuladores de terminal.
+# Some do menu e do dock, mas continua funcionando (Ctrl+Alt+T abre o terminal).
 for D in xfce4-terminal xfce4-terminal-settings xfce4-terminal-emulator debian-xterm debian-uxterm \
 	xterm uxterm xfce4-settings-editor xfce4-run xfce4-appfinder; do
 	F=/usr/share/applications/$D.desktop
 	[ -f "$F" ] || continue
 	sed -i '/^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$F"
 done
+# Tira o bloqueio de builds anteriores, se existir
 for BIN in /usr/bin/xfce4-terminal /usr/bin/xterm /usr/bin/uxterm /usr/bin/koi8rxterm /usr/bin/lxterm; do
-	[ -e "$BIN" ] || continue
-	dpkg-statoverride --list "$BIN" >/dev/null || dpkg-statoverride --update --add root root 0750 "$BIN"
+	dpkg-statoverride --list "$BIN" >/dev/null 2>&1 && dpkg-statoverride --remove "$BIN" && chmod 0755 "$BIN" || true
 done
-# Atalhos de teclado do terminal e do "Executar um comando"
+# Sem "Executar um comando" (Alt+F2/Alt+F3) e sem bloqueio de tela; Ctrl+Alt+T continua
 K=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
 if [ -f "$K" ]; then
-	sed -i '/TerminalEmulator/d; /xfce4-terminal/d; /xfce4-appfinder/d; /xflock4/d' "$K"
+	sed -i '/xfce4-appfinder/d; /xflock4/d' "$K"
 fi
 
 # Atalho do instalador: no Debian 13 é calamares-install-debian.desktop (antes, install-debian.desktop)

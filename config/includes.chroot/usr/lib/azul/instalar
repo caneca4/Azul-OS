@@ -7,10 +7,7 @@ command -v calamares >/dev/null || { echo "Calamares não está instalado." >&2;
 # fstab deixado pelo live-build atrapalha o particionamento
 [ -f /etc/fstab ] && mv /etc/fstab /etc/fstab.orig.calamares
 export QT_AUTO_SCREEN_SCALE_FACTOR=1
-# O instalador precisa executar programas nas pastas temporárias (azul-sem-execucao as bloqueia)
-for D in /tmp /var/tmp /dev/shm; do mountpoint -q "$D" && mount -o remount,exec "$D"; done
 calamares
 STATUS=$?
-/usr/lib/azul/sem-execucao
 [ -f /etc/fstab.orig.calamares ] && mv /etc/fstab.orig.calamares /etc/fstab
 exit $STATUS

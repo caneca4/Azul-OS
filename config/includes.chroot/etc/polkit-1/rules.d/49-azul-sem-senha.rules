@@ -1,0 +1,6 @@
+// Azul OS: administradores (grupo sudo) não precisam digitar senha nas janelas de permissão
+polkit.addRule(function (action, subject) {
+    if (subject.isInGroup("sudo") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

@@ -1,0 +1,2 @@
+# Azul OS: administradores (grupo sudo) não precisam digitar senha
+%sudo ALL=(ALL:ALL) NOPASSWD: ALL
