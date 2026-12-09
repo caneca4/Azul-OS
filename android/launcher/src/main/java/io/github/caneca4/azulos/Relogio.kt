@@ -30,7 +30,6 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextClock
 import android.widget.TextView
-import android.widget.TimePicker
 import android.widget.Toast
 import java.util.Calendar
 import kotlin.math.cos
@@ -255,14 +254,23 @@ class RelogioActivity : Activity() {
     private fun novoAlarme(depois: () -> Unit) {
         pedirNotificacoes()
         val daquiAUmMinuto = Calendar.getInstance().apply { add(Calendar.MINUTE, 1) }
-        val relogio = TimePicker(this).apply {
-            setIs24HourView(true)
-            hour = daquiAUmMinuto.get(Calendar.HOUR_OF_DAY); minute = daquiAUmMinuto.get(Calendar.MINUTE)
+        // Roletas de hora e minuto (iguais às do temporizador): cabem em qualquer tela, do 8.1 ao 14
+        fun roleta(max: Int, inicial: Int, nome: String) = NumberPicker(this).apply {
+            minValue = 0; maxValue = max; value = inicial; setFormatter { "%02d".format(it) }
+            descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS; contentDescription = nome
+        }
+        val hora = roleta(23, daquiAUmMinuto.get(Calendar.HOUR_OF_DAY), "hora")
+        val minuto = roleta(59, daquiAUmMinuto.get(Calendar.MINUTE), "minuto")
+        val roletas = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            addView(hora)
+            addView(TextView(context).apply { text = ":"; textSize = 32f; setPadding(dp(12), 0, dp(12), 0) })
+            addView(minuto)
         }
         val diario = CheckBox(this).apply { text = "Repetir todo dia" }
         val caixa = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16), dp(8), dp(16), 0)
-            addView(relogio); addView(diario)
+            addView(roletas); addView(diario)
         }
         AlertDialog.Builder(this, AlertDialog.THEME_HOLO_LIGHT)
             .setIcon(R.drawable.ic_relogio)
@@ -270,7 +278,7 @@ class RelogioActivity : Activity() {
             .setView(caixa)
             .setPositiveButton("Salvar") { _, _ ->
                 val l = Despertador.lista(this)
-                val a = Despertador.Alarme(Despertador.novoId(this), relogio.hour, relogio.minute, true, diario.isChecked)
+                val a = Despertador.Alarme(Despertador.novoId(this), hora.value, minuto.value, true, diario.isChecked)
                 l.add(a); Despertador.salvar(this, l)
                 val falta = (a.proximo() - System.currentTimeMillis() + 59_999) / 60_000
                 Toast.makeText(this, "Alarme para daqui a ${if (falta >= 60) "${falta / 60} h ${falta % 60} min" else "$falta min"}.",
@@ -325,7 +333,8 @@ class RelogioActivity : Activity() {
         addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(voltas) },
             LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = dp(16) })
         redesenhar()
-        tique = { visor.text = Cronometro.texto(Cronometro.agora()) }
+        // só reescreve quando muda (parado, a tela fica quieta)
+        tique = { val t = Cronometro.texto(Cronometro.agora()); if (visor.text.toString() != t) visor.text = t }
     }
 
     // ------------------------------------------------------------ Temporizador

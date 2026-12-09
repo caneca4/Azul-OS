@@ -18,7 +18,8 @@ import re, sys
 xml = open("ui.xml", encoding="utf-8").read()
 for no in re.finditer(r'<node [^>]*>', xml):
     n = no.group(0)
-    if f'content-desc="{sys.argv[1]}"' in n or f'text="{sys.argv[1]}"' in n:
+    alvo = sys.argv[1].lower()  # o Android 8.x escreve os botões dos diálogos em maiúsculas
+    if f'content-desc="{alvo}"' in n.lower() or f'text="{alvo}"' in n.lower():
         x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
