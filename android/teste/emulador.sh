@@ -138,6 +138,20 @@ print 3-configuracoes-bloqueadas 3
 atividade
 adb shell input keyevent KEYCODE_BACK
 
+echo "== sem botão de apps recentes e sem tela de bloqueio"
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell input keyevent KEYCODE_APP_SWITCH
+print 10-sem-apps-recentes 3
+atividade
+adb shell input keyevent KEYCODE_POWER
+sleep 3
+adb shell input keyevent KEYCODE_POWER
+print 11-sem-tela-de-bloqueio 3
+adb shell dumpsys window | grep -i -m3 "mShowingLockscreen\|isStatusBarKeyguard\|mKeyguardShowing\|KeyguardController" || true
+adb shell dumpsys activity activities | grep -i -m3 "KeyguardShowing\|keyguardShowing" || true
+adb shell input keyevent KEYCODE_HOME
+
 echo "== site de outro navegador bloqueado no Ygara"
 adb shell am start -a android.intent.action.VIEW -d https://www.google.com/chrome/
 print 4-ygara-bloqueio 15

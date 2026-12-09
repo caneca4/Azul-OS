@@ -30,7 +30,9 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
   instala sozinho (primeiro o Ygara, depois o launcher). Também dá para forçar em Configurações → senha →
   **Procurar atualização agora**. Exige a chave de assinatura permanente (abaixo).
 - **Modo travado** (Device Owner): no Android 9+, Lock Task Mode só com os apps permitidos (Home,
-  notificações e menu de desligar liberados por `setLockTaskFeatures`). No Android 8.x, que não tem
+  notificações e menu de desligar liberados por `setLockTaskFeatures`; **sem** o botão de apps recentes e sem
+  tela de bloqueio). Fora do modo travado e no Android 8.x a tela de bloqueio também é desligada
+  (`setKeyguardDisabled`, vale enquanto o celular não tiver PIN/senha/padrão). No Android 8.x, que não tem
   `setLockTaskFeatures` (lá o Lock Task desliga Home e notificações), esconde com `setApplicationHidden` todo app
   com ícone fora da lista, inclusive as Configurações do Android, e mostra de novo ao sair do modo travado; bloqueia instalar de fontes
   desconhecidas, restaurar de fábrica pelo menu, modo de segurança e novos usuários; esconde todo outro

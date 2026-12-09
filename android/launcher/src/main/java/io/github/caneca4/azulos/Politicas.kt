@@ -56,18 +56,22 @@ object Politicas {
             }
             d.addPersistentPreferredActivity(a, f, ComponentName(Apps.YGARA, Apps.YGARA_ATIVIDADE))
         }
-        // Lista de apps do modo travado e o que fica na barra do sistema
+        // Lista de apps do modo travado e o que fica na barra do sistema: Home, notificações, relógio/bateria
+        // e menu de desligar. SEM o botão de apps recentes (janelas abertas) e SEM tela de bloqueio
+        // (sem LOCK_TASK_FEATURE_OVERVIEW e LOCK_TASK_FEATURE_KEYGUARD).
         tente("lock task") {
             d.setLockTaskPackages(a, Apps.pacotesPermitidos(ctx))
             if (Build.VERSION.SDK_INT >= 28) {
                 d.setLockTaskFeatures(a,
                     DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO or
                         DevicePolicyManager.LOCK_TASK_FEATURE_HOME or
-                        DevicePolicyManager.LOCK_TASK_FEATURE_OVERVIEW or
                         DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS or
-                        DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or
-                        DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD)
+                        DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS)
             }
+        }
+        // Sem tela de bloqueio também fora do modo travado (vale enquanto o celular não tiver PIN/senha/padrão)
+        tente("tela de bloqueio") {
+            if (!d.setKeyguardDisabled(a, true)) Log.w(TAG, "tela de bloqueio: o celular tem PIN/senha; não dá para tirar")
         }
         // Relógio: alarmes e temporizador avisam por notificação (Android 13+ pede permissão)
         if (Build.VERSION.SDK_INT >= 33) tente("notificações") {
@@ -178,6 +182,7 @@ object Politicas {
         }
         tente("preferências") { d.clearPackagePersistentPreferredActivities(a, act.packageName) }
         tente("lock task") { d.setLockTaskPackages(a, arrayOf()) }
+        tente("tela de bloqueio") { d.setKeyguardDisabled(a, false) }
         tente("desinstalação") {
             d.setUninstallBlocked(a, act.packageName, false)
             d.setUninstallBlocked(a, Apps.YGARA, false)

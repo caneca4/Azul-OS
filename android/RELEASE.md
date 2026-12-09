@@ -19,6 +19,6 @@ Arquivos:
 - `atualizacao.json`: versão publicada e SHA-256 dos APKs (lido pela atualização automática)
 - `print-api33-*.png` e `print-api27-*.png`: prints do teste automático nos emuladores Android 13 e Android 8.1
 
-Modo travado: no Android 9 ou mais novo usa o Lock Task Mode (Home, notificações e menu de desligar liberados). No Android 8.x esconde os apps que não são permitidos (inclusive as Configurações do Android), deixando Home, notificações e menu de desligar funcionando normalmente.
+Modo travado: no Android 9 ou mais novo usa o Lock Task Mode (Home, notificações e menu de desligar liberados; sem o botão de apps recentes). Sem tela de bloqueio: o celular liga direto na tela inicial (enquanto não tiver PIN/senha/padrão). No Android 8.x esconde os apps que não são permitidos (inclusive as Configurações do Android), deixando Home, notificações e menu de desligar funcionando normalmente.
 
 Troque a senha de administrador padrão no primeiro uso (Configurações → Trocar a senha de administrador).
