@@ -203,6 +203,7 @@ class MainActivity : Activity() {
         setOnClickListener { abrir(Apps.relogio) }
         hora = TextClock(context).apply {
             format24Hour = "HH:mm"; format12Hour = "HH:mm"
+            gravity = Gravity.CENTER
             textSize = if (compacta) 60f else 76f
             typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
             includeFontPadding = false
@@ -212,6 +213,7 @@ class MainActivity : Activity() {
         addView(hora)
         addView(TextClock(context).apply {
             format24Hour = "EEEE, d 'de' MMMM"; format12Hour = format24Hour
+            gravity = Gravity.CENTER
             textSize = 16f
             Estilo.rotulo(this)
         })

@@ -95,11 +95,14 @@ print 6-relogio 3
 atividade
 tocar "Cronômetro"
 sleep 1
-tocar "Iniciar"
+# com o cronômetro rodando a tela muda a cada centésimo; os botões Volta/Parar ficam onde estavam Zerar/Iniciar
+tocar "Zerar"; ESQ="$B"
+tocar "Iniciar"; DIR="$B"
 sleep 3
-tocar "Volta"
-print 6b-cronometro 2
-tocar "Parar"
+adb shell input tap $ESQ
+sleep 2
+print 6b-cronometro 1
+adb shell input tap $DIR
 tocar "Temporizador"
 print 6c-temporizador 2
 

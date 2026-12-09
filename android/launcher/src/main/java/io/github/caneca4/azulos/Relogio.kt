@@ -178,13 +178,19 @@ class RelogioActivity : Activity() {
     // ------------------------------------------------------------ Relógio
     private fun relogio(): View = coluna().apply {
         val lado = min(resources.displayMetrics.widthPixels - dp(64), dp(300))
-        addView(RelogioAnalogico(context), LinearLayout.LayoutParams(lado, lado).apply { topMargin = dp(12) })
+        // Ponteiros e segundos mudam o tempo todo: ficam fora da árvore de acessibilidade, senão leitores
+        // de tela (e o uiautomator do teste) nunca veem a tela "parada"
+        addView(RelogioAnalogico(context).apply {
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; contentDescription = "Relógio de ponteiros"
+        }, LinearLayout.LayoutParams(lado, lado).apply { topMargin = dp(12) })
         addView(TextClock(context).apply {
             format24Hour = "HH:mm:ss"; format12Hour = "HH:mm:ss"; textSize = 44f; gravity = Gravity.CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL); Estilo.rotulo(this)
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(16) })
         addView(TextClock(context).apply {
             format24Hour = "EEEE, d 'de' MMMM 'de' yyyy"; format12Hour = format24Hour; textSize = 16f; Estilo.rotulo(this)
+            gravity = Gravity.CENTER
         })
     }
 
@@ -279,7 +285,9 @@ class RelogioActivity : Activity() {
 
     // ------------------------------------------------------------ Cronômetro
     private fun cronometro(): View = coluna().apply {
-        val visor = grande(60f).apply { text = Cronometro.texto(Cronometro.agora()) }
+        val visor = grande(60f).apply {
+            text = Cronometro.texto(Cronometro.agora()); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
         addView(visor, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(30); bottomMargin = dp(24) })
         val botoes = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         val voltas = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -324,7 +332,7 @@ class RelogioActivity : Activity() {
     private fun temporizador(): View = coluna().apply {
         val fim = Despertador.fimTemporizador(context)
         if (fim > System.currentTimeMillis()) {
-            val visor = grande(64f)
+            val visor = grande(64f).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
             addView(visor, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(40); bottomMargin = dp(30) })
             addView(Estilo.botaoLadrilho(context, "Cancelar", 0xFFFF8A72.toInt(), 0xFFD11F3C.toInt()) {
                 Despertador.cancelarTemporizador(context); mostrar(3)
