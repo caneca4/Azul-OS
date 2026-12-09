@@ -184,7 +184,7 @@ class RelogioActivity : Activity() {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; contentDescription = "Relógio de ponteiros"
         }, LinearLayout.LayoutParams(lado, lado).apply { topMargin = dp(12) })
         addView(TextClock(context).apply {
-            format24Hour = "HH:mm:ss"; format12Hour = "HH:mm:ss"; textSize = 44f; gravity = Gravity.CENTER
+            format24Hour = "HH:mm"; format12Hour = "HH:mm"; textSize = 52f; gravity = Gravity.CENTER
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL); Estilo.rotulo(this)
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(16) })
