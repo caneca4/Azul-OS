@@ -9,6 +9,13 @@
         <item name="android:navigationBarColor">#FF1C2B44</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+    <!-- Telas coloridas (tela inicial, Calculadora, Relógio): papel de parede sob barras transparentes -->
+    <style name="Azul.Colorido">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#66000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#FF2A0E5A</item>
+    </style>
     <style name="AzulDialogo" parent="@android:style/Theme.Holo.Light.Dialog">
         <item name="android:windowAnimationStyle">@null</item>
     </style>

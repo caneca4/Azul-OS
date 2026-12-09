@@ -2,7 +2,10 @@ plugins {
     id("com.android.application")
 }
 
-val versao = "1.1"
+val versao = "1.2"
+// Cada build do GitHub Actions ganha um número maior (100 + número da execução): é o que o
+// atualizador automático compara. Fora do GitHub Actions fica 2.
+val numeroBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
 // Versão do GeckoView: o workflow passa a mais recente (-PgeckoviewVersion=...)
 val geckoview = (findProperty("geckoviewVersion") as String?) ?: "161.0.20261130185826"
 
@@ -17,8 +20,8 @@ android {
         applicationId = "io.github.caneca4.ygara"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = versao
+        versionCode = if (numeroBuild != null) 100 + numeroBuild else 2
+        versionName = if (numeroBuild != null) "$versao.$numeroBuild" else versao
     }
 
     // Um APK por arquitetura: arm64-v8a (celulares 64 bits, ex.: A32), armeabi-v7a (Android 32 bits)

@@ -9,7 +9,7 @@ Y=io.github.caneca4.ygara
 
 print() { sleep "${2:-3}"; adb exec-out screencap -p > "$S/$1.png"; }
 atividade() { adb shell dumpsys activity activities | grep -m3 -E "mResumedActivity|topResumedActivity|ResumedActivity"; }
-# toca no elemento com a descrição (content-desc) dada, achado pelo uiautomator
+# toca no elemento com a descrição (content-desc) ou o texto dado, achado pelo uiautomator
 tocar() {
 	adb shell uiautomator dump /sdcard/ui.xml >/dev/null
 	adb shell cat /sdcard/ui.xml > ui.xml
@@ -18,7 +18,7 @@ import re, sys
 xml = open("ui.xml", encoding="utf-8").read()
 for no in re.finditer(r'<node [^>]*>', xml):
     n = no.group(0)
-    if f'content-desc="{sys.argv[1]}"' in n:
+    if f'content-desc="{sys.argv[1]}"' in n or f'text="{sys.argv[1]}"' in n:
         x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
@@ -75,6 +75,53 @@ echo "== Ygara"
 tocar "Ygara"
 print 2-ygara-gov-cs 45
 atividade
+
+echo "== Calculadora: 12 + 30 × 2 = 72 (× antes do +)"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+tocar "Calculadora"
+sleep 3
+for t in 1 2 + 3 0 "×" 2; do tocar "$t"; done
+print 5a-calculadora-conta 1
+tocar "="
+print 5-calculadora 2
+atividade
+
+echo "== Relógio"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+tocar "Relógio"
+print 6-relogio 3
+atividade
+tocar "Cronômetro"
+sleep 1
+tocar "Iniciar"
+sleep 3
+tocar "Volta"
+print 6b-cronometro 2
+tocar "Parar"
+tocar "Temporizador"
+print 6c-temporizador 2
+
+echo "== Alarme: cria um para o próximo minuto e espera tocar"
+tocar "Alarme"
+sleep 2
+tocar "Novo alarme"
+print 7-novo-alarme 2
+tocar "Salvar"
+print 8-alarmes 2
+adb shell dumpsys alarm | grep -i -A3 "io.github.caneca4.azulos" | head -12
+adb shell input keyevent KEYCODE_HOME
+TOCOU=""
+for i in $(seq 1 50); do
+	sleep 3
+	if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q TocandoActivity; then TOCOU=1; break; fi
+done
+print 9-alarme-tocando 2
+atividade
+echo "alarme tocou: ${TOCOU:-NÃO}"
+tocar "Parar"
+sleep 2
 
 echo "== Configurações bloqueadas"
 adb shell input keyevent KEYCODE_HOME

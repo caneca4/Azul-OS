@@ -2,9 +2,13 @@ plugins {
     id("com.android.application")
 }
 
-val versao = "1.1"
-// Endereço fixo de onde o launcher baixa o Ygara depois de virar Device Owner
-val enderecoRelease = "https://github.com/caneca4/Azul-OS/releases/download/mobile-v$versao/"
+val versao = "1.2"
+// Cada build do GitHub Actions ganha um número maior (100 + número da execução): é o que o
+// atualizador automático compara. Fora do GitHub Actions fica 2.
+val numeroBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+// Release "mobile": atualizada a cada envio para a main. Dela o launcher baixa o Ygara depois de virar
+// Device Owner e o arquivo atualizacao.json da atualização automática.
+val enderecoRelease = "https://github.com/caneca4/Azul-OS/releases/download/mobile/"
 
 android {
     namespace = "io.github.caneca4.azulos"
@@ -17,8 +21,8 @@ android {
         applicationId = "io.github.caneca4.azulos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = versao
+        versionCode = if (numeroBuild != null) 100 + numeroBuild else 2
+        versionName = if (numeroBuild != null) "$versao.$numeroBuild" else versao
         buildConfigField("String", "ENDERECO_RELEASE", "\"$enderecoRelease\"")
     }
 

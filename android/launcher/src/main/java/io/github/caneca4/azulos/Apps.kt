@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Telephony
 
@@ -41,20 +40,23 @@ object Apps {
         Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
     })
     val galeria = App("galeria", "Galeria", R.drawable.ic_galeria, intencao = { categoria(Intent.CATEGORY_APP_GALLERY) })
-    val calculadora = App("calculadora", "Calculadora", R.drawable.ic_calculadora, intencao = {
-        categoria(Intent.CATEGORY_APP_CALCULATOR)
+    // Calculadora e Relógio são do próprio Azul OS: funcionam em qualquer celular e no modo travado
+    val calculadora = App("calculadora", "Calculadora", R.drawable.ic_calculadora, intencao = { ctx ->
+        Intent(ctx, CalculadoraActivity::class.java)
     })
     val configuracoes = App("configuracoes", "Configurações", R.drawable.ic_configuracoes, Especial.CONFIGURACOES)
     val contatos = App("contatos", "Contatos", R.drawable.ic_contatos, intencao = { categoria(Intent.CATEGORY_APP_CONTACTS) })
-    val relogio = App("relogio", "Relógio", R.drawable.ic_relogio, intencao = { Intent(AlarmClock.ACTION_SHOW_ALARMS) })
+    val relogio = App("relogio", "Relógio", R.drawable.ic_relogio, intencao = { ctx ->
+        Intent(ctx, RelogioActivity::class.java)
+    })
     val agenda = App("agenda", "Agenda", R.drawable.ic_agenda, intencao = { categoria(Intent.CATEGORY_APP_CALENDAR) })
     val musica = App("musica", "Música", R.drawable.ic_musica, intencao = { categoria(Intent.CATEGORY_APP_MUSIC) })
     val sobre = App("sobre", "Sobre o Azul OS", R.drawable.ic_sobre, Especial.SOBRE)
 
-    /** Dock embaixo (ordem pedida) e grade de apps permitidos. */
-    val dock = listOf(ygara, telefone, mensagens, camera, galeria, calculadora, configuracoes)
-    val grade = listOf(ygara, telefone, mensagens, contatos, camera, galeria, calculadora, relogio, agenda, musica,
-        configuracoes, sobre)
+    /** Dock embaixo (sem nomes) e grade com o resto dos apps permitidos. */
+    val dock = listOf(ygara, telefone, mensagens, camera, configuracoes)
+    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, sobre)
+    val todos = dock + grade
 
     /** Pacote que atende a intenção, ou null se o celular não tiver esse app. */
     fun pacote(ctx: Context, app: App): String? {
@@ -79,7 +81,7 @@ object Apps {
     /** Pacotes que o modo travado deixa abrir. */
     fun pacotesPermitidos(ctx: Context): Array<String> {
         val s = linkedSetOf(ctx.packageName, YGARA)
-        grade.forEach { a -> pacote(ctx, a)?.let { s.add(it) } }
+        todos.forEach { a -> pacote(ctx, a)?.let { s.add(it) } }
         // Telas do sistema necessárias para os apps permitidos funcionarem:
         // chamadas (Samsung/Google/AOSP), pedidos de permissão e a janela "abrir com".
         s.addAll(listOf(

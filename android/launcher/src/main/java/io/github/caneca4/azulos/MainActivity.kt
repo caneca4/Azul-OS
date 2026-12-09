@@ -3,7 +3,9 @@ package io.github.caneca4.azulos
 import android.app.Activity
 import android.app.ActivityOptions
 import android.app.AlertDialog
+import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -12,6 +14,8 @@ import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
@@ -20,22 +24,31 @@ import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
 
-/** Tela inicial do Azul OS Mobile: barra prateada com a logo à esquerda, grade de apps e dock de vidro. */
+/**
+ * Tela inicial do Azul OS Mobile: papel de parede colorido sob a barra de status, logo e nome no
+ * canto superior esquerdo, pesquisa, relógio grande com a data, grade de ladrilhos e dock de vidro.
+ */
 class MainActivity : Activity() {
     private lateinit var grade: GridLayout
     private lateinit var dock: LinearLayout
     private lateinit var aviso: TextView
     private lateinit var estado: TextView
+    private lateinit var hora: TextClock
+    private lateinit var busca: EditText
+    private lateinit var raiz: FrameLayout
     private var politicasAplicadas = false
 
     private fun dp(v: Number) = Estilo.dp(this, v)
+    private val compacta get() = resources.displayMetrics.let { it.heightPixels / it.density < 700 }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val raiz = FrameLayout(this)
+        Estilo.telaCheia(this)
+        raiz = FrameLayout(this).apply { isFocusableInTouchMode = true }
         raiz.addView(ImageView(this).apply {
             setImageResource(R.drawable.papel_de_parede)
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -45,6 +58,12 @@ class MainActivity : Activity() {
         raiz.addView(coluna, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         coluna.addView(barraSuperior(), LinearLayout.LayoutParams(MATCH_PARENT, dp(44)))
+        coluna.addView(barraBusca(), LinearLayout.LayoutParams(MATCH_PARENT, dp(44)).apply {
+            setMargins(dp(14), dp(4), dp(14), 0)
+        })
+        coluna.addView(relogio(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            topMargin = dp(if (compacta) 6 else 18)
+        })
 
         aviso = TextView(this).apply {
             setPadding(dp(14), dp(8), dp(14), dp(8))
@@ -58,24 +77,32 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         coluna.addView(aviso, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            setMargins(dp(12), dp(10), dp(12), 0)
+            setMargins(dp(12), dp(8), dp(12), 0)
         })
 
-        grade = GridLayout(this).apply { columnCount = 4; setPadding(dp(6), dp(16), dp(6), dp(8)) }
+        grade = GridLayout(this).apply { columnCount = 4 }
         coluna.addView(ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
-            addView(grade, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            isFillViewport = true
+            addView(FrameLayout(context).apply {
+                addView(grade, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+            }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+
+        // pontinhos de página (decorativos: uma página só)
+        coluna.addView(TextView(this).apply {
+            text = "●"; textSize = 8f; gravity = Gravity.CENTER; setTextColor(0xDDFFFFFF.toInt())
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
 
         dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            background = Estilo.dockVidro(this@MainActivity)
-            setPadding(dp(6), dp(8), dp(6), dp(10))
+            background = Estilo.vidroEscuro(this@MainActivity, dp(22).toFloat())
+            setPadding(dp(6), dp(8), dp(6), dp(8))
         }
         coluna.addView(dock, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            setMargins(dp(8), 0, dp(8), dp(10))
+            setMargins(dp(10), 0, dp(10), dp(10))
         })
 
         setContentView(raiz)
@@ -85,28 +112,109 @@ class MainActivity : Activity() {
     private fun barraSuperior(): View = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = Estilo.barraPrata(this@MainActivity)
-        setPadding(dp(10), 0, dp(12), 0)
+        setPadding(dp(14), 0, dp(14), 0)
         // logo do Azul OS: só aqui, no canto superior esquerdo
         addView(ImageView(context).apply {
             setImageResource(R.drawable.logo_azul)
             contentDescription = "Azul OS"
-        }, LinearLayout.LayoutParams(dp(30), dp(30)))
+        }, LinearLayout.LayoutParams(dp(28), dp(28)))
         addView(TextView(context).apply {
-            text = "Azul OS"
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(0xFF2B3138.toInt())
-            setShadowLayer(1f, 0f, 1f, Color.WHITE) // letra "gravada" no metal
+            // nome em letra cursiva com brilhinhos, como a marca dos celulares de referência
+            text = android.text.SpannableString("Azul OS ✦").apply {
+                setSpan(android.text.style.ForegroundColorSpan(0xFFFFE36B.toInt()), length - 1, length, 0)
+                setSpan(android.text.style.RelativeSizeSpan(0.7f), length - 1, length, 0)
+            }
+            textSize = 21f
+            typeface = Typeface.create("cursive", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setShadowLayer(8f, 0f, 0f, 0xCCFF7BE5.toInt()) // brilho rosado em volta das letras
             setPadding(dp(8), 0, 0, 0)
         })
         addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        estado = TextView(context).apply {
-            textSize = 12f
-            setTextColor(0xFF4A4F55.toInt())
-            setShadowLayer(1f, 0f, 1f, Color.WHITE)
-        }
+        estado = TextView(context).apply { textSize = 12f; Estilo.rotulo(this) }
         addView(estado)
+    }
+
+    private fun barraBusca(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = Estilo.barraBusca(this@MainActivity)
+        setPadding(dp(14), 0, dp(10), 0)
+        addView(Lupa(context), LinearLayout.LayoutParams(dp(20), dp(20)))
+        busca = EditText(context).apply {
+            hint = "Pesquisar na internet"
+            setHintTextColor(0xFF7A828E.toInt())
+            setTextColor(0xFF20252B.toInt())
+            textSize = 16f
+            background = null
+            isSingleLine = true
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            contentDescription = "Pesquisar na internet"
+            setPadding(dp(10), 0, 0, 0)
+            setOnEditorActionListener { v, _, _ -> pesquisar(v.text.toString()); true }
+        }
+        addView(busca, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+    }
+
+    /** Lupa desenhada em código (círculo + cabo). */
+    private class Lupa(ctx: android.content.Context) : View(ctx) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE; color = 0xFF0A77FB.toInt(); strokeCap = android.graphics.Paint.Cap.ROUND
+        }
+        override fun onDraw(c: android.graphics.Canvas) {
+            val s = width.toFloat()
+            p.strokeWidth = s * 0.13f
+            c.drawCircle(s * 0.42f, s * 0.42f, s * 0.28f, p)
+            c.drawLine(s * 0.63f, s * 0.63f, s * 0.9f, s * 0.9f, p)
+        }
+    }
+
+    private fun pesquisar(t: String) {
+        val texto = t.trim()
+        if (texto.isEmpty()) return
+        busca.setText("")
+        esconderTeclado()
+        if (!Politicas.ygaraInstalado(this) && Politicas.ehDono(this)) {
+            Toast.makeText(this, InstaladorYgara.situacao ?: "O Ygara ainda está sendo instalado.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val endereco = if (Regex("^[\\w-]+(\\.[\\w-]+)+(/.*)?$").matches(texto) && ' ' !in texto) "https://$texto"
+            else "https://duckduckgo.com/?q=" + Uri.encode(texto)
+        val i = Intent(Intent.ACTION_VIEW, Uri.parse(endereco)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Politicas.ygaraInstalado(this)) i.component = ComponentName(Apps.YGARA, Apps.YGARA_ATIVIDADE)
+        try { startActivity(i, semAnimacao()) } catch (e: Exception) {
+            Toast.makeText(this, "Nenhum navegador disponível.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun esconderTeclado() {
+        busca.clearFocus()
+        raiz.requestFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(busca.windowToken, 0)
+    }
+
+    /** Relógio grande e fino com a data por extenso (toque abre o Relógio). */
+    private fun relogio(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        isClickable = true
+        contentDescription = "Relógio e data"
+        setOnClickListener { abrir(Apps.relogio) }
+        hora = TextClock(context).apply {
+            format24Hour = "HH:mm"; format12Hour = "HH:mm"
+            textSize = if (compacta) 60f else 76f
+            typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
+            includeFontPadding = false
+            setTextColor(Color.WHITE)
+            setShadowLayer(10f, 0f, 2f, 0x99000000.toInt())
+        }
+        addView(hora)
+        addView(TextClock(context).apply {
+            format24Hour = "EEEE, d 'de' MMMM"; format12Hour = format24Hour
+            textSize = 16f
+            Estilo.rotulo(this)
+        })
     }
 
     override fun onResume() {
@@ -115,11 +223,15 @@ class MainActivity : Activity() {
         else Politicas.esconderNavegadores(this)
         Politicas.entrarNoModoTravado(this)
         InstaladorYgara.iniciar(this)
+        Atualizador.agendar(this)
+        Atualizador.naTelaInicial(this)
+        Despertador.agendarTodos(this)
+        esconderTeclado()
         montar()
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { /* a tela inicial não fecha */ }
+    override fun onBackPressed() { esconderTeclado() /* a tela inicial não fecha */ }
 
     private fun montar() {
         estado.text = when {
@@ -134,17 +246,16 @@ class MainActivity : Activity() {
         grade.removeAllViews()
         // Tamanhos pela tela: em telas baixas (ex.: 1080x1920 a 480 dpi = 360x640 dp) ícones menores
         val dm = resources.displayMetrics
-        val compacta = dm.heightPixels / dm.density < 700
         val largura = dm.widthPixels - dp(12)
-        val iconeGrade = dp(if (compacta) 50 else 58)
-        val vaga = (dm.widthPixels - dp(16) - dp(12)) / Apps.dock.size
-        val iconeDock = minOf(dp(44), vaga - dp(6))
-        grade.setPadding(dp(6), dp(if (compacta) 8 else 16), dp(6), dp(8))
+        val iconeGrade = dp(if (compacta) 52 else 60)
+        val vaga = (dm.widthPixels - dp(20) - dp(12)) / Apps.dock.size
+        val iconeDock = minOf(dp(if (compacta) 52 else 58), vaga - dp(10))
+        grade.setPadding(dp(6), 0, dp(6), dp(4))
         for (app in Apps.grade) {
             if (!disponivel(app)) continue
             grade.addView(icone(app, iconeGrade, comRotulo = true), GridLayout.LayoutParams().apply {
                 width = largura / 4; height = WRAP_CONTENT
-                setMargins(0, dp(if (compacta) 4 else 6), 0, dp(if (compacta) 6 else 10))
+                setMargins(0, dp(if (compacta) 2 else 6), 0, dp(if (compacta) 4 else 8))
             })
         }
         dock.removeAllViews()
@@ -163,10 +274,23 @@ class MainActivity : Activity() {
         background = Estilo.realceToque(this@MainActivity)
         isClickable = true
         contentDescription = app.rotulo
-        addView(ImageView(context).apply { setImageResource(app.icone) }, LinearLayout.LayoutParams(tamanho, tamanho))
+        addView(FrameLayout(context).apply {
+            addView(ImageView(context).apply { setImageResource(app.icone) }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            // a Agenda mostra o dia de hoje
+            if (app === Apps.agenda) addView(TextView(context).apply {
+                text = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH).toString()
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tamanho * 0.40f)
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(0xFF2B3138.toInt())
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+            }, FrameLayout.LayoutParams(MATCH_PARENT, (tamanho * 0.62f).toInt(), Gravity.BOTTOM).apply {
+                bottomMargin = (tamanho * 0.08f).toInt()
+            })
+        }, LinearLayout.LayoutParams(tamanho, tamanho))
         if (comRotulo) addView(TextView(context).apply {
             text = app.rotulo
-            textSize = 12f
+            textSize = 12.5f
             gravity = Gravity.CENTER
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
@@ -249,8 +373,10 @@ class MainActivity : Activity() {
         }
         if (travado) opcoes += "Sair do modo travado" to { Politicas.sairDoModoTravado(this); montar() }
         else opcoes += "Voltar ao modo travado" to {
-            Politicas.definirTravado(this, true); Politicas.entrarNoModoTravado(this); montar()
+            // reaplica tudo: a lista de apps permitidos inclui apps instalados enquanto estava destravado
+            Politicas.definirTravado(this, true); Politicas.aplicar(this); Politicas.entrarNoModoTravado(this); montar()
         }
+        opcoes += "Procurar atualização agora" to { procurarAtualizacao() }
         opcoes += "Trocar a senha de administrador" to { trocarSenha() }
         opcoes += "Remover o Azul OS deste celular" to { confirmarRemocao() }
         dialogo()
@@ -293,10 +419,21 @@ class MainActivity : Activity() {
             .show().parado()
     }
 
+    private fun procurarAtualizacao() {
+        Toast.makeText(this, "Procurando atualização…", Toast.LENGTH_SHORT).show()
+        Atualizador.verificar(this, forcar = true) {
+            runOnUiThread {
+                Toast.makeText(this, Atualizador.situacao ?: "O Azul OS está atualizado (versão ${BuildConfig.VERSION_NAME}).",
+                    Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun sobre() {
         val msg = buildString {
             append("Azul OS Mobile ${BuildConfig.VERSION_NAME}\n\n")
             append("Navegador: Ygara\n")
+            append("Atualização automática pelo GitHub\n")
             append(if (Politicas.ehDono(this@MainActivity)) "Celular administrado pelo Azul OS" else "Azul OS como tela inicial comum")
             if (Senha.ehPadrao(this@MainActivity) && Politicas.ehDono(this@MainActivity))
                 append("\n\nA senha de administrador ainda é a padrão.")

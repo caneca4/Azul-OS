@@ -9,14 +9,26 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 | Navegador Ygara (GeckoView) | `ygara/` | `io.github.caneca4.ygara` |
 | Ícones, papel de parede, logo e lista de bloqueio | `tools/gerar-assets.py` | — |
 | JSON e QR Code de provisionamento | `tools/gerar-qr.py` | — |
+| Arquivo da atualização automática | `tools/gerar-atualizacao.py` | — |
 | Teste no emulador | `teste/emulador.sh` | — |
 
 ## O que faz
 
-- **Launcher**: visual 2010 (prata, vidro, azul `#0A77FB`), sem animações; logo do Azul OS só no canto
-  superior esquerdo; papel de parede Aurora e ícones Azul-2010 gerados a partir de
-  `branding/tools/gerar-icones.py`; grade de apps permitidos e dock (Ygara, Telefone, Mensagens, Câmera,
-  Galeria, Calculadora, Configurações).
+- **Launcher**: visual colorido de celular dos anos 2010, sem animações: papel de parede "Aurora Vibrante"
+  (faixas de luz violeta, magenta, laranja e azul) atrás da barra de status transparente; logo e nome
+  "Azul OS ✦" em letra cursiva só no canto superior esquerdo; barra de pesquisa (abre no Ygara); relógio
+  grande e fino com a data por extenso; ícones em ladrilho (quadrado arredondado em degradê vivo, brilho de
+  vidro e desenho branco; a Agenda mostra o dia de hoje), nomes em branco, grade de 4 colunas e dock de vidro
+  com Ygara, Telefone, Mensagens, Câmera e Configurações. Tudo desenhado em `tools/gerar-assets.py`.
+- **Calculadora e Relógio próprios** (dentro do launcher, funcionam em qualquer celular e no modo travado):
+  calculadora com precedência (× e ÷ antes de + e −), vírgula, %, ± e contas exatas (BigDecimal); relógio de
+  ponteiros, **alarmes** (uma vez ou todo dia; tocam com a tela apagada e por cima da tela de bloqueio, com
+  soneca de 10 min), cronômetro com voltas e temporizador.
+- **Atualização automática**: a cada envio para a `main`, o GitHub Actions publica os APKs e o
+  `atualizacao.json` na release `mobile`. O celular confere a cada 3 horas (com a tela apagada) e sempre que
+  volta à tela inicial (no máximo a cada 30 min); havendo versão nova, baixa, confere SHA-256 e assinatura e
+  instala sozinho (primeiro o Ygara, depois o launcher). Também dá para forçar em Configurações → senha →
+  **Procurar atualização agora**. Exige a chave de assinatura permanente (abaixo).
 - **Modo travado** (Device Owner): no Android 9+, Lock Task Mode só com os apps permitidos (Home,
   notificações e menu de desligar liberados por `setLockTaskFeatures`). No Android 8.x, que não tem
   `setLockTaskFeatures` (lá o Lock Task desliga Home e notificações), esconde com `setApplicationHidden` todo app
@@ -36,13 +48,16 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 - **Leve em aparelho fraco**: Ygara limita a 4 abas em celulares com até ~3 GB de RAM (12 nos demais) e deixa as
   abas de fundo paradas; papel de parede em JPEG 720x1600 (4,6 MB na memória em vez de 10 MB); grade e dock do
   launcher se ajustam a telas de 360x640 dp (1080x1920 a 480 dpi).
-- **Instalação por QR Code**: o celular baixa o launcher do GitHub Releases (`mobile-v1.1`), confere o
-  SHA-256, vira Device Owner e o launcher baixa e instala o Ygara sozinho (só se tiver a mesma assinatura).
+- **Instalação por QR Code**: o celular baixa o launcher da release `mobile`, confere o certificado de
+  assinatura (por isso o QR continua valendo depois das atualizações), vira Device Owner e o launcher baixa
+  e instala o Ygara sozinho (só se tiver a mesma assinatura).
 
 ## Chave de assinatura (secret do repositório)
 
 Sem a chave, o workflow assina com uma chave **temporária** a cada build: funciona, mas um celular
-instalado com ela não aceita atualizações assinadas por outra chave (precisaria restaurar e ler o QR de novo).
+instalado com ela **não recebe a atualização automática** (o atualizador recusa APK assinado com outra chave)
+e o QR Code muda a cada build. Com a chave configurada, instale uma vez pelo QR e, daí em diante, tudo se
+atualiza sozinho e o QR Code não muda mais.
 Crie a chave uma vez, no Mac (não precisa de Java):
 
 ```bash
@@ -73,8 +88,9 @@ QR Code novos assinados com a sua chave.
 Roda só quando muda algo em `android/`. Compila os APKs release assinados, gera o JSON e o PNG do QR Code,
 sobe dois emuladores, Android 13 (API 33) e Android 8.1 (API 27, x86_64, tela 1080x1920 a 480 dpi, 3 GB de
 RAM; não existe imagem `armeabi-v7a` para API 27), instala os APKs, provisiona com `adb shell dpm set-device-owner` e tira prints
-(tela inicial, Ygara no gov.cs, Configurações bloqueadas, site bloqueado). Na branch `main`, publica tudo na
-release `mobile-v1.1`.
+(tela inicial, Ygara no gov.cs, calculadora, relógio, um alarme de verdade tocando, Configurações bloqueadas,
+site bloqueado). Na branch `main`, move a tag `mobile` para o commit e publica tudo na release `mobile`
+(versão `1.2.N`, `versionCode` 100 + N, N = número da execução do workflow).
 
 Assets: `python3 android/tools/gerar-assets.py` (precisa de `rsvg-convert` e Pillow) regenera ícones, papel de
 parede, logos e `ygara/src/main/assets/policies.json`.
@@ -85,7 +101,7 @@ parede, logos e `ygara/src/main/assets/policies.json`.
 2. Na primeira tela ("Bem-vindo"), **toque 6 vezes** no mesmo ponto vazio da tela. No Android 9+ abre o leitor de
    QR Code (se pedir, conecte ao Wi-Fi antes). No Android 8.x o celular pede o Wi-Fi, baixa um leitor de QR Code
    e só então abre a câmera.
-3. Leia o QR Code `azul-os-mobile-qr.png` da release `mobile-v1.1`.
+3. Leia o QR Code `azul-os-mobile-qr.png` da release `mobile`.
 4. Aceite os avisos ("Este dispositivo pertence à sua organização"). O celular baixa o Azul OS e termina a
    configuração.
 5. Na tela inicial do Azul OS, aguarde "Baixando/Instalando o Ygara…" (precisa de internet).
