@@ -178,11 +178,6 @@ object Politicas {
         }
         tente("preferências") { d.clearPackagePersistentPreferredActivities(a, act.packageName) }
         tente("lock task") { d.setLockTaskPackages(a, arrayOf()) }
-        // Relógio: alarmes e temporizador avisam por notificação (Android 13+ pede permissão)
-        if (Build.VERSION.SDK_INT >= 33) tente("notificações") {
-            d.setPermissionGrantState(a, ctx.packageName, android.Manifest.permission.POST_NOTIFICATIONS,
-                DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
-        }
         tente("desinstalação") {
             d.setUninstallBlocked(a, act.packageName, false)
             d.setUninstallBlocked(a, Apps.YGARA, false)
