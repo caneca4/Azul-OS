@@ -34,7 +34,7 @@ jobs:
           gradle-version: "9.9.3"
 
       - name: Ferramentas
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq qrencode
+        run: for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq qrencode && break; sleep 20; done; command -v qrencode
 
       - name: Lista de bloqueio igual à do Ygara de PC
         run: |
