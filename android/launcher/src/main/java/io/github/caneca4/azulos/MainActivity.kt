@@ -119,15 +119,11 @@ class MainActivity : Activity() {
             contentDescription = "Azul OS"
         }, LinearLayout.LayoutParams(dp(28), dp(28)))
         addView(TextView(context).apply {
-            // nome em letra cursiva com brilhinhos, como a marca dos celulares de referência
-            text = android.text.SpannableString("Azul OS ✦").apply {
-                setSpan(android.text.style.ForegroundColorSpan(0xFFFFE36B.toInt()), length - 1, length, 0)
-                setSpan(android.text.style.RelativeSizeSpan(0.7f), length - 1, length, 0)
-            }
-            textSize = 21f
-            typeface = Typeface.create("cursive", Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setShadowLayer(8f, 0f, 0f, 0xCCFF7BE5.toInt()) // brilho rosado em volta das letras
+            // Liberation Sans: fonte livre com as mesmas medidas da Arial
+            text = "Azul OS"
+            textSize = 19f
+            typeface = resources.getFont(R.font.liberation_sans_bold)
+            Estilo.rotulo(this)
             setPadding(dp(8), 0, 0, 0)
         })
         addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))

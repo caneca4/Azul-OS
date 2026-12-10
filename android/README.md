@@ -16,7 +16,8 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 
 - **Launcher**: visual colorido de celular dos anos 2010, sem animações: papel de parede "Aurora Vibrante"
   (faixas de luz violeta, magenta, laranja e azul) atrás da barra de status transparente; logo e nome
-  "Azul OS ✦" em letra cursiva só no canto superior esquerdo; barra de pesquisa (abre no Ygara); relógio
+  "Azul OS" (Liberation Sans, fonte livre com as medidas da Arial; licença GPL com exceção para fontes)
+  só no canto superior esquerdo; barra de pesquisa (abre no Ygara); relógio
   grande e fino com a data por extenso; ícones em ladrilho (quadrado arredondado em degradê vivo, brilho de
   vidro e desenho branco; a Agenda mostra o dia de hoje), nomes em branco, grade de 4 colunas e dock de vidro
   com Ygara, Telefone, Mensagens, Câmera e Configurações. Tudo desenhado em `tools/gerar-assets.py`.
