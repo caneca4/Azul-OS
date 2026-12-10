@@ -1,7 +1,6 @@
 package io.github.caneca4.azulos
 
 import android.app.Activity
-import android.app.ActivityOptions
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
@@ -68,12 +67,9 @@ class MainActivity : Activity() {
         aviso = TextView(this).apply {
             setPadding(dp(14), dp(8), dp(14), dp(8))
             textSize = 13f
-            setTextColor(0xFF2B2B2B.toInt())
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFFFFF6C8.toInt(), 0xFFFECE01.toInt())).apply {
-                cornerRadius = dp(8).toFloat(); setStroke(dp(1), 0xFFB38E00.toInt())
-            }
+            setTextColor(0xFF20252B.toInt())
+            background = Estilo.painelClaro(this@MainActivity)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             visibility = View.GONE
         }
         coluna.addView(aviso, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
@@ -98,8 +94,8 @@ class MainActivity : Activity() {
         dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            background = Estilo.vidroEscuro(this@MainActivity, dp(22).toFloat())
-            setPadding(dp(6), dp(8), dp(6), dp(8))
+            background = Estilo.vidroEscuro(this@MainActivity, dp(28).toFloat())
+            setPadding(dp(6), dp(10), dp(6), dp(10))
         }
         coluna.addView(dock, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             setMargins(dp(10), 0, dp(10), dp(10))
@@ -135,12 +131,12 @@ class MainActivity : Activity() {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         background = Estilo.barraBusca(this@MainActivity)
-        setPadding(dp(14), 0, dp(10), 0)
+        setPadding(dp(16), 0, dp(10), 0)
         addView(Lupa(context), LinearLayout.LayoutParams(dp(20), dp(20)))
         busca = EditText(context).apply {
             hint = "Pesquisar na internet"
-            setHintTextColor(0xFF7A828E.toInt())
-            setTextColor(0xFF20252B.toInt())
+            setHintTextColor(0xD9FFFFFF.toInt())
+            setTextColor(Color.WHITE)
             textSize = 16f
             background = null
             isSingleLine = true
@@ -156,7 +152,7 @@ class MainActivity : Activity() {
     /** Lupa desenhada em código (círculo + cabo). */
     private class Lupa(ctx: android.content.Context) : View(ctx) {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            style = android.graphics.Paint.Style.STROKE; color = 0xFF0A77FB.toInt(); strokeCap = android.graphics.Paint.Cap.ROUND
+            style = android.graphics.Paint.Style.STROKE; color = Color.WHITE; strokeCap = android.graphics.Paint.Cap.ROUND
         }
         override fun onDraw(c: android.graphics.Canvas) {
             val s = width.toFloat()
@@ -179,7 +175,7 @@ class MainActivity : Activity() {
             else "https://duckduckgo.com/?q=" + Uri.encode(texto)
         val i = Intent(Intent.ACTION_VIEW, Uri.parse(endereco)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Politicas.ygaraInstalado(this)) i.component = ComponentName(Apps.YGARA, Apps.YGARA_ATIVIDADE)
-        try { startActivity(i, semAnimacao()) } catch (e: Exception) {
+        try { startActivity(i) } catch (e: Exception) {
             Toast.makeText(this, "Nenhum navegador disponível.", Toast.LENGTH_SHORT).show()
         }
     }
@@ -299,12 +295,9 @@ class MainActivity : Activity() {
         setOnClickListener { abrir(app) }
     }
 
-    /** Diálogo no estilo Holo claro (2011), sem animação de abrir/fechar. */
+    /** Diálogo no tema atual do próprio Android (Material / One UI). */
     @Suppress("DEPRECATION")
-    private fun dialogo() = AlertDialog.Builder(this, AlertDialog.THEME_HOLO_LIGHT)
-    private fun AlertDialog.parado() { window?.setWindowAnimations(0) }
-
-    private fun semAnimacao() = ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
+    private fun dialogo() = AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT)
 
     private fun abrir(app: Apps.App) {
         when (app.especial) {
@@ -318,7 +311,7 @@ class MainActivity : Activity() {
                 }
                 val i = app.intencao(this) ?: return
                 try {
-                    startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), semAnimacao())
+                    startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
                     Toast.makeText(this, "${app.rotulo} não está disponível neste celular.", Toast.LENGTH_SHORT).show()
                 }
@@ -329,7 +322,7 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------ Configurações (protegidas por senha)
     private fun configuracoes() {
         when {
-            !Politicas.ehDono(this) -> startActivity(Intent(Settings.ACTION_SETTINGS), semAnimacao())
+            !Politicas.ehDono(this) -> startActivity(Intent(Settings.ACTION_SETTINGS))
             Politicas.travado(this) -> pedirSenha { menuAdministrador() }
             else -> menuAdministrador()
         }
@@ -359,7 +352,7 @@ class MainActivity : Activity() {
                 else Toast.makeText(this, "Senha incorreta.", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancelar", null)
-            .show().parado()
+            .show()
     }
 
     private fun menuAdministrador() {
@@ -367,7 +360,7 @@ class MainActivity : Activity() {
         val opcoes = mutableListOf<Pair<String, () -> Unit>>()
         opcoes += (if (travado) "Abrir Configurações do Android (sai do modo travado)" else "Abrir Configurações do Android") to {
             Politicas.sairDoModoTravado(this)
-            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), semAnimacao())
+            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         if (travado) opcoes += "Sair do modo travado" to { Politicas.sairDoModoTravado(this); montar() }
         else opcoes += "Voltar ao modo travado" to {
@@ -382,7 +375,7 @@ class MainActivity : Activity() {
             .setTitle("Administrador")
             .setItems(opcoes.map { it.first }.toTypedArray()) { _, i -> opcoes[i].second() }
             .setNegativeButton("Fechar", null)
-            .show().parado()
+            .show()
     }
 
     private fun trocarSenha() {
@@ -400,7 +393,7 @@ class MainActivity : Activity() {
                 }
             }
             .setNegativeButton("Cancelar", null)
-            .show().parado()
+            .show()
     }
 
     private fun confirmarRemocao() {
@@ -414,7 +407,7 @@ class MainActivity : Activity() {
                 montar()
             }
             .setNegativeButton("Cancelar", null)
-            .show().parado()
+            .show()
     }
 
     private fun procurarAtualizacao() {
@@ -441,6 +434,6 @@ class MainActivity : Activity() {
             .setTitle("Sobre o Azul OS")
             .setMessage(msg)
             .setPositiveButton("OK", null)
-            .show().parado()
+            .show()
     }
 }

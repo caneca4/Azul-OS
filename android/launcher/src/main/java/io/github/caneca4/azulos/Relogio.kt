@@ -9,8 +9,6 @@ import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RadialGradient
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
@@ -54,20 +52,18 @@ object Cronometro {
 class RelogioAnalogico(ctx: Context) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val numeros = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF2B1A78.toInt(); textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD
+        color = 0xFF2B3138.toInt(); textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD
     }
 
     override fun onDraw(c: Canvas) {
         val cx = width / 2f; val cy = height / 2f
         val r = min(cx, cy) - 6f
-        // aro
+        // aro de vidro fosco e mostrador branco liso
         p.style = Paint.Style.FILL
-        p.shader = RadialGradient(cx - r * .3f, cy - r * .3f, r * 1.4f, 0xFFC9B8FF.toInt(), 0xFF3F23A8.toInt(), Shader.TileMode.CLAMP)
+        p.color = 0x40FFFFFF
         c.drawCircle(cx, cy, r, p)
-        // mostrador
-        p.shader = RadialGradient(cx, cy - r * .3f, r, Color.WHITE, 0xFFE3E8EE.toInt(), Shader.TileMode.CLAMP)
-        c.drawCircle(cx, cy, r * .88f, p)
-        p.shader = null
+        p.color = 0xF2FFFFFF.toInt()
+        c.drawCircle(cx, cy, r * .9f, p)
         // marcas
         p.color = 0xFF3A3F55.toInt()
         for (i in 0 until 60) {
@@ -94,12 +90,10 @@ class RelogioAnalogico(ctx: Context) : View(ctx) {
             c.drawLine(cx - (comp * .15f * sin(a)).toFloat(), cy + (comp * .15f * cos(a)).toFloat(),
                 cx + (comp * sin(a)).toFloat(), cy - (comp * cos(a)).toFloat(), p)
         }
-        ponteiro(h * 30f, r * .45f, r * .06f, 0xFF1E1650.toInt())
-        ponteiro(m * 6f, r * .68f, r * .04f, 0xFF1E1650.toInt())
+        ponteiro(h * 30f, r * .45f, r * .06f, 0xFF20252B.toInt())
+        ponteiro(m * 6f, r * .68f, r * .04f, 0xFF20252B.toInt())
         ponteiro(s * 6f, r * .74f, r * .015f, 0xFFE0243F.toInt())
         p.color = 0xFFE0243F.toInt(); c.drawCircle(cx, cy, r * .045f, p)
-        // reflexo de vidro
-        p.color = 0x30FFFFFF; c.drawOval(cx - r * .7f, cy - r * .85f, cx + r * .7f, cy - r * .05f, p)
         postInvalidateDelayed(1000L - System.currentTimeMillis() % 1000L)
     }
 }
@@ -127,7 +121,7 @@ class RelogioActivity : Activity() {
         raiz.addView(col, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         col.addView(Estilo.tituloApp(this, R.drawable.ic_relogio, "Relógio"))
         faixa = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; background = Estilo.vidroEscuro(this@RelogioActivity, dp(14).toFloat())
+            orientation = LinearLayout.HORIZONTAL; background = Estilo.vidroEscuro(this@RelogioActivity, dp(24).toFloat())
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
         col.addView(faixa, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(8) })
@@ -158,7 +152,7 @@ class RelogioActivity : Activity() {
             faixa.addView(TextView(this).apply {
                 text = nome; contentDescription = nome; gravity = Gravity.CENTER; textSize = 13f
                 typeface = Typeface.DEFAULT_BOLD; isClickable = true; Estilo.rotulo(this)
-                if (i == n) background = Estilo.ladrilho(this@RelogioActivity, 0xFF66C2FF.toInt(), 0xFF0A4FC8.toInt(), dp(11).toFloat())
+                if (i == n) background = Estilo.ladrilho(this@RelogioActivity, 0x80FFFFFF.toInt(), 0x66FFFFFF, dp(20).toFloat())
                 setOnClickListener { mostrar(i) }
             }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
         }
@@ -207,7 +201,7 @@ class RelogioActivity : Activity() {
             for (a in l) {
                 val linha = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = Estilo.vidroEscuro(this@RelogioActivity, dp(14).toFloat())
+                    background = Estilo.vidroEscuro(this@RelogioActivity, dp(22).toFloat())
                     setPadding(dp(16), dp(8), dp(10), dp(8))
                     if (!a.ativo) alpha = 0.6f
                 }
@@ -272,7 +266,7 @@ class RelogioActivity : Activity() {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16), dp(8), dp(16), 0)
             addView(roletas); addView(diario)
         }
-        AlertDialog.Builder(this, AlertDialog.THEME_HOLO_LIGHT)
+        AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT)
             .setIcon(R.drawable.ic_relogio)
             .setTitle("Novo alarme")
             .setView(caixa)
@@ -288,7 +282,7 @@ class RelogioActivity : Activity() {
                 depois()
             }
             .setNegativeButton("Cancelar", null)
-            .show().window?.setWindowAnimations(0)
+            .show()
     }
 
     // ------------------------------------------------------------ Cronômetro
@@ -357,7 +351,7 @@ class RelogioActivity : Activity() {
         }
         val painel = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = Estilo.barraBusca(context); setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = Estilo.painelClaro(context); setPadding(dp(8), dp(8), dp(8), dp(8))
         }
         fun seletor(max: Int, inicial: Int, nome: String): NumberPicker {
             val np = NumberPicker(context).apply {

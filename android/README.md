@@ -14,13 +14,13 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 
 ## O que faz
 
-- **Launcher**: visual colorido de celular dos anos 2010, sem animações: papel de parede "Aurora Vibrante"
-  (faixas de luz violeta, magenta, laranja e azul) atrás da barra de status transparente; logo e nome
-  "Azul OS" (Liberation Sans, fonte livre com as medidas da Arial; licença GPL com exceção para fontes)
-  só no canto superior esquerdo; barra de pesquisa (abre no Ygara); relógio
-  grande e fino com a data por extenso; ícones em ladrilho (quadrado arredondado em degradê vivo, brilho de
-  vidro e desenho branco; a Agenda mostra o dia de hoje), nomes em branco, grade de 4 colunas e dock de vidro
-  com Ygara, Telefone, Mensagens, Câmera e Configurações. Tudo desenhado em `tools/gerar-assets.py`.
+- **Launcher**: visual moderno (anos 2020): papel de parede em degradê colorido (`tools/papel-de-parede.png`)
+  atrás das barras do sistema transparentes; logo e nome "Azul OS" (Liberation Sans, fonte livre com as
+  medidas da Arial; licença GPL com exceção para fontes) só no canto superior esquerdo; pesquisa em pílula de
+  vidro fosco (abre no Ygara); relógio grande e fino com a data; ícones squircle em degradê com desenho branco
+  (a Agenda mostra o dia de hoje), nomes em branco, grade de 4 colunas e dock de vidro fosco com Ygara,
+  Telefone, Mensagens, Câmera e Configurações; diálogos e animações do próprio Android. Ícones desenhados em
+  `tools/gerar-assets.py`.
 - **Calculadora e Relógio próprios** (dentro do launcher, funcionam em qualquer celular e no modo travado):
   calculadora com precedência (× e ÷ antes de + e −), vírgula, %, ± e contas exatas (BigDecimal); relógio de
   ponteiros, **alarmes** (uma vez ou todo dia; tocam com a tela apagada e por cima da tela de bloqueio, com
@@ -43,7 +43,7 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
   `Senha.kt`), que abre o menu: abrir as Configurações do Android (sai do modo travado), voltar ao modo
   travado, trocar a senha e remover o Azul OS do celular.
 - **Ygara**: app próprio com GeckoView (não é fork do Fenix); abas, barra de endereço branca com foco azul,
-  voltar/avançar azuis de vidro, tema prata; página inicial https://caneca4.github.io/gov.cs/; bloqueia os
+  voltar/avançar azuis, barra branca lisa e endereço em pílula; página inicial https://caneca4.github.io/gov.cs/; bloqueia os
   mesmos sites e arquivos da `branding/ygara/policies.json` do PC, mais APKs e páginas de outros navegadores
   para Android; `about:config` desligado.
   Um APK por arquitetura (`ygara-arm64-v8a`, `ygara-armeabi-v7a`, `ygara-x86_64`); o launcher baixa o da

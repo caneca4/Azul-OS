@@ -48,7 +48,7 @@ class YgaraApp : Application() {
     }
 }
 
-/** Ygara para Android: abas, barra de endereço, voltar/avançar azuis e tema prata 2010. */
+/** Ygara para Android: abas, barra de endereço, voltar/avançar azuis e visual moderno liso. */
 class MainActivity : Activity() {
     companion object {
         const val INICIO = "https://caneca4.github.io/gov.cs/"
@@ -96,14 +96,14 @@ class MainActivity : Activity() {
         val raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
-            setBackgroundColor(0xFFCDCDCD.toInt())
+            setBackgroundColor(Color.WHITE)
         }
 
         // ---- faixa das abas
         faixa = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.BOTTOM
-            setPadding(dp(4), dp(4), dp(4), 0)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(6), 0, dp(4), 0)
         }
         val faixaFundo = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -126,7 +126,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = Visual.barra(context)
-            setPadding(dp(6), dp(5), dp(6), dp(6))
+            setPadding(dp(6), dp(6), dp(8), dp(6))
         }
         voltar = BotaoRedondo(this, BotaoRedondo.Glifo.VOLTAR, true).apply {
             contentDescription = "Voltar"; setOnClickListener { atual?.sessao?.goBack() }
@@ -142,15 +142,15 @@ class MainActivity : Activity() {
             contentDescription = "Página inicial"; setOnClickListener { atual?.let { carregar(it, INICIO) } }
         }
         barra.addView(voltar, LinearLayout.LayoutParams(dp(38), dp(38)))
-        barra.addView(avancar, LinearLayout.LayoutParams(dp(32), dp(32)).apply { setMargins(dp(2), 0, dp(4), 0) })
-        barra.addView(recarregar, LinearLayout.LayoutParams(dp(30), dp(30)).apply { setMargins(0, 0, dp(4), 0) })
-        barra.addView(inicio, LinearLayout.LayoutParams(dp(30), dp(30)).apply { setMargins(0, 0, dp(6), 0) })
+        barra.addView(avancar, LinearLayout.LayoutParams(dp(38), dp(38)))
+        barra.addView(recarregar, LinearLayout.LayoutParams(dp(38), dp(38)))
+        barra.addView(inicio, LinearLayout.LayoutParams(dp(38), dp(38)).apply { setMargins(0, 0, dp(6), 0) })
 
         endereco = EditText(this).apply {
             isSingleLine = true
             textSize = 15f
-            setTextColor(0xFF1E1E1E.toInt())
-            setHintTextColor(0xFF8A8A8A.toInt())
+            setTextColor(Visual.TEXTO)
+            setHintTextColor(0xFF7A828E.toInt())
             hint = "Digite um endereço ou pesquise"
             inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_URI
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -292,9 +292,8 @@ class MainActivity : Activity() {
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
                     maxWidth = dp(130)
-                    setTextColor(if (ativa) 0xFF1E1E1E.toInt() else 0xFF4A4A4A.toInt())
-                    if (ativa) typeface = Typeface.DEFAULT_BOLD
-                    setShadowLayer(1f, 0f, 1f, Color.WHITE)
+                    setTextColor(if (ativa) Visual.TEXTO else 0xFF5F6670.toInt())
+                    if (ativa) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     setPadding(dp(6), 0, dp(4), 0)
                 })
                 addView(BotaoRedondo(context, BotaoRedondo.Glifo.FECHAR, false).apply {
@@ -302,42 +301,39 @@ class MainActivity : Activity() {
                     setOnClickListener { fechar(aba) }
                 }, LinearLayout.LayoutParams(dp(20), dp(20)))
             }
-            faixa.addView(v, LinearLayout.LayoutParams(WRAP_CONTENT, dp(if (ativa) 34 else 31)).apply {
-                setMargins(0, 0, dp(2), 0)
+            faixa.addView(v, LinearLayout.LayoutParams(WRAP_CONTENT, dp(32)).apply {
+                setMargins(0, 0, dp(4), 0)
             })
         }
     }
 
     // ------------------------------------------------------------------ Gecko
-    /** Aviso de página bloqueada, desenhado pelo próprio Ygara (prata 2010, faixa da bandeira). */
+    /** Aviso de página bloqueada, desenhado pelo próprio Ygara (cartão liso com a faixa da bandeira). */
     private fun avisoBloqueio(): View {
         val cartao = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(20), dp(22), dp(22))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFECECEC.toInt())).apply {
-                cornerRadius = dp(10).toFloat(); setStroke(dp(1), 0xFF9A9A9A.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Visual.CINZA); cornerRadius = dp(24).toFloat()
             }
-            elevation = dp(3).toFloat()
         }
         val faixa = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             listOf(Visual.AZUL, Color.WHITE, Visual.AMARELO).forEach { cor ->
                 addView(View(context).apply { setBackgroundColor(cor) }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
             }
-            background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), 0xFFB5B5B5.toInt()) }
-            setPadding(dp(1), dp(1), dp(1), dp(1))
+            clipToOutline = true
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(3).toFloat() }
         }
         cartao.addView(faixa, LinearLayout.LayoutParams(MATCH_PARENT, dp(6)).apply { bottomMargin = dp(16) })
         cartao.addView(TextView(this).apply {
             text = "O Ygara bloqueou esta página"
-            textSize = 20f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(0xFF0A5FC8.toInt()); setShadowLayer(1f, 0f, 1f, Color.WHITE)
+            textSize = 21f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Visual.TEXTO)
         })
         cartao.addView(TextView(this).apply {
             text = "Este endereço não é permitido no Azul OS: outros navegadores e arquivos de instalação são bloqueados."
-            textSize = 15f; setTextColor(0xFF2B3138.toInt()); setPadding(0, dp(10), 0, dp(8))
+            textSize = 15f; setTextColor(0xFF4A515A.toInt()); setPadding(0, dp(10), 0, dp(8))
         })
         avisoEndereco = TextView(this).apply {
             textSize = 13f; setTextColor(0xFF555555.toInt()); typeface = Typeface.MONOSPACE
@@ -345,23 +341,20 @@ class MainActivity : Activity() {
         cartao.addView(avisoEndereco)
         cartao.addView(TextView(this).apply {
             text = "Ir para a página inicial"
-            textSize = 15f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE); setShadowLayer(1f, 0f, -1f, 0xFF04449A.toInt())
+            textSize = 15f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setPadding(dp(18), dp(10), dp(18), dp(10))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFF6FB2FF.toInt(), Visual.AZUL, 0xFF0656C4.toInt())).apply {
-                cornerRadius = dp(18).toFloat(); setStroke(dp(1), 0xFF04449A.toInt())
+            setPadding(dp(22), dp(12), dp(22), dp(12))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Visual.AZUL); cornerRadius = dp(24).toFloat()
             }
             isClickable = true
             setOnClickListener { atual?.let { carregar(it, INICIO) } }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(16) })
         return android.widget.FrameLayout(this).apply {
             isClickable = true
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFFF4F4F4.toInt(), 0xFFD9D9D9.toInt()))
+            setBackgroundColor(Color.WHITE)
             addView(cartao, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 setMargins(dp(18), dp(40), dp(18), 0)
             })
@@ -501,10 +494,10 @@ class MainActivity : Activity() {
     }
 }
 
-/** Barra de progresso fina e azul, sem animação. */
+/** Barra de progresso fina e azul. */
 class BarraProgresso(ctx: Context) : View(ctx) {
     private val p = Paint().apply { color = Visual.AZUL }
-    private val fundo = Paint().apply { color = 0xFFB0B0B0.toInt() }
+    private val fundo = Paint().apply { color = 0xFFE3E7EC.toInt() }
     var valor = 100
         set(v) { field = v; visibility = if (v in 0..99) VISIBLE else INVISIBLE; invalidate() }
 

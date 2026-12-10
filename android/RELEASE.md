@@ -7,10 +7,11 @@ Azul OS Mobile para celulares Android 8.1 a 14, de 64 bits (ex.: Samsung Galaxy 
 4. O celular baixa o launcher `azul-os-launcher.apk`, confere a assinatura e o Azul OS passa a administrar o aparelho.
 5. Ao chegar na tela inicial, o Azul OS baixa e instala sozinho o Ygara da arquitetura do celular.
 
-Novidades: visual colorido (papel de parede Aurora Vibrante, ícones em ladrilho, relógio grande com a data e
-pesquisa na tela inicial), Calculadora e Relógio (alarmes, cronômetro e temporizador) próprios e
-**atualização automática**: o celular confere esta release a cada 3 horas e ao voltar à tela inicial e se
-atualiza sozinho. A atualização só é aceita se os APKs forem assinados com a mesma chave do Azul OS instalado.
+Novidades: visual moderno (papel de parede em degradê colorido, ícones squircle, vidro fosco, diálogos e
+animações do Android atual; Ygara com barra branca lisa), Calculadora e Relógio (alarmes, cronômetro e
+temporizador) próprios e **atualização automática**: o celular confere esta release a cada 3 horas e ao voltar
+à tela inicial e se atualiza sozinho. A atualização só é aceita se os APKs forem assinados com a mesma chave do
+Azul OS instalado.
 
 Arquivos:
 - `azul-os-launcher.apk`: launcher Azul OS + modo travado (Device Owner)

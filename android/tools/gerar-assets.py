@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Gera os assets do Azul OS Mobile a partir do branding do PC (tudo desenhado do zero).
 
-- Ícones em ladrilho: quadrado arredondado em degradê vivo com brilho de vidro e desenho branco
+- Ícones modernos: squircle em degradê diagonal com desenho branco, sem brilho de vidro
   (telefone, mensagens, câmera, contatos, relógio, agenda, música...). Nada copiado de outro sistema.
-- Papel de parede "Aurora Vibrante" em retrato (720x1600, JPEG): faixas de luz coloridas.
+- Papel de parede: tools/papel-de-parede.png ampliado para 720 px (JPEG).
 - Logo do Azul OS (canto superior esquerdo do launcher) e ícones dos apps.
 - assets/policies.json do Ygara: cópia de branding/ygara/policies.json.
 
@@ -43,27 +43,23 @@ def render(svg_texto, destino, w, h=None):
 
 
 # ------------------------------------------------------------------ ícones em ladrilho
-# Ladrilho quadrado de cantos bem arredondados, em degradê vivo, com brilho de vidro na metade de
-# cima e um desenho branco no meio (estética dos celulares coloridos dos anos 2010). Tudo desenhado
+# Ícone moderno: squircle em degradê diagonal, sombra leve e desenho branco no meio. Tudo desenhado
 # aqui, do zero.
 BRANCO = 'fill="#FFFFFF"'
-SOMBRA_GLIFO = ('<filter id="sg" x="-20%" y="-20%" width="140%" height="140%">'
-                '<feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dy="2"/>'
-                '<feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>'
-                '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
 
 
 def ladrilho(claro, escuro, glifo, borda=None, extra_defs=""):
-    borda = borda or escuro
-    d = (lin("fundo", (0, claro, None), (1, escuro, None))
-         + lin("vidro", (0, "#FFFFFF", 0.75), (1, "#FFFFFF", 0.08))
-         + SOMBRA_GLIFO + extra_defs)
-    c = ('<g filter="url(#sombra)">'
-         f'<rect x="8" y="6" width="112" height="112" rx="28" fill="url(#fundo)" stroke="{borda}" stroke-width="1.5"/>'
-         '<path d="M10,36 q0,-28 28,-28 h52 q28,0 28,28 v14 q-54,16 -108,0 Z" fill="url(#vidro)"/>'
-         '<rect x="9.5" y="7.5" width="109" height="109" rx="26.5" fill="none" stroke="#FFFFFF" '
-         'stroke-opacity=".35" stroke-width="1.2"/>'
-         f'<g filter="url(#sg)">{glifo}</g>'
+    """Ícone moderno: quadrado bem arredondado (squircle) em degradê diagonal, sem brilho de vidro."""
+    d = (lin("fundo", (0, claro, None), (1, escuro, None), x1=0, y1=0, x2=1, y2=1)
+         + '<filter id="leve" x="-20%" y="-20%" width="140%" height="150%">'
+           '<feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2"/>'
+           '<feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer>'
+           '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+         + extra_defs)
+    c = ('<g filter="url(#leve)">'
+         + (f'<rect x="8" y="6" width="112" height="112" rx="32" fill="url(#fundo)"'
+            + (f' stroke="{borda}" stroke-width="1"' if borda else '') + '/>')
+         + f'<g>{glifo}</g>'
          '</g>')
     return svg(c, d)
 
@@ -127,9 +123,8 @@ def l_relogio():
 def l_agenda():
     """Calendário branco com faixa vermelha; o número do dia é escrito pelo launcher (muda todo dia)."""
     d_faixa = lin("faixa", (0, "#FF6B5E", None), (1, "#D41E2A", None))
-    g = ('<path d="M9.5,34 q0,-26.5 26.5,-26.5 h56 q26.5,0 26.5,26.5 v4 H9.5 Z" fill="url(#faixa)"/>'
-         '<circle cx="40" cy="22" r="4" fill="#FFFFFF"/><circle cx="88" cy="22" r="4" fill="#FFFFFF"/>')
-    return ladrilho("#FFFFFF", "#D9DDE3", g, borda="#A9B0BA", extra_defs=d_faixa)
+    g = '<path d="M8,38 q0,-32 32,-32 h48 q32,0 32,32 v2 H8 Z" fill="url(#faixa)"/>'
+    return ladrilho("#FFFFFF", "#ECEFF3", g, borda="#D5DAE1", extra_defs=d_faixa)
 
 
 def l_musica():
@@ -194,57 +189,13 @@ def ladrilho_ygara(destino):
 
 
 def papel_de_parede():
-    """Papel de parede "Aurora Vibrante": faixas de luz curvas em violeta, magenta, laranja e azul,
-    com brilhos. Desenhado aqui; sai em JPEG 720x1600 (leve para celulares fracos)."""
-    import random
-    random.seed(2010)
-    W, H = 720, 1600
-    defs = (
-        '<linearGradient id="ceu" x1="0" y1="0" x2="0.35" y2="1">'
-        '<stop offset="0" stop-color="#140A3C"/><stop offset=".32" stop-color="#4A1683"/>'
-        '<stop offset=".58" stop-color="#B0227E"/><stop offset=".78" stop-color="#F2643A"/>'
-        '<stop offset="1" stop-color="#2A0E5A"/></linearGradient>'
-        '<linearGradient id="f1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF4FD8" stop-opacity="0"/>'
-        '<stop offset=".5" stop-color="#FF7BE5"/><stop offset="1" stop-color="#7A5CFF" stop-opacity="0"/></linearGradient>'
-        '<linearGradient id="f2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3DB8FF" stop-opacity="0"/>'
-        '<stop offset=".45" stop-color="#7FD8FF"/><stop offset="1" stop-color="#B36BFF" stop-opacity="0"/></linearGradient>'
-        '<linearGradient id="f3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB23D" stop-opacity="0"/>'
-        '<stop offset=".55" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF4F7B" stop-opacity="0"/></linearGradient>'
-        '<radialGradient id="sol" cx="520" cy="1020" r="420" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="#FFE7A8" stop-opacity=".85"/><stop offset=".35" stop-color="#FF8A4F" stop-opacity=".45"/>'
-        '<stop offset="1" stop-color="#FF4F7B" stop-opacity="0"/></radialGradient>'
-        '<filter id="desfoque" filterUnits="userSpaceOnUse" x="-300" y="-200" width="1400" height="2000"><feGaussianBlur stdDeviation="18"/></filter>'
-        '<filter id="leve" filterUnits="userSpaceOnUse" x="-300" y="-200" width="1400" height="2000"><feGaussianBlur stdDeviation="3"/></filter>'
-        '<radialGradient id="bolha"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/>'
-        '<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
-    )
-    faixas = [
-        ("f1", "M-120,760 C120,560 360,980 840,640", 120, .55),
-        ("f2", "M-140,900 C160,760 420,1120 860,820", 90, .5),
-        ("f3", "M-100,1060 C200,900 460,1240 860,980", 110, .55),
-        ("f1", "M-160,1240 C140,1120 480,1400 880,1160", 70, .4),
-        ("f2", "M-120,420 C200,300 420,600 860,380", 60, .35),
-    ]
-    corpo = f'<rect width="{W}" height="{H}" fill="url(#ceu)"/><rect width="{W}" height="{H}" fill="url(#sol)"/>'
-    for gid, d, larg, op in faixas:
-        corpo += (f'<path d="{d}" stroke="url(#{gid})" stroke-width="{larg}" fill="none" opacity="{op}" '
-                  'filter="url(#desfoque)"/>'
-                  f'<path d="{d}" stroke="url(#{gid})" stroke-width="{max(3, larg // 14)}" fill="none" '
-                  f'opacity="{min(1, op + .35)}" filter="url(#leve)"/>')
-    for _ in range(26):  # bolhas de luz
-        x, y, r = random.randint(0, W), random.randint(300, 1450), random.randint(8, 46)
-        corpo += f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#bolha)" opacity="{random.uniform(.25, .7):.2f}"/>'
-    for _ in range(40):  # estrelinhas
-        x, y, r = random.randint(0, W), random.randint(0, 700), random.uniform(.8, 2.2)
-        corpo += f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="#FFFFFF" opacity="{random.uniform(.4, .9):.2f}"/>'
-    s = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-         f'<defs>{defs}</defs>{corpo}</svg>')
-    png = os.path.join(tempfile.gettempdir(), "azul-papel.png")
-    render(s, png, W, H)
-    from PIL import Image
-    Image.open(png).convert("RGB").save(os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.jpg"),
-                                        quality=88, optimize=True, progressive=False)
-    os.unlink(png)
+    """Papel de parede: tools/papel-de-parede.png (degradê colorido escolhido para o Azul OS Mobile),
+    ampliado para 720 px de largura com suavização (é só degradê, não perde nitidez) e salvo em JPEG."""
+    from PIL import Image, ImageFilter
+    im = Image.open(os.path.join(ANDROID, "tools", "papel-de-parede.png")).convert("RGB")
+    larg = 720
+    im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2))
+    im.save(os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.jpg"), quality=90, optimize=True)
 
 
 def main():

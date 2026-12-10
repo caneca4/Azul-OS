@@ -106,7 +106,6 @@ class CalculadoraActivity : Activity() {
 
         val painel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.END or Gravity.BOTTOM
-            background = Estilo.vidroEscuro(this@CalculadoraActivity)
             setPadding(dp(16), dp(10), dp(16), dp(12))
         }
         visor = TextView(this).apply {
@@ -122,11 +121,12 @@ class CalculadoraActivity : Activity() {
         painel.addView(previa, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         col.addView(painel, LinearLayout.LayoutParams(MATCH_PARENT, 0, 0.32f).apply { topMargin = dp(8) })
 
-        val numero = 0xFF5D6E8C.toInt() to 0xFF232E46.toInt()
-        val operador = 0xFFFFB766.toInt() to 0xFFE4500B.toInt()
-        val funcao = 0xFFA88BFF.toInt() to 0xFF3F23A8.toInt()
-        val limpar = 0xFFFF8A72.toInt() to 0xFFD11F3C.toInt()
-        val igual = 0xFF8BEA6F.toInt() to 0xFF1E9A2C.toInt()
+        // vidro fosco nos números; cores lisas nas operações
+        val numero = 0x40FFFFFF to 0x2EFFFFFF
+        val funcao = 0x73FFFFFF to 0x59FFFFFF
+        val operador = 0xFFFFA24C.toInt() to 0xFFFF6A00.toInt()
+        val limpar = 0xFFFF6B6B.toInt() to 0xFFE8364A.toInt()
+        val igual = 0xFF3D9BFF.toInt() to 0xFF0A5FE0.toInt()
         val linhas = listOf(
             listOf("C" to limpar, "⌫" to funcao, "%" to funcao, "÷" to operador),
             listOf("7" to numero, "8" to numero, "9" to numero, "×" to operador),
@@ -140,6 +140,7 @@ class CalculadoraActivity : Activity() {
             for ((t, cor) in l) {
                 val b = Estilo.botaoLadrilho(this, t, cor.first, cor.second) { tecla(t) }.apply {
                     textSize = if (t[0].isDigit()) 28f else 26f
+                    background = Estilo.ladrilhoToque(context, cor.first, cor.second, dp(40).toFloat())
                     if (t == "⌫") contentDescription = "Apagar"
                 }
                 linha.addView(b, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
