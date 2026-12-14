@@ -189,12 +189,12 @@ def ladrilho_ygara(destino):
 
 
 def papel_de_parede():
-    """Papel de parede: tools/papel-de-parede.png (degradê colorido escolhido para o Azul OS Mobile),
-    ampliado para 720 px de largura com suavização (é só degradê, não perde nitidez) e salvo em JPEG."""
+    """Papel de parede: tools/papel-de-parede.png (formas em degradê roxo, rosa e laranja escolhidas para o Azul OS Mobile),
+    ampliado para 720 px de largura com leve suavização e salvo em JPEG."""
     from PIL import Image, ImageFilter
     im = Image.open(os.path.join(ANDROID, "tools", "papel-de-parede.png")).convert("RGB")
     larg = 720
-    im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2))
+    im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1))
     im.save(os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.jpg"), quality=90, optimize=True)
 
 
