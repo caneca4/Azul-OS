@@ -172,7 +172,7 @@ class MainActivity : Activity() {
             return
         }
         val endereco = if (Regex("^[\\w-]+(\\.[\\w-]+)+(/.*)?$").matches(texto) && ' ' !in texto) "https://$texto"
-            else "https://duckduckgo.com/?q=" + Uri.encode(texto)
+            else "https://duckduckgo.com/?kp=1&q=" + Uri.encode(texto)
         val i = Intent(Intent.ACTION_VIEW, Uri.parse(endereco)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Politicas.ygaraInstalado(this)) i.component = ComponentName(Apps.YGARA, Apps.YGARA_ATIVIDADE)
         try { startActivity(i) } catch (e: Exception) {

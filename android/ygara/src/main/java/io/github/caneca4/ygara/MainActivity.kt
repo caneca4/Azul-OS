@@ -52,7 +52,7 @@ class YgaraApp : Application() {
 class MainActivity : Activity() {
     companion object {
         const val INICIO = "https://caneca4.github.io/gov.cs/"
-        const val BUSCA = "https://duckduckgo.com/?q="
+        const val BUSCA = "https://duckduckgo.com/?kp=1&q="
     }
 
     /** Limite de abas: 12, ou 4 em celulares com até ~3 GB de RAM (cada aba do Gecko pesa na memória). */
@@ -332,7 +332,8 @@ class MainActivity : Activity() {
             setTextColor(Visual.TEXTO)
         })
         cartao.addView(TextView(this).apply {
-            text = "Este endereço não é permitido no Azul OS: outros navegadores e arquivos de instalação são bloqueados."
+            text = "Este endereço não é permitido no Azul OS: sites adultos, a rede social X, outros navegadores e " +
+                "arquivos de instalação são bloqueados."
             textSize = 15f; setTextColor(0xFF4A515A.toInt()); setPadding(0, dp(10), 0, dp(8))
         })
         avisoEndereco = TextView(this).apply {
@@ -375,9 +376,16 @@ class MainActivity : Activity() {
     private fun permitido(aba: Aba?, uri: String): Boolean {
         val esquema = uri.substringBefore(':').lowercase()
         when (esquema) {
-            "http", "https" -> if (bloqueio.bloqueado(uri)) {
-                aba?.let { a -> geckoView.post { bloquear(a, uri) } }
-                return false
+            "http", "https" -> {
+                if (bloqueio.bloqueado(uri)) {
+                    aba?.let { a -> geckoView.post { bloquear(a, uri) } }
+                    return false
+                }
+                // pesquisa sem o filtro de conteúdo adulto: recarrega com o filtro ligado
+                bloqueio.buscaSegura(uri)?.let { seguro ->
+                    geckoView.post { if (aba != null) carregar(aba, seguro) else novaAba(seguro) }
+                    return false
+                }
             }
             "about" -> if (uri != "about:blank") return false
             "data", "blob", "javascript" -> {}

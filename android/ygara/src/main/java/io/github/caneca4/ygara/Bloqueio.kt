@@ -1,28 +1,78 @@
 package io.github.caneca4.ygara
 
 import android.content.Context
+import android.net.Uri
 import org.json.JSONObject
 
 /**
  * Sites e arquivos bloqueados: a mesma lista "WebsiteFilter.Block" do Ygara de PC
  * (assets/policies.json = branding/ygara/policies.json), mais o equivalente de celular
- * (APKs e páginas de outros navegadores para Android).
+ * (APKs e páginas de outros navegadores para Android) e a lista só do celular em
+ * assets/bloqueio-celular.txt (sites pornográficos e a rede social X/Twitter).
  *
  * Os padrões seguem o formato do Firefox: "<esquema>://<host>/<caminho>", com * curinga.
  */
 class Bloqueio(ctx: Context) {
     private val padroes: List<Regex>
+    private val dominios = HashSet<String>()
+    private val palavras = mutableListOf<String>()
+    private val finais = mutableListOf<String>()
 
     init {
         val json = ctx.assets.open("policies.json").bufferedReader().use { it.readText() }
         val lista = JSONObject(json).getJSONObject("policies").getJSONObject("WebsiteFilter").getJSONArray("Block")
         val todos = (0 until lista.length()).map { lista.getString(it) } + EXTRAS_CELULAR
         padroes = todos.mapNotNull { converter(it) }
+        ctx.assets.open("bloqueio-celular.txt").bufferedReader().useLines { linhas ->
+            for (l in linhas.map { it.trim().lowercase() }) when {
+                l.isEmpty() || l.startsWith("#") -> {}
+                l.startsWith("palavra:") -> palavras.add(l.removePrefix("palavra:"))
+                l.startsWith("final:") -> finais.add("." + l.removePrefix("final:"))
+                else -> dominios.add(l)
+            }
+        }
+    }
+
+    /** O nome do site (ou um domínio acima dele) está na lista do celular? */
+    fun siteBloqueado(host: String): Boolean {
+        val h = host.lowercase().trimEnd('.').removePrefix("www.")
+        if (finais.any { h.endsWith(it) }) return true
+        if (palavras.any { it in h }) return true
+        var d = h
+        while (true) {
+            if (d in dominios) return true
+            val ponto = d.indexOf('.')
+            if (ponto < 0) return false
+            d = d.substring(ponto + 1)
+        }
     }
 
     fun bloqueado(url: String): Boolean {
         val semFragmento = url.substringBefore('#')
+        val host = try { Uri.parse(semFragmento).host } catch (e: Exception) { null }
+        if (host != null && siteBloqueado(host)) return true
         return padroes.any { it.matches(semFragmento) }
+    }
+
+    /**
+     * Pesquisa segura obrigatória: se o endereço é uma pesquisa no DuckDuckGo, Google, Bing ou Yahoo sem o
+     * filtro de conteúdo adulto no máximo, devolve o mesmo endereço com o filtro ligado (senão, null).
+     */
+    fun buscaSegura(url: String): String? {
+        val u = try { Uri.parse(url) } catch (e: Exception) { return null }
+        val h = u.host?.lowercase() ?: return null
+        val (param, valor) = when {
+            h == "duckduckgo.com" || h.endsWith(".duckduckgo.com") -> "kp" to "1"
+            Regex("^(www\\.)?google\\.[a-z.]+$").matches(h) && u.path?.startsWith("/search") == true -> "safe" to "active"
+            (h == "bing.com" || h.endsWith(".bing.com")) && u.path?.startsWith("/search") == true -> "adlt" to "strict"
+            h.endsWith("search.yahoo.com") -> "vm" to "r"
+            else -> return null
+        }
+        if (u.getQueryParameter("q") == null && u.getQueryParameter("p") == null) return null
+        if (u.getQueryParameter(param) == valor) return null
+        val b = u.buildUpon().clearQuery()
+        u.queryParameterNames.filter { it != param }.forEach { n -> u.getQueryParameters(n).forEach { b.appendQueryParameter(n, it) } }
+        return b.appendQueryParameter(param, valor).build().toString()
     }
 
     /** Arquivo baixado bloqueado pelo nome (quando o endereço não termina com a extensão). */
