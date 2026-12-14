@@ -14,7 +14,7 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 
 ## O que faz
 
-- **Launcher**: visual moderno (anos 2020): papel de parede com formas em degradê roxo, rosa e laranja (`tools/papel-de-parede.png`)
+- **Launcher**: visual moderno (anos 2020): papel de parede de praia ao pôr do sol (`tools/papel-de-parede.png`)
   atrás das barras do sistema transparentes; logo e nome "Azul OS" (Liberation Sans, fonte livre com as
   medidas da Arial; licença GPL com exceção para fontes) só no canto superior esquerdo; pesquisa em pílula de
   vidro fosco (abre no Ygara); relógio grande e fino com a data; ícones squircle em degradê com desenho branco
@@ -52,7 +52,7 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
   Um APK por arquitetura (`ygara-arm64-v8a`, `ygara-armeabi-v7a`, `ygara-x86_64`); o launcher baixa o da
   arquitetura do celular. GeckoView 161: tem bibliotecas `armeabi-v7a` e minSdk 26 (Android 8.0+).
 - **Leve em aparelho fraco**: Ygara limita a 4 abas em celulares com até ~3 GB de RAM (12 nos demais) e deixa as
-  abas de fundo paradas; papel de parede em JPEG 720x1278 (4,6 MB na memória em vez de 10 MB); grade e dock do
+  abas de fundo paradas; papel de parede em JPEG 720x1281 (4,6 MB na memória em vez de 10 MB); grade e dock do
   launcher se ajustam a telas de 360x640 dp (1080x1920 a 480 dpi).
 - **Instalação por QR Code**: o celular baixa o launcher da release `mobile`, confere o certificado de
   assinatura (por isso o QR continua valendo depois das atualizações), vira Device Owner e o launcher baixa

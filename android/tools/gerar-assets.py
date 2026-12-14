@@ -3,7 +3,7 @@
 
 - Ícones modernos: squircle em degradê diagonal com desenho branco, sem brilho de vidro
   (telefone, mensagens, câmera, contatos, relógio, agenda, música...). Nada copiado de outro sistema.
-- Papel de parede: tools/papel-de-parede.png ampliado para 720 px (JPEG).
+- Papel de parede: tools/papel-de-parede.png em 720 px com véu escuro suave (JPEG).
 - Logo do Azul OS (canto superior esquerdo do launcher) e ícones dos apps.
 - assets/policies.json do Ygara: cópia de branding/ygara/policies.json.
 
@@ -189,12 +189,25 @@ def ladrilho_ygara(destino):
 
 
 def papel_de_parede():
-    """Papel de parede: tools/papel-de-parede.png (formas em degradê roxo, rosa e laranja escolhidas para o Azul OS Mobile),
-    ampliado para 720 px de largura com leve suavização e salvo em JPEG."""
-    from PIL import Image, ImageFilter
+    """Papel de parede: tools/papel-de-parede.png (praia ao pôr do sol escolhida para o Azul OS Mobile),
+    redimensionado para 720 px de largura, com um véu escuro suave no alto (título, busca e relógio) e embaixo
+    (dock) para o texto branco continuar legível sobre o céu claro, e salvo em JPEG."""
+    from PIL import Image
     im = Image.open(os.path.join(ANDROID, "tools", "papel-de-parede.png")).convert("RGB")
     larg = 720
-    im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1))
+    im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS)
+    alt = im.height
+    veu = Image.new("L", (1, alt))
+    for y in range(alt):
+        t = y / alt
+        a = 0.14
+        if t < 0.55:
+            a += 0.36 * (1 - t / 0.55) ** 1.1
+        elif t > 0.58:
+            a += 0.24 * ((t - 0.58) / 0.42) ** 1.2
+        veu.putpixel((0, y), round(255 * a))
+    escuro = Image.new("RGB", im.size, (10, 20, 40))
+    im = Image.composite(escuro, im, veu.resize(im.size))
     im.save(os.path.join(LAUNCHER_RES, "drawable-nodpi", "papel_de_parede.jpg"), quality=90, optimize=True)
 
 
