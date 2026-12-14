@@ -163,7 +163,7 @@ jobs:
           git init -q -b android-prints-api${{ matrix.api }}
           git add -A
           git -c user.name="Azul OS CI" -c user.email="ci@azul-os.invalid" commit -q -m "Prints do teste ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-prints-api${{ matrix.api }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-prints-api${{ matrix.api }} || echo "::warning::não deu para enviar os prints (outra execução enviou ao mesmo tempo)"
 
   release:
     name: Publicar na release "mobile" (atualização automática)
