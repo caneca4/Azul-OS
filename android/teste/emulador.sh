@@ -160,6 +160,8 @@ atividade
 echo "== X (Twitter) e site adulto bloqueados no Ygara"
 adb shell am start -a android.intent.action.VIEW -d https://x.com/
 print 4b-ygara-x-bloqueado 10
+adb shell am start -a android.intent.action.VIEW -d https://www.reddit.com/
+print 4d-ygara-reddit-bloqueado 10
 adb shell am start -a android.intent.action.VIEW -d https://www.pornhub.com/
 print 4c-ygara-adulto-bloqueado 10
 adb logcat -d -s AzulOS:* GeckoSession:E | tail -40

@@ -10,6 +10,13 @@ t.co
 twimg.com
 twitter.co
 
+# ---- Reddit
+reddit.com
+redd.it
+redditmedia.com
+redditstatic.com
+reddit.app.link
+
 # ---- Domínios de topo adultos
 final:xxx
 final:porn

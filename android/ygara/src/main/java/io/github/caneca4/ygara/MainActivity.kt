@@ -332,8 +332,8 @@ class MainActivity : Activity() {
             setTextColor(Visual.TEXTO)
         })
         cartao.addView(TextView(this).apply {
-            text = "Este endereço não é permitido no Azul OS: sites adultos, a rede social X, outros navegadores e " +
-                "arquivos de instalação são bloqueados."
+            text = "Este endereço não é permitido no Azul OS: sites adultos, outros navegadores e arquivos de " +
+                "instalação são bloqueados."
             textSize = 15f; setTextColor(0xFF4A515A.toInt()); setPadding(0, dp(10), 0, dp(8))
         })
         avisoEndereco = TextView(this).apply {
