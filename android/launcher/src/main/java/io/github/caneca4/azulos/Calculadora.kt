@@ -94,10 +94,9 @@ class CalculadoraActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Estilo.telaCheia(this)
-        val raiz = FrameLayout(this)
-        raiz.addView(ImageView(this).apply {
-            setImageResource(R.drawable.papel_de_parede); scaleType = ImageView.ScaleType.CENTER_CROP
-        }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        // fundo preto liso (sem o papel de parede)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
+        val raiz = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setPadding(dp(12), dp(6), dp(12), dp(12))
         }

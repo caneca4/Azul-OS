@@ -46,8 +46,8 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 - **Ygara**: app próprio com GeckoView (não é fork do Fenix); abas, barra de endereço branca com foco azul,
   voltar/avançar azuis, barra branca lisa e endereço em pílula; página inicial https://caneca4.github.io/gov.cs/; bloqueia os
   mesmos sites e arquivos da `branding/ygara/policies.json` do PC, mais APKs e páginas de outros navegadores
-  para Android; só no celular, também bloqueia sites pornográficos e a rede social X (Twitter: x.com,
-  twitter.com, t.co, twimg.com), o Reddit (reddit.com, redd.it) pela lista `ygara/src/main/assets/bloqueio-celular.txt` (domínios com
+  para Android; só no celular, também bloqueia sites pornográficos e veículos de notícia (sites
+  de jornais, revistas, TVs e agências, do Brasil e do mundo) pela lista `ygara/src/main/assets/bloqueio-celular.txt` (domínios com
   subdomínios, palavras no nome do site e TLDs .xxx/.porn/.adult/.sex) bloqueia pesquisas com termos da lista (`busca:`, hoje "taiwan") e força a pesquisa segura
   (DuckDuckGo `kp=1`, Google `safe=active`, Bing `adlt=strict`, Yahoo `vm=r`); `about:config` desligado.
   Um APK por arquitetura (`ygara-arm64-v8a`, `ygara-armeabi-v7a`, `ygara-x86_64`); o launcher baixa o da

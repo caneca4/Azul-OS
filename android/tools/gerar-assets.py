@@ -51,10 +51,11 @@ BRANCO = 'fill="#FFFFFF"'
 
 # paleta (nome -> (cor de cima, cor de baixo))
 COR = {
-    "ygara": ("#6FB6FF", "#2F6FEB"), "telefone": ("#8EE59A", "#2FB459"), "mensagens": ("#FFD36B", "#F5A01E"),
-    "camera": ("#B9A8FF", "#7B62E8"), "configuracoes": ("#9CC9FF", "#4F86E8"), "contatos": ("#7FE3C4", "#22B08A"),
-    "galeria": ("#FFA3C8", "#E8508A"), "calculadora": ("#FFC27A", "#F28C28"), "relogio": ("#A3B8FF", "#5468E0"),
-    "agenda": ("#FF9C9C", "#E8485A"), "musica": ("#8FD0FF", "#3E8EF0"), "sobre": ("#D3A6FF", "#9B5DE5"),
+    # tons do papel de parede: azuis do mar, turquesa do céu, pêssego, laranja e coral do pôr do sol
+    "ygara": ("#5BC8F5", "#1E6FD0"), "telefone": ("#62D9C8", "#1C9C93"), "mensagens": ("#FFD08A", "#F39A4A"),
+    "camera": ("#6A8EDD", "#2E4C9E"), "configuracoes": ("#8DAFCF", "#4A6E96"), "contatos": ("#7EDBEA", "#2A9EC2"),
+    "galeria": ("#FFA48E", "#E8586A"), "calculadora": ("#FFC47A", "#F08A3C"), "relogio": ("#7895E2", "#3A55B5"),
+    "agenda": ("#FF8F7E", "#DE4659"), "musica": ("#F7AFC2", "#D9607E"), "sobre": ("#5CC2DE", "#1F7FB0"),
 }
 
 

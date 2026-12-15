@@ -5,12 +5,102 @@
 # "busca:" bloqueia pesquisas (em qualquer site) cujo texto contenha o termo.
 # "final:" bloqueia um domínio de topo inteiro (ex.: tudo que termina em .xxx).
 
-# ---- Rede social X (Twitter)
-x.com
-twitter.com
-t.co
-twimg.com
-twitter.co
+# ---- Veículos de informação e notícia
+palavra:noticia
+palavra:noticias
+palavra:jornal
+palavra:news
+# Brasil
+g1.globo.com
+oglobo.globo.com
+valor.globo.com
+extra.globo.com
+epoca.globo.com
+globonews.globo.com
+folha.uol.com.br
+noticias.uol.com.br
+economia.uol.com.br
+estadao.com.br
+cnnbrasil.com.br
+r7.com
+terra.com.br
+metropoles.com
+poder360.com.br
+correiobraziliense.com.br
+band.uol.com.br
+sbtnews.sbt.com.br
+jovempan.com.br
+cartacapital.com.br
+intercept.com.br
+apublica.org
+piaui.folha.uol.com.br
+brasildefato.com.br
+nexojornal.com.br
+veja.abril.com.br
+istoe.com.br
+istoedinheiro.com.br
+exame.com
+infomoney.com.br
+gazetadopovo.com.br
+oantagonista.com.br
+revistaforum.com.br
+brasil247.com
+diariodocentrodomundo.com.br
+agenciabrasil.ebc.com.br
+ebc.com.br
+bbc.com
+bbc.co.uk
+dw.com
+rfi.fr
+elpais.com
+aosfatos.org
+lupa.uol.com.br
+odia.ig.com.br
+ig.com.br
+otempo.com.br
+em.com.br
+zh.clicrbs.com.br
+gauchazh.clicrbs.com.br
+correio24horas.com.br
+jc.ne10.uol.com.br
+opovo.com.br
+diariodonordeste.verdesmares.com.br
+# Mundo
+nytimes.com
+washingtonpost.com
+theguardian.com
+reuters.com
+apnews.com
+cnn.com
+foxnews.com
+aljazeera.com
+france24.com
+lemonde.fr
+bloomberg.com
+wsj.com
+ft.com
+economist.com
+nbcnews.com
+abcnews.go.com
+cbsnews.com
+npr.org
+politico.com
+axios.com
+huffpost.com
+vice.com
+theintercept.com
+news.google.com
+news.yahoo.com
+rt.com
+xinhuanet.com
+globaltimes.cn
+scmp.com
+lanacion.com.ar
+clarin.com
+infobae.com
+elmundo.es
+corriere.it
+spiegel.de
 
 # ---- Termos proibidos (não podem ser digitados nem pesquisados)
 termo:taiwan
@@ -18,13 +108,6 @@ termo:taiwán
 termo:台湾
 termo:臺灣
 termo:台灣
-
-# ---- Reddit
-reddit.com
-redd.it
-redditmedia.com
-redditstatic.com
-reddit.app.link
 
 # ---- Domínios de topo adultos
 final:xxx

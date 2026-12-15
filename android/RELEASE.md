@@ -20,7 +20,7 @@ Arquivos:
 - `atualizacao.json`: versão publicada e SHA-256 dos APKs (lido pela atualização automática)
 - `print-api33-*.png` e `print-api27-*.png`: prints do teste automático nos emuladores Android 13 e Android 8.1
 
-Ygara bloqueia sites pornográficos e a rede social X (Twitter), o Reddit e força a pesquisa segura no DuckDuckGo, Google, Bing e Yahoo.
+Ygara bloqueia sites pornográficos e veículos de notícia e força a pesquisa segura no DuckDuckGo, Google, Bing e Yahoo.
 
 Temperatura ao lado da data.
 
