@@ -150,8 +150,11 @@ def l_sobre():
 
 
 def l_ygara():
-    """Ladrilho azul: o globo do Ygara (com a canoa) é colado por cima em ladrilho_ygara()."""
-    return ladrilho("ygara", "")
+    """Ygara: globo em traço só com os meridianos."""
+    g = (f'<circle cx="64" cy="64" r="32" {T}/>'
+         f'<ellipse cx="64" cy="64" rx="13" ry="32" {T}/>'
+         f'<path {T} d="M64,32 V96"/>')
+    return ladrilho("ygara", g)
 
 
 # nome do drawable -> função que devolve o SVG
@@ -169,19 +172,6 @@ ICONES_LAUNCHER = {
     "ic_musica": l_musica,
     "ic_sobre": l_sobre,
 }
-
-
-def ladrilho_ygara(destino):
-    """Cola o globo do Ygara (com a canoa) no centro do ladrilho azul."""
-    from PIL import Image
-    globo = os.path.join(tempfile.gettempdir(), "ygara-globo.png")
-    with open(os.path.join(BRANDING, "ygara", "ygara.svg")) as f:
-        render(f.read(), globo, 136)
-    fundo = Image.open(destino).convert("RGBA")
-    g = Image.open(globo).convert("RGBA")
-    fundo.alpha_composite(g, ((192 - 136) // 2, (192 - 136) // 2 - 4))
-    fundo.save(destino)
-    os.unlink(globo)
 
 
 def papel_de_parede():
@@ -211,7 +201,6 @@ def main():
     nodpi = os.path.join(LAUNCHER_RES, "drawable-nodpi")
     for nome, f in ICONES_LAUNCHER.items():
         render(f(), os.path.join(nodpi, f"{nome}.png"), 192)
-    ladrilho_ygara(os.path.join(nodpi, "ic_ygara.png"))
     papel_de_parede()
     with open(os.path.join(BRANDING, "logo", "azul-logo-icon.svg")) as f:
         logo = f.read()
@@ -221,7 +210,7 @@ def main():
     render(globo, os.path.join(YGARA_RES, "drawable-nodpi", "ygara_globo.png"), 256)
     for dens, px in MIPMAP.items():
         render(logo, os.path.join(LAUNCHER_RES, f"mipmap-{dens}", "ic_launcher.png"), px)
-        render(globo, os.path.join(YGARA_RES, f"mipmap-{dens}", "ic_launcher.png"), px)
+        render(l_ygara(), os.path.join(YGARA_RES, f"mipmap-{dens}", "ic_launcher.png"), px)
     os.makedirs(YGARA_ASSETS, exist_ok=True)
     shutil.copy(os.path.join(BRANDING, "ygara", "policies.json"), os.path.join(YGARA_ASSETS, "policies.json"))
     print(f"ok: {len(ICONES_LAUNCHER)} ícones, papel de parede, logo e ícones dos apps")
