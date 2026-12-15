@@ -150,10 +150,11 @@ def l_sobre():
 
 
 def l_ygara():
-    """Ygara: globo em traço só com os meridianos."""
+    """Ygara: globo em traço com meridianos, equador e dois paralelos curvos."""
     g = (f'<circle cx="64" cy="64" r="32" {T}/>'
-         f'<ellipse cx="64" cy="64" rx="13" ry="32" {T}/>'
-         f'<path {T} d="M64,32 V96"/>')
+         f'<ellipse cx="64" cy="64" rx="14" ry="32" {T}/>'
+         f'<path {T} d="M64,32 V96 M32,64 H96"/>'
+         f'<path {T} d="M39,44 Q64,34 89,44 M39,84 Q64,94 89,84"/>')
     return ladrilho("ygara", g)
 
 
