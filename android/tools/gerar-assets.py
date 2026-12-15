@@ -55,7 +55,6 @@ COR = {
     "camera": ("#B9A8FF", "#7B62E8"), "configuracoes": ("#9CC9FF", "#4F86E8"), "contatos": ("#7FE3C4", "#22B08A"),
     "galeria": ("#FFA3C8", "#E8508A"), "calculadora": ("#FFC27A", "#F28C28"), "relogio": ("#A3B8FF", "#5468E0"),
     "agenda": ("#FF9C9C", "#E8485A"), "musica": ("#8FD0FF", "#3E8EF0"), "sobre": ("#D3A6FF", "#9B5DE5"),
-    "whatsapp": ("#7FE39A", "#25A24B"), "xiaohongshu": ("#FF8A8A", "#E23B45"),
 }
 
 
@@ -150,20 +149,6 @@ def l_sobre():
     return ladrilho("sobre", g)
 
 
-def l_whatsapp():
-    """Ícone genérico (antes de instalar): balão de conversa redondo. Instalado, o launcher usa o do app."""
-    g = (f'<path {T} d="M64,32 a31,31 0 1 1 -16.5,57.3 L34,94 l4.4,-13 A31,31 0 0 1 64,32 Z"/>'
-         f'<path {PONTO} d="M52,63 h0.1 M64,63 h0.1 M76,63 h0.1"/>')
-    return ladrilho("whatsapp", g)
-
-
-def l_xiaohongshu():
-    """Ícone genérico (antes de instalar): caderno de notas. Instalado, o launcher usa o do app."""
-    g = (f'<path {T} d="M40,34 h42 q8,0 8,8 v52 H48 q-8,0 -8,-8 Z"/>'
-         f'<path {T} d="M40,86 q0,-8 8,-8 h42 M54,48 h22 M54,60 h16"/>')
-    return ladrilho("xiaohongshu", g)
-
-
 def l_ygara():
     """Ygara: globo em traço com meridianos (eixo e uma elipse) e três paralelos (equador e dois retos)."""
     g = (f'<circle cx="64" cy="64" r="32" {T}/>'
@@ -186,8 +171,6 @@ ICONES_LAUNCHER = {
     "ic_agenda": l_agenda,
     "ic_musica": l_musica,
     "ic_sobre": l_sobre,
-    "ic_whatsapp": l_whatsapp,
-    "ic_xiaohongshu": l_xiaohongshu,
 }
 
 

@@ -24,12 +24,7 @@ object Apps {
         val icone: Int,
         val especial: Especial = Especial.NENHUM,
         val intencao: (Context) -> Intent? = { null },
-        /** Pacote na Play Store: o ícone aparece mesmo sem o app; tocar abre a página para instalar. */
-        val loja: String? = null,
     )
-
-    private fun daLoja(id: String, rotulo: String, icone: Int, pacote: String) =
-        App(id, rotulo, icone, loja = pacote, intencao = { ctx -> ctx.packageManager.getLaunchIntentForPackage(pacote) })
 
     private fun categoria(cat: String) = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat)
 
@@ -57,19 +52,10 @@ object Apps {
     val agenda = App("agenda", "Agenda", R.drawable.ic_agenda, intencao = { categoria(Intent.CATEGORY_APP_CALENDAR) })
     val musica = App("musica", "Música", R.drawable.ic_musica, intencao = { categoria(Intent.CATEGORY_APP_MUSIC) })
     val sobre = App("sobre", "Sobre o Azul OS", R.drawable.ic_sobre, Especial.SOBRE)
-    // Apps de fora que vêm na tela inicial (instalados pela Play Store na primeira vez que forem tocados)
-    val whatsapp = daLoja("whatsapp", "WhatsApp", R.drawable.ic_whatsapp, "com.whatsapp")
-    val xiaohongshu = daLoja("xiaohongshu", "Xiaohongshu", R.drawable.ic_xiaohongshu, "com.xingin.xhs")
-
-    const val PLAY_STORE = "com.android.vending"
-
-    fun instalado(ctx: Context, pacote: String) = try {
-        ctx.packageManager.getPackageInfo(pacote, 0); true
-    } catch (e: PackageManager.NameNotFoundException) { false }
 
     /** Dock embaixo (sem nomes) e grade com o resto dos apps permitidos. */
     val dock = listOf(ygara, telefone, mensagens, camera, configuracoes)
-    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, whatsapp, xiaohongshu, sobre)
+    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, sobre)
     val todos = dock + grade
 
     /** Pacote que atende a intenção, ou null se o celular não tiver esse app. */
@@ -95,9 +81,7 @@ object Apps {
     /** Pacotes que o modo travado deixa abrir. */
     fun pacotesPermitidos(ctx: Context): Array<String> {
         val s = linkedSetOf(ctx.packageName, YGARA)
-        todos.forEach { a -> a.loja?.let { s.add(it) }; pacote(ctx, a)?.let { s.add(it) } }
-        // Play Store (só para instalar e atualizar o WhatsApp e o Xiaohongshu) e as telas da conta Google
-        s.addAll(listOf(PLAY_STORE, "com.google.android.gms"))
+        todos.forEach { a -> pacote(ctx, a)?.let { s.add(it) } }
         // Telas do sistema necessárias para os apps permitidos funcionarem:
         // chamadas (Samsung/Google/AOSP), pedidos de permissão e a janela "abrir com".
         s.addAll(listOf(
