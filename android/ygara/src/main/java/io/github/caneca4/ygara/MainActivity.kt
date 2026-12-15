@@ -327,7 +327,7 @@ class MainActivity : Activity() {
         }
         cartao.addView(faixa, LinearLayout.LayoutParams(MATCH_PARENT, dp(6)).apply { bottomMargin = dp(16) })
         cartao.addView(TextView(this).apply {
-            text = "O Ygara bloqueou esta página"
+            text = "Esta página não pode ser acessada"
             textSize = 21f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Visual.TEXTO)
         })

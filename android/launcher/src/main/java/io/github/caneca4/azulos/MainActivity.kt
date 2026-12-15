@@ -421,18 +421,9 @@ class MainActivity : Activity() {
     }
 
     private fun sobre() {
-        val msg = buildString {
-            append("Azul OS Mobile ${BuildConfig.VERSION_NAME}\n\n")
-            append("Navegador: Ygara\n")
-            append("Atualização automática pelo GitHub\n")
-            append(if (Politicas.ehDono(this@MainActivity)) "Celular administrado pelo Azul OS" else "Azul OS como tela inicial comum")
-            if (Senha.ehPadrao(this@MainActivity) && Politicas.ehDono(this@MainActivity))
-                append("\n\nA senha de administrador ainda é a padrão.")
-        }
         dialogo()
             .setIcon(R.drawable.logo_azul)
-            .setTitle("Sobre o Azul OS")
-            .setMessage(msg)
+            .setTitle("Azul OS Mobile ${BuildConfig.VERSION_NAME}")
             .setPositiveButton("OK", null)
             .show()
     }
