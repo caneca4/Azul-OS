@@ -28,7 +28,7 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 - **Atualização automática**: a cada envio para a `main`, o GitHub Actions publica os APKs e o
   `atualizacao.json` na release `mobile`. O celular confere a cada 3 horas (com a tela apagada) e sempre que
   volta à tela inicial (no máximo a cada 30 min); havendo versão nova, baixa, confere SHA-256 e assinatura e
-  instala sozinho (primeiro o Ygara, depois o launcher). Também dá para forçar em Configurações → senha →
+  instala sozinho (primeiro o launcher, depois o Ygara). Também dá para forçar em Configurações → senha →
   **Procurar atualização agora**. Exige a chave de assinatura permanente (abaixo).
 - **Modo travado** (Device Owner): no Android 9+, Lock Task Mode só com os apps permitidos (Home,
   notificações e menu de desligar liberados por `setLockTaskFeatures`; **sem** o botão de apps recentes e sem

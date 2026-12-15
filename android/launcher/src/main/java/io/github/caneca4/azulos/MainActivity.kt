@@ -414,7 +414,8 @@ class MainActivity : Activity() {
         Toast.makeText(this, "Procurando atualização…", Toast.LENGTH_SHORT).show()
         Atualizador.verificar(this, forcar = true) {
             runOnUiThread {
-                Toast.makeText(this, Atualizador.situacao ?: "O Azul OS está atualizado (versão ${BuildConfig.VERSION_NAME}).",
+                Toast.makeText(this, Atualizador.situacao ?: Atualizador.ultimoErro(this)
+                    ?: "O Azul OS está atualizado (versão ${BuildConfig.VERSION_NAME}).",
                     Toast.LENGTH_LONG).show()
             }
         }

@@ -55,7 +55,9 @@ object InstaladorYgara {
         rodando.set(false)
         if (ok) {
             avisar(null)
-            Politicas.aplicar(ctx)
+            // em segundo plano: no Android 8.x reaplicar percorre todos os apps e pode travar o recebedor
+            val app = ctx.applicationContext
+            Thread { try { Politicas.aplicar(app) } catch (e: Exception) { Log.w(TAG, "aplicar políticas", e) } }.start()
         } else {
             avisar("Não foi possível instalar o Ygara: ${msg ?: "erro"}")
         }

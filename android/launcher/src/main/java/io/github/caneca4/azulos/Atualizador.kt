@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * arquivo atualizacao.json (número da versão + SHA-256 de cada APK). O celular confere esse arquivo
  * a cada 3 horas (JobScheduler, com internet) e toda vez que volta à tela inicial (no máximo a cada
  * 30 min). Havendo versão nova, baixa, confere SHA-256 e assinatura (tem de ser a mesma chave do
- * launcher instalado) e instala sem perguntar: primeiro o Ygara, depois o próprio launcher.
+ * * launcher instalado) e instala sem perguntar: primeiro o próprio launcher, depois o Ygara.
  */
 object Atualizador {
     private const val TAG = "AzulOS"
@@ -61,7 +61,8 @@ object Atualizador {
                 atualizar(app)
             } catch (e: Exception) {
                 Log.w(TAG, "verificação de atualização", e)
-                situacao = "Não foi possível procurar atualizações: ${e.message}"
+                situacao = "Não foi possível atualizar: ${e.message}"
+                prefs(app).edit().putString("erro_atualizacao", situacao).apply()
             } finally {
                 rodando.set(false)
                 fim?.invoke()
@@ -75,23 +76,25 @@ object Atualizador {
         val nova = j.getLong("versionCode")
         Log.i(TAG, "atualização: publicada $nova, instalada ${BuildConfig.VERSION_CODE}")
 
-        // 1) Ygara (se já estiver instalado e houver versão nova para a arquitetura do celular)
-        val yg = j.optJSONObject("ygara")
-        val instaladaYgara = Rede.versaoInstalada(ctx, Apps.YGARA)
-        val abi = yg?.optJSONObject(InstaladorYgara.abi())
-        if (yg != null && abi != null && instaladaYgara in 0 until yg.getLong("versionCode")) {
-            situacao = "Atualizando o Ygara…"
-            baixarEInstalar(ctx, base + abi.getString("arquivo"), abi.getString("sha256"), Apps.YGARA, "ygara-novo.apk")
-            return // o launcher é visto quando o Ygara terminar (ResultadoInstalacao chama verificar de novo)
-        }
-        // 2) O próprio launcher (o processo reinicia; PacoteAtualizado reaplica tudo)
+        // 1) Primeiro o próprio launcher: é ele que traz as correções do atualizador. O processo reinicia e
+        //    PacoteAtualizado chama verificar() de novo para seguir com o Ygara.
         if (nova > BuildConfig.VERSION_CODE) {
             val l = j.getJSONObject("launcher")
             situacao = "Atualizando o Azul OS…"
             baixarEInstalar(ctx, base + l.getString("arquivo"), l.getString("sha256"), ctx.packageName, "azul-os-novo.apk")
             return
         }
+        // 2) Depois o Ygara (se já estiver instalado e houver versão nova para a arquitetura do celular)
+        val yg = j.optJSONObject("ygara")
+        val instaladaYgara = Rede.versaoInstalada(ctx, Apps.YGARA)
+        val abi = yg?.optJSONObject(InstaladorYgara.abi())
+        if (yg != null && abi != null && instaladaYgara in 0 until yg.getLong("versionCode")) {
+            situacao = "Atualizando o Ygara…"
+            baixarEInstalar(ctx, base + abi.getString("arquivo"), abi.getString("sha256"), Apps.YGARA, "ygara-novo.apk")
+            return
+        }
         situacao = null
+        prefs(ctx).edit().remove("erro_atualizacao").apply()
     }
 
     private fun baixarEInstalar(ctx: Context, url: String, sha: String, pacote: String, nome: String) {
@@ -106,7 +109,11 @@ object Atualizador {
     fun falhou(ctx: Context, msg: String) {
         Log.w(TAG, "atualização falhou: $msg")
         situacao = null
+        prefs(ctx).edit().putString("erro_atualizacao", "A última atualização falhou: $msg").apply()
     }
+
+    /** Último erro de atualização (para o administrador ver em "Procurar atualização agora"). */
+    fun ultimoErro(ctx: Context): String? = prefs(ctx).getString("erro_atualizacao", null)
 }
 
 /** Verificação periódica. Com a tela ligada (alguém usando o celular) só confere quando voltar à tela inicial. */
@@ -132,6 +139,8 @@ class PacoteAtualizado : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_BOOT_COMPLETED -> {
                 Politicas.aplicar(context)
                 Atualizador.agendar(context)
+                // launcher novo: segue com o Ygara, se também tiver versão nova
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Atualizador.verificar(context, forcar = true)
                 if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && Politicas.ehDono(context)) {
                     try {
                         context.startActivity(Intent(context, MainActivity::class.java)

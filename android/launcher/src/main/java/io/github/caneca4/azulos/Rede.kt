@@ -97,9 +97,9 @@ class ResultadoInstalacao : BroadcastReceiver() {
         val pacote = intent.getStringExtra("pacote") ?: Apps.YGARA
         when (val st = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_SUCCESS -> {
-                if (pacote == Apps.YGARA) InstaladorYgara.terminou(context, true, null)
-                // Ygara atualizado: agora vê se o próprio launcher também tem versão nova
+                // primeiro vê se ainda falta algo (antes de reaplicar as políticas, que pode demorar)
                 Atualizador.verificar(context, forcar = true)
+                if (pacote == Apps.YGARA) InstaladorYgara.terminou(context, true, null)
             }
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
