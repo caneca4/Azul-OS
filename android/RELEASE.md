@@ -7,7 +7,7 @@ Azul OS Mobile para celulares Android 8.1 a 14, de 64 bits (ex.: Samsung Galaxy 
 4. O celular baixa o launcher `azul-os-launcher.apk`, confere a assinatura e o Azul OS passa a administrar o aparelho.
 5. Ao chegar na tela inicial, o Azul OS baixa e instala sozinho o Ygara da arquitetura do celular.
 
-Novidades: visual moderno (papel de parede de praia ao pôr do sol, ícones de traço fino em degradê suave, vidro fosco, diálogos e
+Novidades: visual moderno (papel de parede de mar azul ao pôr do sol, ícones de traço fino em degradê suave, vidro fosco, diálogos e
 animações do Android atual; Ygara com barra branca lisa), Calculadora e Relógio (alarmes, cronômetro e
 temporizador) próprios e **atualização automática**: o celular confere esta release a cada 3 horas e ao voltar
 à tela inicial e se atualiza sozinho. A atualização só é aceita se os APKs forem assinados com a mesma chave do
@@ -21,6 +21,8 @@ Arquivos:
 - `print-api33-*.png` e `print-api27-*.png`: prints do teste automático nos emuladores Android 13 e Android 8.1
 
 Ygara bloqueia sites pornográficos e a rede social X (Twitter), o Reddit e força a pesquisa segura no DuckDuckGo, Google, Bing e Yahoo.
+
+Temperatura ao lado da data. WhatsApp e Xiaohongshu na tela inicial (instalados pela Play Store no primeiro toque).
 
 Modo travado: no Android 9 ou mais novo usa o Lock Task Mode (Home, notificações e menu de desligar liberados; sem o botão de apps recentes). Sem tela de bloqueio: o celular liga direto na tela inicial (enquanto não tiver PIN/senha/padrão). No Android 8.x esconde os apps que não são permitidos (inclusive as Configurações do Android), deixando Home, notificações e menu de desligar funcionando normalmente.
 

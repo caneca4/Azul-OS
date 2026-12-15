@@ -55,6 +55,7 @@ COR = {
     "camera": ("#B9A8FF", "#7B62E8"), "configuracoes": ("#9CC9FF", "#4F86E8"), "contatos": ("#7FE3C4", "#22B08A"),
     "galeria": ("#FFA3C8", "#E8508A"), "calculadora": ("#FFC27A", "#F28C28"), "relogio": ("#A3B8FF", "#5468E0"),
     "agenda": ("#FF9C9C", "#E8485A"), "musica": ("#8FD0FF", "#3E8EF0"), "sobre": ("#D3A6FF", "#9B5DE5"),
+    "whatsapp": ("#7FE39A", "#25A24B"), "xiaohongshu": ("#FF8A8A", "#E23B45"),
 }
 
 
@@ -149,6 +150,20 @@ def l_sobre():
     return ladrilho("sobre", g)
 
 
+def l_whatsapp():
+    """Ícone genérico (antes de instalar): balão de conversa redondo. Instalado, o launcher usa o do app."""
+    g = (f'<path {T} d="M64,32 a31,31 0 1 1 -16.5,57.3 L34,94 l4.4,-13 A31,31 0 0 1 64,32 Z"/>'
+         f'<path {PONTO} d="M52,63 h0.1 M64,63 h0.1 M76,63 h0.1"/>')
+    return ladrilho("whatsapp", g)
+
+
+def l_xiaohongshu():
+    """Ícone genérico (antes de instalar): caderno de notas. Instalado, o launcher usa o do app."""
+    g = (f'<path {T} d="M40,34 h42 q8,0 8,8 v52 H48 q-8,0 -8,-8 Z"/>'
+         f'<path {T} d="M40,86 q0,-8 8,-8 h42 M54,48 h22 M54,60 h16"/>')
+    return ladrilho("xiaohongshu", g)
+
+
 def l_ygara():
     """Ygara: globo em traço com meridianos (eixo e uma elipse) e três paralelos (equador e dois retos)."""
     g = (f'<circle cx="64" cy="64" r="32" {T}/>'
@@ -171,11 +186,13 @@ ICONES_LAUNCHER = {
     "ic_agenda": l_agenda,
     "ic_musica": l_musica,
     "ic_sobre": l_sobre,
+    "ic_whatsapp": l_whatsapp,
+    "ic_xiaohongshu": l_xiaohongshu,
 }
 
 
 def papel_de_parede():
-    """Papel de parede: tools/papel-de-parede.png (praia ao pôr do sol escolhida para o Azul OS Mobile),
+    """Papel de parede: tools/papel-de-parede.png (mar azul ao pôr do sol escolhido para o Azul OS Mobile),
     redimensionado para 720 px de largura, com um véu escuro suave no alto (título, busca e relógio) e embaixo
     (dock) para o texto branco continuar legível sobre o céu claro, e salvo em JPEG."""
     from PIL import Image
@@ -186,11 +203,11 @@ def papel_de_parede():
     veu = Image.new("L", (1, alt))
     for y in range(alt):
         t = y / alt
-        a = 0.14
-        if t < 0.55:
-            a += 0.36 * (1 - t / 0.55) ** 1.1
-        elif t > 0.58:
-            a += 0.24 * ((t - 0.58) / 0.42) ** 1.2
+        a = 0.06
+        if t < 0.5:
+            a += 0.30 * (1 - t / 0.5) ** 1.2
+        elif t > 0.6:
+            a += 0.16 * ((t - 0.6) / 0.4) ** 1.2
         veu.putpixel((0, y), round(255 * a))
     escuro = Image.new("RGB", im.size, (10, 20, 40))
     im = Image.composite(escuro, im, veu.resize(im.size))

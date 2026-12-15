@@ -37,6 +37,7 @@ class MainActivity : Activity() {
     private lateinit var aviso: TextView
     private lateinit var estado: TextView
     private lateinit var hora: TextClock
+    private lateinit var clima: TextView
     private lateinit var busca: EditText
     private lateinit var raiz: FrameLayout
     private var politicasAplicadas = false
@@ -203,12 +204,22 @@ class MainActivity : Activity() {
             setShadowLayer(10f, 0f, 2f, 0x99000000.toInt())
         }
         addView(hora)
-        addView(TextClock(context).apply {
-            format24Hour = "EEEE, d 'de' MMMM"; format12Hour = format24Hour
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            textSize = 16f
-            Estilo.rotulo(this)
-        })
+            addView(TextClock(context).apply {
+                format24Hour = "EEEE, d 'de' MMMM"; format12Hour = format24Hour
+                textSize = 16f
+                Estilo.rotulo(this)
+            })
+            // temperatura de agora (Open-Meteo), atualizada a cada 30 min
+            clima = TextView(context).apply {
+                textSize = 16f
+                Estilo.rotulo(this)
+                text = Clima.texto(this@MainActivity) ?: ""
+            }
+            addView(clima)
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
     }
 
     override fun onResume() {
@@ -220,6 +231,7 @@ class MainActivity : Activity() {
         Atualizador.agendar(this)
         Atualizador.naTelaInicial(this)
         Despertador.agendarTodos(this)
+        Clima.atualizar(this) { t -> clima.text = t ?: "" }
         esconderTeclado()
         montar()
     }
@@ -259,7 +271,7 @@ class MainActivity : Activity() {
     }
 
     private fun disponivel(app: Apps.App) =
-        app.especial != Apps.Especial.NENHUM || app === Apps.ygara || Apps.pacote(this, app) != null
+        app.especial != Apps.Especial.NENHUM || app === Apps.ygara || app.loja != null || Apps.pacote(this, app) != null
 
     private fun icone(app: Apps.App, tamanho: Int, comRotulo: Boolean): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -269,7 +281,13 @@ class MainActivity : Activity() {
         isClickable = true
         contentDescription = app.rotulo
         addView(FrameLayout(context).apply {
-            addView(ImageView(context).apply { setImageResource(app.icone) }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(ImageView(context).apply {
+                // app de fora já instalado: usa o ícone do próprio app
+                val proprio = app.loja?.takeIf { Apps.instalado(context, it) }?.let {
+                    try { context.packageManager.getApplicationIcon(it) } catch (e: Exception) { null }
+                }
+                if (proprio != null) setImageDrawable(proprio) else setImageResource(app.icone)
+            }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             // a Agenda mostra o dia de hoje
             if (app === Apps.agenda) addView(TextView(context).apply {
                 text = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH).toString()
@@ -292,7 +310,20 @@ class MainActivity : Activity() {
             setPadding(0, dp(4), 0, 0)
         })
         if (app === Apps.ygara && !Politicas.ygaraInstalado(this@MainActivity)) alpha = 0.45f
+        if (app.loja != null && !Apps.instalado(this@MainActivity, app.loja)) alpha = 0.6f
         setOnClickListener { abrir(app) }
+    }
+
+    /** Abre a página do app na Play Store para instalar (precisa de uma conta Google no celular). */
+    private fun instalarDaLoja(app: Apps.App, pacote: String) {
+        val i = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pacote"))
+            .setPackage(Apps.PLAY_STORE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            Toast.makeText(this, "Instale o ${app.rotulo} e volte para a tela inicial.", Toast.LENGTH_LONG).show()
+            startActivity(i)
+        } catch (e: Exception) {
+            Toast.makeText(this, "A Play Store não está disponível neste celular.", Toast.LENGTH_LONG).show()
+        }
     }
 
     /** Diálogo no tema atual do próprio Android (Material / One UI). */
@@ -308,6 +339,9 @@ class MainActivity : Activity() {
                     Toast.makeText(this, InstaladorYgara.situacao ?: "O Ygara ainda está sendo instalado.", Toast.LENGTH_LONG).show()
                     InstaladorYgara.iniciar(this)
                     return
+                }
+                app.loja?.let { p ->
+                    if (!Apps.instalado(this, p)) { instalarDaLoja(app, p); return }
                 }
                 val i = app.intencao(this) ?: return
                 try {

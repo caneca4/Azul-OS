@@ -78,6 +78,11 @@ object Politicas {
             d.setPermissionGrantState(a, ctx.packageName, android.Manifest.permission.POST_NOTIFICATIONS,
                 DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
         }
+        // Temperatura na tela inicial: localização aproximada (só a cidade)
+        tente("localização") {
+            d.setPermissionGrantState(a, ctx.packageName, android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
+        }
         tente("desinstalação") {
             d.setUninstallBlocked(a, ctx.packageName, true)
             if (ygaraInstalado(ctx)) d.setUninstallBlocked(a, Apps.YGARA, true)
