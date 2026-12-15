@@ -273,13 +273,13 @@ class MainActivity : Activity() {
             // a Agenda mostra o dia de hoje
             if (app === Apps.agenda) addView(TextView(context).apply {
                 text = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH).toString()
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tamanho * 0.40f)
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tamanho * 0.24f)
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(0xFF2B3138.toInt())
+                setTextColor(0xFFFFFFFF.toInt())
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-            }, FrameLayout.LayoutParams(MATCH_PARENT, (tamanho * 0.62f).toInt(), Gravity.BOTTOM).apply {
-                bottomMargin = (tamanho * 0.08f).toInt()
+            }, FrameLayout.LayoutParams(MATCH_PARENT, (tamanho * 0.32f).toInt(), Gravity.BOTTOM).apply {
+                bottomMargin = (tamanho * 0.255f).toInt()
             })
         }, LinearLayout.LayoutParams(tamanho, tamanho))
         if (comRotulo) addView(TextView(context).apply {

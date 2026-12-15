@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera os assets do Azul OS Mobile a partir do branding do PC (tudo desenhado do zero).
 
-- Ícones planos e modernos: squircle de cor sólida com desenho branco simples, sem degradê nem sombra
+- Ícones modernos de traço fino: squircle em degradê vertical suave com desenho em linha branca
   (telefone, mensagens, câmera, contatos, relógio, agenda, música...). Nada copiado de outro sistema.
 - Papel de parede: tools/papel-de-parede.png em 720 px com véu escuro suave (JPEG).
 - Logo do Azul OS (canto superior esquerdo do launcher) e ícones dos apps.
@@ -42,90 +42,90 @@ def render(svg_texto, destino, w, h=None):
     os.unlink(nome)
 
 
-# ------------------------------------------------------------------ ícones planos
-# Ícone plano e moderno: squircle de cor sólida (sem degradê, sem sombra, sem brilho) com desenho branco
-# simples; detalhes internos recortados na própria cor do fundo. Tudo desenhado aqui, do zero.
+# ------------------------------------------------------------------ ícones em traço
+# Ícone moderno de traço fino: squircle em degradê vertical suave (claro em cima), contorno interno claro
+# e desenho em linha branca (sem preenchimento). Tudo desenhado aqui, do zero.
+T = 'fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'
+PONTO = 'fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"'
 BRANCO = 'fill="#FFFFFF"'
 
-# paleta (nome -> cor sólida do fundo)
+# paleta (nome -> (cor de cima, cor de baixo))
 COR = {
-    "ygara": "#2F6FEB", "telefone": "#12A37F", "mensagens": "#7B5CFA", "camera": "#1F2937",
-    "configuracoes": "#4B5563", "contatos": "#F2735E", "galeria": "#E8A512", "calculadora": "#0E9DB8",
-    "relogio": "#262B5C", "agenda": "#FFFFFF", "musica": "#E8436A", "sobre": "#5E6AD2",
+    "ygara": ("#6FB6FF", "#2F6FEB"), "telefone": ("#8EE59A", "#2FB459"), "mensagens": ("#FFD36B", "#F5A01E"),
+    "camera": ("#B9A8FF", "#7B62E8"), "configuracoes": ("#9CC9FF", "#4F86E8"), "contatos": ("#7FE3C4", "#22B08A"),
+    "galeria": ("#FFA3C8", "#E8508A"), "calculadora": ("#FFC27A", "#F28C28"), "relogio": ("#A3B8FF", "#5468E0"),
+    "agenda": ("#FF9C9C", "#E8485A"), "musica": ("#8FD0FF", "#3E8EF0"), "sobre": ("#D3A6FF", "#9B5DE5"),
 }
 
 
-def ladrilho(cor, glifo, borda=None, extra_defs=""):
-    """Ícone plano: quadrado bem arredondado (squircle) de cor sólida com o desenho por cima."""
-    c = (f'<rect x="8" y="8" width="112" height="112" rx="30" fill="{cor}"'
-         + (f' stroke="{borda}" stroke-width="1.5"' if borda else '') + '/>'
-         + f'<g>{glifo}</g>')
-    return svg(c, extra_defs)
+def ladrilho(nome, glifo, extra_defs=""):
+    """Squircle em degradê vertical suave, com contorno interno claro e o desenho em traço branco."""
+    claro, escuro = COR[nome]
+    d = lin("fundo", (0, claro, None), (1, escuro, None)) + extra_defs
+    c = ('<rect x="8" y="8" width="112" height="112" rx="30" fill="url(#fundo)"/>'
+         '<rect x="9.5" y="9.5" width="109" height="109" rx="28.5" fill="none" stroke="#FFFFFF" '
+         'stroke-opacity=".35" stroke-width="1.5"/>'
+         f'<g>{glifo}</g>')
+    return svg(c, d)
 
 
 def l_telefone():
-    g = (f'<path {BRANCO} d="M44,32 c3.5,-2.5 8,-1.8 10,2 l6,10.5 c1.7,3.4 0.9,7.3 -2.1,9.4 l-4.2,3 '
-         'c3.8,8.5 10.2,14.9 18.7,18.7 l3,-4.2 c2.1,-3 6,-3.8 9.4,-2.1 l10.6,6 c3.8,2.1 4.7,6.4 2.1,9.8 '
-         'l-5.1,6 c-3.4,3.8 -8.5,5.1 -13.6,3.4 c-20.4,-7.2 -35.3,-22.1 -42.5,-42.5 c-1.7,-5.1 -0.4,-10.2 3.4,-13.6 Z"/>')
-    return ladrilho(COR["telefone"], g)
+    g = (f'<path {T} d="M46,34 c3,-2 7,-1.5 9,2 l5.5,9.5 c1.5,3 0.8,6.5 -1.9,8.4 l-3.8,2.7 '
+         'c3.4,7.6 9.2,13.4 16.8,16.8 l2.7,-3.8 c1.9,-2.7 5.4,-3.4 8.4,-1.9 l9.5,5.5 c3.4,1.9 4.2,5.7 1.9,8.8 '
+         'l-4.6,5.4 c-3,3.4 -7.6,4.6 -12.2,3 c-18.3,-6.5 -31.7,-19.9 -38.2,-38.2 c-1.5,-4.6 -0.4,-9.2 3,-12.2 Z"/>')
+    return ladrilho("telefone", g)
 
 
 def l_mensagens():
-    c = COR["mensagens"]
-    g = (f'<path {BRANCO} d="M64,32 c-20,0 -35,12.5 -35,28 c0,8.6 4.7,16.3 12.4,21.5 l-3.4,12.5 l14.5,-7.5 '
-         'c3.6,0.9 7.5,1.4 11.5,1.4 c20,0 35,-12.5 35,-28 S84,32 64,32 Z"/>'
-         f'<circle cx="50" cy="60" r="4.5" fill="{c}"/><circle cx="64" cy="60" r="4.5" fill="{c}"/>'
-         f'<circle cx="78" cy="60" r="4.5" fill="{c}"/>')
-    return ladrilho(c, g)
+    g = (f'<path {T} d="M64,34 c-18.5,0 -32,11.5 -32,26 c0,8 4.3,15 11.3,19.8 l-3,11.2 l13,-6.8 '
+         'c3.4,0.9 7,1.3 10.7,1.3 c18.5,0 32,-11.5 32,-25.5 S82.5,34 64,34 Z"/>'
+         f'<path {PONTO} d="M50,60 h0.1 M64,60 h0.1 M78,60 h0.1"/>')
+    return ladrilho("mensagens", g)
 
 
 def l_contatos():
-    g = (f'<circle cx="64" cy="50" r="15" {BRANCO}/>'
-         f'<path {BRANCO} d="M36,96 c0,-17 12.5,-26 28,-26 s28,9 28,26 q0,3 -3,3 H39 q-3,0 -3,-3 Z"/>')
-    return ladrilho(COR["contatos"], g)
+    g = (f'<circle cx="64" cy="50" r="13" {T}/>'
+         f'<path {T} d="M38,94 c0,-15 11.5,-23 26,-23 s26,8 26,23"/>')
+    return ladrilho("contatos", g)
 
 
 def l_camera():
-    c = COR["camera"]
-    g = (f'<path {BRANCO} d="M34,46 h12 l5.5,-8 h25 l5.5,8 h12 q7,0 7,7 v33 q0,7 -7,7 H34 q-7,0 -7,-7 V53 q0,-7 7,-7 Z"/>'
-         f'<circle cx="64" cy="69" r="15" fill="{c}"/><circle cx="64" cy="69" r="9" {BRANCO}/>')
-    return ladrilho(c, g)
+    g = (f'<path {T} d="M36,48 h11 l5,-8 h24 l5,8 h11 q6,0 6,6 v32 q0,6 -6,6 H36 q-6,0 -6,-6 V54 q0,-6 6,-6 Z"/>'
+         f'<circle cx="64" cy="69" r="12" {T}/><circle cx="87" cy="57" r="2.6" {BRANCO}/>')
+    return ladrilho("camera", g)
 
 
 def l_galeria():
-    c = COR["galeria"]
-    g = (f'<rect x="30" y="36" width="68" height="56" rx="9" {BRANCO}/>'
-         f'<circle cx="80" cy="53" r="6.5" fill="{c}"/>'
-         f'<path d="M38,84 l18,-21 l12,13 l8,-8 l14,16 Z" fill="{c}"/>')
-    return ladrilho(c, g)
+    g = (f'<rect x="32" y="38" width="64" height="52" rx="9" {T}/>'
+         f'<circle cx="78" cy="54" r="5.5" {T}/>'
+         f'<path {T} d="M34,84 l17,-18 l12,12 l8,-7 l23,20"/>')
+    return ladrilho("galeria", g)
 
 
 def l_calculadora():
-    t = 'stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"'
-    g = (f'<path {t} d="M46,36 v20 M36,46 h20"/>'
-         f'<path {t} d="M74,46 h18"/>'
-         f'<path {t} d="M38,74 l15,15 M53,74 l-15,15"/>'
-         f'<path {t} d="M74,77 h18 M74,87 h18"/>')
-    return ladrilho(COR["calculadora"], g)
+    g = (f'<rect x="34" y="32" width="60" height="64" rx="10" {T}/>'
+         f'<path {T} d="M46,50 h36"/>'
+         f'<path {PONTO} d="M47,66 h0.1 M64,66 h0.1 M81,66 h0.1 M47,81 h0.1 M64,81 h0.1 M81,81 h0.1"/>')
+    return ladrilho("calculadora", g)
 
 
 def l_relogio():
-    c = COR["relogio"]
-    g = (f'<circle cx="64" cy="64" r="36" {BRANCO}/>'
-         f'<path d="M64,64 V42 M64,64 L79,72" stroke="{c}" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
-         '<circle cx="64" cy="64" r="4.5" fill="#F2735E"/>')
-    return ladrilho(c, g)
+    g = (f'<circle cx="64" cy="64" r="32" {T}/>'
+         f'<path {T} d="M64,64 V46 M64,64 L76,72"/>')
+    return ladrilho("relogio", g)
 
 
 def l_agenda():
-    """Calendário plano: fundo branco com faixa colorida; o número do dia é escrito pelo launcher."""
-    g = '<path d="M8,38 q0,-30 30,-30 h52 q30,0 30,30 v2 H8 Z" fill="#F2735E"/>'
-    return ladrilho(COR["agenda"], g, borda="#E3E6EB")
+    """Calendário em traço; o número do dia é escrito pelo launcher (muda todo dia)."""
+    g = (f'<rect x="32" y="38" width="64" height="58" rx="10" {T}/>'
+         f'<path {T} d="M32,54 h64 M48,31 v13 M80,31 v13"/>')
+    return ladrilho("agenda", g)
 
 
 def l_musica():
-    g = (f'<path {BRANCO} d="M54,36 L92,29 V80 a12,10 0 1 1 -7,-9 V44 L61,48.5 V88 a12,10 0 1 1 -7,-9 Z"/>')
-    return ladrilho(COR["musica"], g)
+    g = (f'<path {T} d="M56,82 V40 l34,-7 v42"/>'
+         f'<circle cx="48" cy="83" r="8.5" {T}/><circle cx="82" cy="76" r="8.5" {T}/>')
+    return ladrilho("musica", g)
 
 
 def l_configuracoes():
@@ -134,24 +134,24 @@ def l_configuracoes():
     pts = []
     for i in range(dentes * 2):
         a0 = i * math.pi / dentes - math.pi / dentes / 2
-        r = 36 if i % 2 == 0 else 28
+        r = 33 if i % 2 == 0 else 26
         for da in (-0.17, 0.17):
             pts.append(f"{64 + r * math.cos(a0 + da):.1f},{64 + r * math.sin(a0 + da):.1f}")
-    g = (f'<polygon points="{" ".join(pts)}" {BRANCO}/>'
-         f'<circle cx="64" cy="64" r="12" fill="{COR["configuracoes"]}"/>')
-    return ladrilho(COR["configuracoes"], g)
+    g = (f'<polygon points="{" ".join(pts)}" {T}/>'
+         f'<circle cx="64" cy="64" r="10" {T}/>')
+    return ladrilho("configuracoes", g)
 
 
 def l_sobre():
-    g = (f'<circle cx="64" cy="64" r="34" fill="none" stroke="#FFFFFF" stroke-width="6.5"/>'
-         f'<circle cx="64" cy="47" r="5.5" {BRANCO}/>'
-         '<path d="M64,60 V83" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>')
-    return ladrilho(COR["sobre"], g)
+    g = (f'<circle cx="64" cy="64" r="32" {T}/>'
+         f'<circle cx="64" cy="49" r="3.8" {BRANCO}/>'
+         f'<path {T} d="M64,61 V82"/>')
+    return ladrilho("sobre", g)
 
 
 def l_ygara():
-    """Ladrilho azul liso: o globo do Ygara (com a canoa) é colado por cima em ladrilho_ygara()."""
-    return ladrilho(COR["ygara"], "")
+    """Ladrilho azul: o globo do Ygara (com a canoa) é colado por cima em ladrilho_ygara()."""
+    return ladrilho("ygara", "")
 
 
 # nome do drawable -> função que devolve o SVG
