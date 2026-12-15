@@ -97,10 +97,12 @@ def l_camera():
 
 
 def l_galeria():
+    """Moldura com sol e montanhas; as montanhas são recortadas pela moldura (terminam certinho nas bordas)."""
+    defs = '<clipPath id="moldura"><rect x="32" y="38" width="64" height="52" rx="9"/></clipPath>'
     g = (f'<rect x="32" y="38" width="64" height="52" rx="9" {T}/>'
-         f'<circle cx="78" cy="54" r="5.5" {T}/>'
-         f'<path {T} d="M34,84 l17,-18 l12,12 l8,-7 l23,20"/>')
-    return ladrilho("galeria", g)
+         f'<circle cx="79" cy="53" r="5.5" {T}/>'
+         f'<path {T} clip-path="url(#moldura)" d="M28,86 L50,64 L63,77 L72,69 L100,93"/>')
+    return ladrilho("galeria", g, extra_defs=defs)
 
 
 def l_calculadora():
