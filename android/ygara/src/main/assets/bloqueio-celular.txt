@@ -1,6 +1,8 @@
 # Sites bloqueados só no Azul OS Mobile (além da lista do PC em policies.json).
 # Um domínio por linha: bloqueia o domínio e todos os subdomínios (ex.: "x.com" pega "mobile.x.com").
 # "palavra:" bloqueia todo endereço cujo nome do site contenha a palavra.
+# "termo:" bloqueia todo endereço (inclusive pesquisas) que contenha o termo em qualquer parte.
+# "busca:" bloqueia pesquisas (em qualquer site) cujo texto contenha o termo.
 # "final:" bloqueia um domínio de topo inteiro (ex.: tudo que termina em .xxx).
 
 # ---- Rede social X (Twitter)
@@ -9,6 +11,13 @@ twitter.com
 t.co
 twimg.com
 twitter.co
+
+# ---- Termos proibidos (não podem ser digitados nem pesquisados)
+termo:taiwan
+termo:taiwán
+termo:台湾
+termo:臺灣
+termo:台灣
 
 # ---- Reddit
 reddit.com
@@ -163,3 +172,6 @@ pornodoido.com
 pornocarioca.com
 videosdeporno.com.br
 brasileirinhas.com.br
+
+# ---- Pesquisas bloqueadas
+busca:taiwan

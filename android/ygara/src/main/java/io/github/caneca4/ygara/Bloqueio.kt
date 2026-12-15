@@ -16,7 +16,9 @@ class Bloqueio(ctx: Context) {
     private val padroes: List<Regex>
     private val dominios = HashSet<String>()
     private val palavras = mutableListOf<String>()
+    private val termos = mutableListOf<String>()
     private val finais = mutableListOf<String>()
+    private val buscas = mutableListOf<String>()
 
     init {
         val json = ctx.assets.open("policies.json").bufferedReader().use { it.readText() }
@@ -27,6 +29,8 @@ class Bloqueio(ctx: Context) {
             for (l in linhas.map { it.trim().lowercase() }) when {
                 l.isEmpty() || l.startsWith("#") -> {}
                 l.startsWith("palavra:") -> palavras.add(l.removePrefix("palavra:"))
+                l.startsWith("termo:") -> termos.add(l.removePrefix("termo:"))
+                l.startsWith("busca:") -> buscas.add(normalizar(l.removePrefix("busca:")))
                 l.startsWith("final:") -> finais.add("." + l.removePrefix("final:"))
                 else -> dominios.add(l)
             }
@@ -47,11 +51,41 @@ class Bloqueio(ctx: Context) {
         }
     }
 
+    /** O texto (o que foi digitado, ou um endereço já decodificado) tem um termo proibido? */
+    fun termoProibido(texto: String): Boolean {
+        val t = texto.lowercase()
+        return termos.any { it in t }
+    }
+
     fun bloqueado(url: String): Boolean {
+        val decodificado = try { Uri.decode(url.replace('+', ' ')) } catch (e: Exception) { url }
+        if (termoProibido(decodificado)) return true
         val semFragmento = url.substringBefore('#')
         val host = try { Uri.parse(semFragmento).host } catch (e: Exception) { null }
         if (host != null && siteBloqueado(host)) return true
+        if (buscaBloqueada(semFragmento)) return true
         return padroes.any { it.matches(semFragmento) }
+    }
+
+    /** Parâmetros que os sites de pesquisa (DuckDuckGo, Google, Bing, Yahoo, YouTube, Wikipédia...) usam para o texto. */
+    private val PARAMETROS_BUSCA = setOf("q", "p", "query", "search", "search_query", "text", "wd", "k", "term", "s")
+
+    private fun normalizar(t: String): String =
+        java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "").replace(Regex("[^a-z0-9]+"), "")
+
+    /** A pesquisa (em qualquer site) contém um termo bloqueado? */
+    fun buscaBloqueada(url: String): Boolean {
+        if (buscas.isEmpty()) return false
+        val u = try { Uri.parse(url) } catch (e: Exception) { return false }
+        val textos = try {
+            u.queryParameterNames.filter { it.lowercase() in PARAMETROS_BUSCA }.flatMap { u.getQueryParameters(it) }
+        } catch (e: Exception) { emptyList() }
+        // pesquisas no caminho, como /search/taiwan ou /wiki/Especial:Pesquisar/taiwan
+        val caminho = u.path ?: ""
+        val tudo = (textos + if (Regex("(?i)/(search|pesquisa|busca|results?)").containsMatchIn(caminho)) listOf(caminho) else emptyList())
+            .map { normalizar(it) }
+        return tudo.any { t -> buscas.any { it in t } }
     }
 
     /**
