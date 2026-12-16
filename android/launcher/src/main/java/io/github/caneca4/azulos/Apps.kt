@@ -75,15 +75,6 @@ object Apps {
     val tiktok = App("tiktok", "TikTok", R.drawable.ic_sobre, deFabrica = TIKTOK, intencao = { ctx ->
         instalado(ctx, TIKTOK)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
     })
-    // Kwai e Shopee: mesma regra do TikTok (só se já vierem no celular)
-    private val KWAI = listOf("com.kwai.video", "com.kwai.bulldog")
-    val kwai = App("kwai", "Kwai", R.drawable.ic_sobre, deFabrica = KWAI, intencao = { ctx ->
-        instalado(ctx, KWAI)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
-    })
-    private val SHOPEE = listOf("com.shopee.br", "com.shopee.id", "com.shopee.my", "com.shopee.ph")
-    val shopee = App("shopee", "Shopee", R.drawable.ic_sobre, deFabrica = SHOPEE, intencao = { ctx ->
-        instalado(ctx, SHOPEE)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
-    })
     private const val GOOGLE_MAPS = "com.google.android.apps.maps"
 
     /** App de fora que aparece (com o ícone dele) só se já vier instalado no celular. */
