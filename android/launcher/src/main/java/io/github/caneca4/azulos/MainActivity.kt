@@ -371,8 +371,7 @@ class MainActivity : Activity() {
         val travado = Politicas.travado(this)
         val opcoes = mutableListOf<Pair<String, () -> Unit>>()
         opcoes += (if (travado) "Abrir Configurações do Android (sai do modo travado)" else "Abrir Configurações do Android") to {
-            Politicas.sairDoModoTravado(this)
-            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            Politicas.abrirConfiguracoesDoAndroid(this)
         }
         if (travado) opcoes += "Sair do modo travado" to { Politicas.sairDoModoTravado(this); montar() }
         else opcoes += "Voltar ao modo travado" to {

@@ -164,5 +164,18 @@ adb shell am start -a android.intent.action.VIEW -d https://www.reddit.com/
 print 4d-ygara-reddit-bloqueado 10
 adb shell am start -a android.intent.action.VIEW -d https://www.pornhub.com/
 print 4c-ygara-adulto-bloqueado 10
+echo "== administrador abre as Configurações do Android"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+tocar "Configurações"
+sleep 2
+adb shell input text 21062024
+tocar "Entrar"
+sleep 2
+tocar "Abrir Configurações do Android"
+print 12-configuracoes-do-android 5
+atividade
+adb shell dumpsys activity activities | grep -q -E "ResumedActivity.*(settings|Settings)" && echo "configurações do Android: abriram" || echo "configurações do Android: NÃO abriram"
+adb shell input keyevent KEYCODE_HOME
 adb logcat -d -s AzulOS:* GeckoSession:E | tail -40
 ls -la $S

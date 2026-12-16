@@ -60,7 +60,8 @@ object Politicas {
         // e menu de desligar. SEM o botão de apps recentes (janelas abertas) e SEM tela de bloqueio
         // (sem LOCK_TASK_FEATURE_OVERVIEW e LOCK_TASK_FEATURE_KEYGUARD).
         tente("lock task") {
-            d.setLockTaskPackages(a, Apps.pacotesPermitidos(ctx))
+            // fora do modo travado (administrador) as Configurações do Android também ficam liberadas
+            d.setLockTaskPackages(a, if (travado(ctx)) Apps.pacotesPermitidos(ctx) else Apps.pacotesPermitidos(ctx) + pacotesConfiguracoes(ctx))
             if (Build.VERSION.SDK_INT >= 28) {
                 d.setLockTaskFeatures(a,
                     DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO or
@@ -122,6 +123,39 @@ object Politicas {
         if (am.lockTaskModeState == android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
             tente("startLockTask") { act.startLockTask() }
         }
+    }
+
+    /** Pacotes das Configurações do Android (AOSP, Samsung e a tela do Google) neste celular. */
+    fun pacotesConfiguracoes(ctx: Context): Array<String> {
+        val s = linkedSetOf("com.android.settings", "com.samsung.android.settings", "com.google.android.gms",
+            "com.android.vending", "com.google.android.permissioncontroller", "com.android.permissioncontroller")
+        try {
+            @Suppress("DEPRECATION")
+            ctx.packageManager.resolveActivity(Intent(android.provider.Settings.ACTION_SETTINGS), 0)
+                ?.activityInfo?.packageName?.let { s.add(it) }
+        } catch (e: Exception) { }
+        return s.toTypedArray()
+    }
+
+    /**
+     * Abre as Configurações do Android para o administrador: sai do modo travado, libera as Configurações
+     * na lista do Lock Task (se o Android ainda não tiver saído dele) e abre um instante depois.
+     */
+    fun abrirConfiguracoesDoAndroid(act: Activity) {
+        definirTravado(act, false)
+        if (ehDono(act)) tente("liberar configurações") {
+            dpm(act).setLockTaskPackages(admin(act), Apps.pacotesPermitidos(act) + pacotesConfiguracoes(act))
+        }
+        if (lockTaskCompleto) tente("stopLockTask") { act.stopLockTask() } else mostrarOcultos(act)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try {
+                act.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+                Log.w(TAG, "abrir configurações", e)
+                android.widget.Toast.makeText(act, "Não foi possível abrir as Configurações: ${e.message}",
+                    android.widget.Toast.LENGTH_LONG).show()
+            }
+        }, 600)
     }
 
     fun sairDoModoTravado(act: Activity) {
