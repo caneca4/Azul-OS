@@ -56,6 +56,7 @@ COR = {
     "camera": ("#8C86F0", "#4E3FC2"), "configuracoes": ("#AC93D2", "#6E56A3"), "contatos": ("#FFB892", "#F27A52"),
     "galeria": ("#FF97BE", "#E24684"), "calculadora": ("#FFC57E", "#F08C3A"), "relogio": ("#A390F5", "#6248D8"),
     "agenda": ("#FF948A", "#E2505E"), "musica": ("#E8A0F2", "#B24ECF"), "sobre": ("#94A8FF", "#4A5CDB"),
+    "mapa": ("#C89BF5", "#8752D6"),
 }
 
 
@@ -152,6 +153,15 @@ def l_sobre():
     return ladrilho("sobre", g)
 
 
+def l_mapa():
+    """Mapa dobrado com um marcador."""
+    g = (f'<path {T} d="M30,44 l20,-8 l28,8 l20,-8 v50 l-20,8 l-28,-8 l-20,8 Z"/>'
+         f'<path {T} d="M50,36 v50 M78,44 v50" stroke-opacity=".55"/>'
+         f'<path fill="#FFFFFF" d="M64,48 c-8,0 -13,6 -13,12.5 c0,9 13,21 13,21 s13,-12 13,-21 C77,54 72,48 64,48 Z"/>'
+         f'<circle cx="64" cy="60.5" r="4.5" fill="{COR["mapa"][1]}"/>')
+    return ladrilho("mapa", g)
+
+
 def l_ygara():
     """Ygara: globo em traço com meridianos (eixo e uma elipse) e três paralelos (equador e dois retos)."""
     g = (f'<circle cx="64" cy="64" r="32" {T}/>'
@@ -174,6 +184,7 @@ ICONES_LAUNCHER = {
     "ic_agenda": l_agenda,
     "ic_musica": l_musica,
     "ic_sobre": l_sobre,
+    "ic_mapa": l_mapa,
 }
 
 

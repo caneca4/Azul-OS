@@ -281,7 +281,13 @@ class MainActivity : Activity() {
         isClickable = true
         contentDescription = app.rotulo
         addView(FrameLayout(context).apply {
-            addView(ImageView(context).apply { setImageResource(app.icone) }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(ImageView(context).apply {
+                // app que já veio no celular (ex.: TikTok): usa o ícone do próprio app
+                val proprio = Apps.instalado(context, app.deFabrica)?.let {
+                    try { context.packageManager.getApplicationIcon(it) } catch (e: Exception) { null }
+                }
+                if (proprio != null) setImageDrawable(proprio) else setImageResource(app.icone)
+            }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             // a Agenda mostra o dia de hoje
             if (app === Apps.agenda) addView(TextView(context).apply {
                 text = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH).toString()

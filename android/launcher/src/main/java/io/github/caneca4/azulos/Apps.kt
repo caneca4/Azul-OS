@@ -24,7 +24,14 @@ object Apps {
         val icone: Int,
         val especial: Especial = Especial.NENHUM,
         val intencao: (Context) -> Intent? = { null },
+        /** App de fora que só aparece se já vier no celular (ex.: instalado de fábrica); usa o ícone dele. */
+        val deFabrica: List<String> = emptyList(),
     )
+
+    /** Primeiro dos pacotes que estiver instalado no celular. */
+    fun instalado(ctx: Context, pacotes: List<String>): String? = pacotes.firstOrNull {
+        try { ctx.packageManager.getPackageInfo(it, 0); true } catch (e: PackageManager.NameNotFoundException) { false }
+    }
 
     private fun categoria(cat: String) = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat)
 
@@ -52,10 +59,27 @@ object Apps {
     val agenda = App("agenda", "Agenda", R.drawable.ic_agenda, intencao = { categoria(Intent.CATEGORY_APP_CALENDAR) })
     val musica = App("musica", "Música", R.drawable.ic_musica, intencao = { categoria(Intent.CATEGORY_APP_MUSIC) })
     val sobre = App("sobre", "Sobre o Azul OS", R.drawable.ic_sobre, Especial.SOBRE)
+    // Mapas: o app de mapas do celular (normalmente o Google Maps); sem nenhum, o OpenStreetMap no Ygara
+    val mapa = App("mapa", "Mapas", R.drawable.ic_mapa, intencao = { ctx ->
+        val app = categoria(Intent.CATEGORY_APP_MAPS)
+        val pm = ctx.packageManager
+        when {
+            pm.resolveActivity(app, 0) != null -> app
+            instalado(ctx, listOf(GOOGLE_MAPS)) != null -> pm.getLaunchIntentForPackage(GOOGLE_MAPS)
+            else -> Intent(Intent.ACTION_VIEW, Uri.parse("https://www.openstreetmap.org/"))
+                .setComponent(ComponentName(YGARA, YGARA_ATIVIDADE))
+        }
+    })
+    // TikTok: não pode ser distribuído pelo Azul OS; aparece (e é liberado no modo travado) se já vier no celular
+    private val TIKTOK = listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go")
+    val tiktok = App("tiktok", "TikTok", R.drawable.ic_sobre, deFabrica = TIKTOK, intencao = { ctx ->
+        instalado(ctx, TIKTOK)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+    })
+    private const val GOOGLE_MAPS = "com.google.android.apps.maps"
 
     /** Dock embaixo (sem nomes) e grade com o resto dos apps permitidos. */
     val dock = listOf(ygara, telefone, mensagens, camera, configuracoes)
-    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, sobre)
+    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, tiktok, sobre)
     val todos = dock + grade
 
     /** Pacote que atende a intenção, ou null se o celular não tiver esse app. */
