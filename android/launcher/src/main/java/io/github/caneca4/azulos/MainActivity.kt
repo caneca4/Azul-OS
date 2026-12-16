@@ -20,9 +20,10 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.widget.HorizontalScrollView
+import android.view.MotionEvent
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
@@ -32,7 +33,9 @@ import android.widget.Toast
  * canto superior esquerdo, pesquisa, relógio grande com a data, grade de ladrilhos e dock de vidro.
  */
 class MainActivity : Activity() {
-    private lateinit var grade: GridLayout
+    private companion object { const val POR_PAGINA = 8 }
+    private lateinit var paginas: Paginas
+    private lateinit var pontos: TextView
     private lateinit var dock: LinearLayout
     private lateinit var aviso: TextView
     private lateinit var estado: TextView
@@ -77,20 +80,16 @@ class MainActivity : Activity() {
             setMargins(dp(12), dp(8), dp(12), 0)
         })
 
-        grade = GridLayout(this).apply { columnCount = 4 }
-        coluna.addView(ScrollView(this).apply {
-            isVerticalScrollBarEnabled = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            isFillViewport = true
-            addView(FrameLayout(context).apply {
-                addView(grade, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
-            }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        // grade em páginas de 2 fileiras (deslizar para o lado)
+        paginas = Paginas()
+        coluna.addView(FrameLayout(this).apply {
+            addView(paginas, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
-        // pontinhos de página (decorativos: uma página só)
-        coluna.addView(TextView(this).apply {
-            text = "●"; textSize = 8f; gravity = Gravity.CENTER; setTextColor(0xDDFFFFFF.toInt())
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
+        // pontinhos de página
+        pontos = TextView(this).apply { textSize = 8f; gravity = Gravity.CENTER; letterSpacing = 0.6f }
+        coluna.addView(pontos, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
+        paginas.aoMudar = { marcarPagina() }
 
         dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -233,6 +232,7 @@ class MainActivity : Activity() {
         Despertador.agendarTodos(this)
         Clima.atualizar(this) { t -> clima.text = t ?: "" }
         esconderTeclado()
+        paginas.pagina = 0 // ao voltar para a tela inicial, começa na primeira página
         montar()
     }
 
@@ -249,24 +249,76 @@ class MainActivity : Activity() {
         aviso.text = s ?: ""
         aviso.visibility = if (s == null || Politicas.ygaraInstalado(this)) View.GONE else View.VISIBLE
 
-        grade.removeAllViews()
         // Tamanhos pela tela: em telas baixas (ex.: 1080x1920 a 480 dpi = 360x640 dp) ícones menores
         val dm = resources.displayMetrics
         val largura = dm.widthPixels - dp(12)
         val iconeGrade = dp(if (compacta) 52 else 60)
         val vaga = (dm.widthPixels - dp(20) - dp(12)) / Apps.dock.size
         val iconeDock = minOf(dp(if (compacta) 52 else 58), vaga - dp(10))
-        grade.setPadding(dp(6), 0, dp(6), dp(4))
-        for (app in Apps.grade) {
-            if (!disponivel(app)) continue
-            grade.addView(icone(app, iconeGrade, comRotulo = true), GridLayout.LayoutParams().apply {
-                width = largura / 4; height = WRAP_CONTENT
-                setMargins(0, dp(if (compacta) 2 else 6), 0, dp(if (compacta) 4 else 8))
-            })
+        val tira = paginas.tira
+        tira.removeAllViews()
+        Apps.grade.filter { disponivel(it) }.chunked(POR_PAGINA).forEach { apps ->
+            val grade = GridLayout(this).apply { columnCount = 4; setPadding(dp(6), 0, dp(6), dp(4)) }
+            for (app in apps) {
+                grade.addView(icone(app, iconeGrade, comRotulo = true), GridLayout.LayoutParams().apply {
+                    width = largura / 4; height = WRAP_CONTENT
+                    setMargins(0, dp(if (compacta) 2 else 6), 0, dp(if (compacta) 4 else 8))
+                })
+            }
+            tira.addView(grade, LinearLayout.LayoutParams(dm.widthPixels, WRAP_CONTENT).apply { gravity = Gravity.TOP })
         }
+        paginas.pagina = paginas.pagina.coerceIn(0, maxOf(0, tira.childCount - 1))
+        paginas.post { paginas.scrollTo(paginas.pagina * paginas.width, 0) }
+        marcarPagina()
         dock.removeAllViews()
         for (app in Apps.dock) {
             dock.addView(icone(app, iconeDock, comRotulo = false), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+    }
+
+    private fun marcarPagina() {
+        val n = paginas.tira.childCount
+        pontos.visibility = if (n > 1) View.VISIBLE else View.INVISIBLE
+        val t = android.text.SpannableStringBuilder()
+        for (i in 0 until n) {
+            val ini = t.length
+            t.append("●")
+            t.setSpan(android.text.style.ForegroundColorSpan(if (i == paginas.pagina) 0xF2FFFFFF.toInt() else 0x66FFFFFF),
+                ini, t.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        pontos.text = t
+    }
+
+    /** Rolagem lateral que para sempre numa página inteira (sem bibliotecas: um HorizontalScrollView com encaixe). */
+    private inner class Paginas : HorizontalScrollView(this@MainActivity) {
+        val tira = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        var pagina = 0
+        var aoMudar: () -> Unit = {}
+        private var inicioX = 0f
+
+        init {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(tira, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        }
+
+        override fun fling(velocityX: Int) { /* o encaixe abaixo decide a página */ }
+
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) inicioX = e.x
+            val r = super.dispatchTouchEvent(e)
+            if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) {
+                val arrasto = inicioX - e.x
+                val limite = width * 0.15f
+                val nova = when {
+                    arrasto > limite -> pagina + 1
+                    arrasto < -limite -> pagina - 1
+                    else -> pagina
+                }.coerceIn(0, maxOf(0, tira.childCount - 1))
+                smoothScrollTo(nova * width, 0)
+                if (nova != pagina) { pagina = nova; aoMudar() }
+            }
+            return r
         }
     }
 
