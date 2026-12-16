@@ -20,7 +20,7 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
   vidro fosco (abre no Ygara); relógio grande e fino com a data; ícones de traço fino (squircle em degradê suave) com desenho em linha branca
   (a Agenda mostra o dia de hoje); temperatura de agora ao lado da data (Open-Meteo, sem chave, com a
   localização aproximada do celular ou o Rio de Janeiro); Mapas (app de mapas do celular, ou o
-  OpenStreetMap no Ygara) e TikTok (aparece e é liberado no modo travado se já vier instalado no celular), nomes em branco, grade de 4 colunas e dock de vidro fosco com Ygara,
+  OpenStreetMap no Ygara) e TikTok, Kwai e Shopee (aparecem e são liberados no modo travado se já vierem instalados no celular), nomes em branco, grade de 4 colunas e dock de vidro fosco com Ygara,
   Telefone, Mensagens, Câmera e Configurações; diálogos e animações do próprio Android. Ícones desenhados em
   `tools/gerar-assets.py`.
 - **Calculadora e Relógio próprios** (dentro do launcher, funcionam em qualquer celular e no modo travado):

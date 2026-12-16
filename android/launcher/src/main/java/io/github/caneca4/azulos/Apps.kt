@@ -77,9 +77,17 @@ object Apps {
     })
     private const val GOOGLE_MAPS = "com.google.android.apps.maps"
 
+    /** App de fora que aparece (com o ícone dele) só se já vier instalado no celular. */
+    private fun deFabrica(id: String, rotulo: String, pacotes: List<String>) =
+        App(id, rotulo, R.drawable.ic_sobre, deFabrica = pacotes, intencao = { ctx ->
+            instalado(ctx, pacotes)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+        })
+    val kwai = deFabrica("kwai", "Kwai", listOf("com.kwai.video", "com.kwai.bulldog", "com.kwai.kwai_lite"))
+    val shopee = deFabrica("shopee", "Shopee", listOf("com.shopee.br", "com.shopee.br.lite"))
+
     /** Dock embaixo (sem nomes) e grade com o resto dos apps permitidos. */
     val dock = listOf(ygara, telefone, mensagens, camera, configuracoes)
-    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, tiktok, sobre)
+    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, tiktok, kwai, shopee, sobre)
     val todos = dock + grade
 
     /** Pacote que atende a intenção, ou null se o celular não tiver esse app. */
