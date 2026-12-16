@@ -99,8 +99,8 @@ object Apps {
 
     /** Dock embaixo (sem nomes) e grade com o resto dos apps permitidos. */
     val dock = listOf(ygara, telefone, mensagens, camera, configuracoes)
-    // 8 por página (2 fileiras): os apps do Azul OS na primeira, TikTok, Rádio, Kwai e Shopee na segunda
-    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, sobre, tiktok, radio, kwai, shopee)
+    // 8 por página (2 fileiras): "Sobre o Azul OS" sempre por último
+    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, tiktok, radio, kwai, shopee, sobre)
     val todos = dock + grade
 
     /** Pacote que atende a intenção, ou null se o celular não tiver esse app. */
