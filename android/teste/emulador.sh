@@ -172,7 +172,7 @@ sleep 2
 adb shell input text 21062024
 tocar "Entrar"
 sleep 2
-tocar "Abrir Configurações do Android"
+tocar "Abrir Configurações do Android (sai do modo travado)"
 print 12-configuracoes-do-android 5
 atividade
 adb shell dumpsys activity activities | grep -q -E "ResumedActivity.*(settings|Settings)" && echo "configurações do Android: abriram" || echo "configurações do Android: NÃO abriram"
