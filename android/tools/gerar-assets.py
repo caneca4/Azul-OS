@@ -51,11 +51,11 @@ BRANCO = 'fill="#FFFFFF"'
 
 # paleta (nome -> (cor de cima, cor de baixo))
 COR = {
-    # tons do papel de parede: azuis do mar, turquesa do céu, pêssego, laranja e coral do pôr do sol
-    "ygara": ("#5BC8F5", "#1E6FD0"), "telefone": ("#62D9C8", "#1C9C93"), "mensagens": ("#FFD08A", "#F39A4A"),
-    "camera": ("#6A8EDD", "#2E4C9E"), "configuracoes": ("#8DAFCF", "#4A6E96"), "contatos": ("#7EDBEA", "#2A9EC2"),
-    "galeria": ("#FFA48E", "#E8586A"), "calculadora": ("#FFC47A", "#F08A3C"), "relogio": ("#7895E2", "#3A55B5"),
-    "agenda": ("#FF8F7E", "#DE4659"), "musica": ("#F7AFC2", "#D9607E"), "sobre": ("#5CC2DE", "#1F7FB0"),
+    # tons do papel de parede: pêssego e laranja em cima, rosa e magenta na onda, violeta e azul embaixo
+    "ygara": ("#6FA0FF", "#2F4FD6"), "telefone": ("#FFA98A", "#EC6448"), "mensagens": ("#F59BD6", "#C94FB0"),
+    "camera": ("#8C86F0", "#4E3FC2"), "configuracoes": ("#AC93D2", "#6E56A3"), "contatos": ("#FFB892", "#F27A52"),
+    "galeria": ("#FF97BE", "#E24684"), "calculadora": ("#FFC57E", "#F08C3A"), "relogio": ("#A390F5", "#6248D8"),
+    "agenda": ("#FF948A", "#E2505E"), "musica": ("#E8A0F2", "#B24ECF"), "sobre": ("#94A8FF", "#4A5CDB"),
 }
 
 
@@ -178,7 +178,7 @@ ICONES_LAUNCHER = {
 
 
 def papel_de_parede():
-    """Papel de parede: tools/papel-de-parede.png (mar azul ao pôr do sol escolhido para o Azul OS Mobile),
+    """Papel de parede: tools/papel-de-parede.png (onda magenta sobre degradê laranja, violeta e azul escolhida para o Azul OS Mobile),
     redimensionado para 720 px de largura, com um véu escuro suave no alto (título, busca e relógio) e embaixo
     (dock) para o texto branco continuar legível sobre o céu claro, e salvo em JPEG."""
     from PIL import Image
@@ -189,11 +189,11 @@ def papel_de_parede():
     veu = Image.new("L", (1, alt))
     for y in range(alt):
         t = y / alt
-        a = 0.06
+        a = 0.05
         if t < 0.5:
-            a += 0.30 * (1 - t / 0.5) ** 1.2
+            a += 0.26 * (1 - t / 0.5) ** 1.2
         elif t > 0.6:
-            a += 0.16 * ((t - 0.6) / 0.4) ** 1.2
+            a += 0.12 * ((t - 0.6) / 0.4) ** 1.2
         veu.putpixel((0, y), round(255 * a))
     escuro = Image.new("RGB", im.size, (10, 20, 40))
     im = Image.composite(escuro, im, veu.resize(im.size))

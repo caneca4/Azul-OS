@@ -14,7 +14,7 @@ Versão do Azul OS para celulares Android 8.1 a 14, de 64 bits (`arm64-v8a`, ex.
 
 ## O que faz
 
-- **Launcher**: visual moderno (anos 2020): papel de parede de mar azul ao pôr do sol (`tools/papel-de-parede.png`)
+- **Launcher**: visual moderno (anos 2020): papel de parede com onda magenta sobre degradê laranja, violeta e azul (`tools/papel-de-parede.png`)
   atrás das barras do sistema transparentes; logo e nome "Azul OS" (Liberation Sans, fonte livre com as
   medidas da Arial; licença GPL com exceção para fontes) só no canto superior esquerdo; pesquisa em pílula de
   vidro fosco (abre no Ygara); relógio grande e fino com a data; ícones de traço fino (squircle em degradê suave) com desenho em linha branca
