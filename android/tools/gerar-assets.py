@@ -57,6 +57,7 @@ COR = {
     "galeria": ("#FF97BE", "#E24684"), "calculadora": ("#FFC57E", "#F08C3A"), "relogio": ("#A390F5", "#6248D8"),
     "agenda": ("#FF948A", "#E2505E"), "musica": ("#E8A0F2", "#B24ECF"), "sobre": ("#94A8FF", "#4A5CDB"),
     "mapa": ("#C89BF5", "#8752D6"),
+    "radio": ("#FFAE9E", "#E5677A"),
 }
 
 
@@ -162,6 +163,16 @@ def l_mapa():
     return ladrilho("mapa", g)
 
 
+def l_radio():
+    """Rádio: caixa com alto-falante, dial e antena."""
+    g = (f'<path {T} d="M50,46 L80,32"/>'
+         f'<rect x="30" y="46" width="68" height="46" rx="9" {T}/>'
+         f'<circle cx="51" cy="69" r="11" {T}/>'
+         f'<path {T} d="M72,60 H86 M72,69 H86"/>'
+         f'<path {PONTO} d="M79,80 h0.1"/>')
+    return ladrilho("radio", g)
+
+
 def l_ygara():
     """Ygara: globo em traço com meridianos (eixo e uma elipse) e três paralelos (equador e dois retos)."""
     g = (f'<circle cx="64" cy="64" r="32" {T}/>'
@@ -185,6 +196,7 @@ ICONES_LAUNCHER = {
     "ic_musica": l_musica,
     "ic_sobre": l_sobre,
     "ic_mapa": l_mapa,
+    "ic_radio": l_radio,
 }
 
 

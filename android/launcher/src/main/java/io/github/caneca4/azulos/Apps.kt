@@ -77,6 +77,18 @@ object Apps {
     })
     private const val GOOGLE_MAPS = "com.google.android.apps.maps"
 
+    // Rádio: o rádio FM do próprio celular (Motorola, Xiaomi, LG...); sem ele, as rádios online no Ygara
+    private val RADIO_FM = listOf(
+        "com.motorola.fmplayer", "com.android.fmradio", "com.caf.fmradio", "com.android.fm", "com.miui.fm",
+        "com.huawei.android.FMRadio", "com.sec.android.app.fm", "com.lge.fmradio", "com.asus.fmradio",
+        "com.sonyericsson.fmradio", "com.mediatek.fmradio", "com.transsion.fmradio",
+    )
+    val radio = App("radio", "Rádio", R.drawable.ic_radio, intencao = { ctx ->
+        instalado(ctx, RADIO_FM)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+            ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.radios.com.br/"))
+                .setComponent(ComponentName(YGARA, YGARA_ATIVIDADE))
+    })
+
     /** App de fora que aparece (com o ícone dele) só se já vier instalado no celular. */
     private fun deFabrica(id: String, rotulo: String, pacotes: List<String>) =
         App(id, rotulo, R.drawable.ic_sobre, deFabrica = pacotes, intencao = { ctx ->
@@ -87,8 +99,8 @@ object Apps {
 
     /** Dock embaixo (sem nomes) e grade com o resto dos apps permitidos. */
     val dock = listOf(ygara, telefone, mensagens, camera, configuracoes)
-    // 8 por página (2 fileiras): os apps do Azul OS na primeira, TikTok/Kwai/Shopee na segunda
-    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, sobre, tiktok, kwai, shopee)
+    // 8 por página (2 fileiras): os apps do Azul OS na primeira, TikTok, Rádio, Kwai e Shopee na segunda
+    val grade = listOf(contatos, galeria, calculadora, relogio, agenda, musica, mapa, sobre, tiktok, radio, kwai, shopee)
     val todos = dock + grade
 
     /** Pacote que atende a intenção, ou null se o celular não tiver esse app. */
