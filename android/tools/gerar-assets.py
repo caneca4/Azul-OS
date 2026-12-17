@@ -51,13 +51,12 @@ BRANCO = 'fill="#FFFFFF"'
 
 # paleta (nome -> (cor de cima, cor de baixo))
 COR = {
-    # tons do papel de parede: pêssego e laranja em cima, rosa e magenta na onda, violeta e azul embaixo
-    "ygara": ("#6FA0FF", "#2F4FD6"), "telefone": ("#FFA98A", "#EC6448"), "mensagens": ("#F59BD6", "#C94FB0"),
-    "camera": ("#8C86F0", "#4E3FC2"), "configuracoes": ("#AC93D2", "#6E56A3"), "contatos": ("#FFB892", "#F27A52"),
-    "galeria": ("#FF97BE", "#E24684"), "calculadora": ("#FFC57E", "#F08C3A"), "relogio": ("#A390F5", "#6248D8"),
-    "agenda": ("#FF948A", "#E2505E"), "musica": ("#E8A0F2", "#B24ECF"), "sobre": ("#94A8FF", "#4A5CDB"),
-    "mapa": ("#C89BF5", "#8752D6"),
-    "radio": ("#FFAE9E", "#E5677A"),
+    # paleta colorida (cada app com a sua cor)
+    "ygara": ("#6FB6FF", "#2F6FEB"), "telefone": ("#8EE59A", "#2FB459"), "mensagens": ("#FFD36B", "#F5A01E"),
+    "camera": ("#B9A8FF", "#7B62E8"), "configuracoes": ("#9CC9FF", "#4F86E8"), "contatos": ("#7FE3C4", "#22B08A"),
+    "galeria": ("#FFA3C8", "#E8508A"), "calculadora": ("#FFC27A", "#F28C28"), "relogio": ("#A3B8FF", "#5468E0"),
+    "agenda": ("#FF9C9C", "#E8485A"), "musica": ("#8FD0FF", "#3E8EF0"), "sobre": ("#D3A6FF", "#9B5DE5"),
+    "mapa": ("#7FE6E2", "#17A7B5"), "radio": ("#FFA88A", "#F0643C"),
 }
 
 
@@ -201,7 +200,7 @@ ICONES_LAUNCHER = {
 
 
 def papel_de_parede():
-    """Papel de parede: tools/papel-de-parede.png (onda magenta sobre degradê laranja, violeta e azul escolhida para o Azul OS Mobile),
+    """Papel de parede: tools/papel-de-parede.png (mar turquesa com ondas sobre a areia, vista de cima, escolhida para o Azul OS Mobile),
     redimensionado para 720 px de largura, com um véu escuro suave no alto (título, busca e relógio) e embaixo
     (dock) para o texto branco continuar legível sobre o céu claro, e salvo em JPEG."""
     from PIL import Image
