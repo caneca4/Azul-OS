@@ -214,8 +214,8 @@ def papel_de_parede():
         a = 0.05
         if t < 0.5:
             a += 0.26 * (1 - t / 0.5) ** 1.2
-        elif t > 0.6:
-            a += 0.12 * ((t - 0.6) / 0.4) ** 1.2
+        elif t > 0.5:
+            a += 0.30 * ((t - 0.5) / 0.5) ** 0.9  # areia clara sob os ícones: escurece mais
         veu.putpixel((0, y), round(255 * a))
     escuro = Image.new("RGB", im.size, (10, 20, 40))
     im = Image.composite(escuro, im, veu.resize(im.size))

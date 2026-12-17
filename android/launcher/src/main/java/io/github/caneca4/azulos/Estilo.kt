@@ -67,7 +67,7 @@ object Estilo {
     /** Texto branco com sombra suave, legível sobre o papel de parede. */
     fun rotulo(tv: TextView) {
         tv.setTextColor(Color.WHITE)
-        tv.setShadowLayer(6f, 0f, 1f, 0x66000000)
+        tv.setShadowLayer(8f, 0f, 1.5f, 0xB0000000.toInt())
     }
 
     /** Barras do sistema transparentes: o papel de parede aparece atrás delas. */
