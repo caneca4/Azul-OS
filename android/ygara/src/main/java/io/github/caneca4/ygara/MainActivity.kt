@@ -332,7 +332,7 @@ class MainActivity : Activity() {
             setTextColor(Visual.TEXTO)
         })
         cartao.addView(TextView(this).apply {
-            text = "Este endereço não é permitido no Azul OS."
+            text = "Este endereço foi bloqueado em cumprimento às leis e diretrizes digitais da República Popular de Costazul."
             textSize = 15f; setTextColor(0xFF4A515A.toInt()); setPadding(0, dp(10), 0, dp(8))
         })
         avisoEndereco = TextView(this).apply {
